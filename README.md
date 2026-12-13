@@ -72,7 +72,17 @@ We also added a Dockerfile, since the plan is to run this on local servers with 
 docker compose up --build
 ```
 
-If the globe doesn't show up, your browser probably has WebGL / hardware acceleration turned off. Turn it on in the browser settings. The rest of the dashboard works without it.
+### If the 3D globe doesn't load
+
+The globe uses WebGL, so it needs graphics acceleration turned on in your browser. If it's off, you'll see a message where the globe should be (older versions showed an "Error constructing CesiumWidget" popup). The alerts, baseline and benchmark panels still work either way.
+
+To fix it in Chrome or Edge:
+
+1. Go to Settings → System and turn on "Use graphics acceleration when available".
+2. Relaunch the browser.
+3. Open `chrome://gpu` (or `edge://gpu`) and check that WebGL says "Hardware accelerated".
+
+If it still doesn't work, try updating your graphics driver or using a different browser. On laptops with two GPUs it can also help to set the browser to "High performance" in Windows Settings → System → Display → Graphics.
 
 ### Using real TLE data
 

@@ -284,17 +284,36 @@ function replay(e, hbr) {
 }
 
 /* ------------------------------------------------------------------ globe */
+function webglOK() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch (e) { return false; }
+}
+
+function showNoWebGL() {
+  const m = $("globe-msg");
+  m.classList.remove("hidden");
+  m.style.pointerEvents = "auto";
+  m.innerHTML = `<div class="nogl"><b>3D globe needs WebGL (graphics acceleration)</b>
+    <p>Your browser has it turned off, so the globe can't be drawn. Everything in the right-hand panel still works.</p>
+    <p>To fix it in Chrome or Edge: Settings &rarr; System &rarr; turn on <i>Use graphics acceleration when available</i>, then relaunch the browser.
+    You can check it at <code>chrome://gpu</code> or <code>edge://gpu</code> (WebGL should say "Hardware accelerated").</p></div>`;
+}
+
 function initGlobe() {
   const C = window.Cesium;
+  if (!webglOK()) { showNoWebGL(); return; }
   try {
     S.viewer = new C.Viewer("globe", {
       baseLayer: C.ImageryLayer.fromProviderAsync(C.TileMapServiceImageryProvider.fromUrl(C.buildModuleUrl("Assets/Textures/NaturalEarthII"))),
       baseLayerPicker: false, geocoder: false, homeButton: true, sceneModePicker: false, navigationHelpButton: false,
       fullscreenButton: false, infoBox: false, selectionIndicator: true, animation: true, timeline: true,
-      terrain: undefined, shouldAnimate: true,
+      terrain: undefined, shouldAnimate: true, showRenderLoopErrors: false,
     });
   } catch (err) {
-    $("globe-msg").textContent = "3-D globe unavailable (WebGL disabled?). Tables still work.";
+    document.querySelectorAll(".cesium-widget-errorPanel").forEach((e) => e.remove());
+    showNoWebGL();
     return;
   }
   const v = S.viewer;
