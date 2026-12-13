@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indigenous SDA - LEO Command</title>
+<link rel="stylesheet" href="style.css">
+<script>
+  // Load Cesium from the bundled offline copy first (air-gapped); fall back to the public CDN.
+  (function () {
+    var LOCAL = "vendor/cesium/";
+    var CDN = "https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/";
+    function load(base, fallback) {
+      window.CESIUM_BASE_URL = base;
+      var css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = base + "Widgets/widgets.css";
+      document.head.appendChild(css);
+      var s = document.createElement("script");
+      s.src = base + "Cesium.js";
+      s.onload = function () { window.__cesiumSource = base === LOCAL ? "offline bundle" : "CDN"; window.dispatchEvent(new Event("cesium-ready")); };
+      s.onerror = function () { css.remove(); if (fallback) load(fallback, null); else window.dispatchEvent(new Event("cesium-failed")); };
+      document.head.appendChild(s);
+    }
+    load(LOCAL, CDN);
+  })();
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <div class="title">Indigenous Space Domain Awareness</div>
+      <div class="subtitle">LEO traffic control &middot; on-premises &middot; <span id="mode-pill">simulated scenario</span></div>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<main class="layout">
+  <section class="globe-wrap">
+    <div id="globe"></div>
+    <div class="legend" id="legend">
+      <div><span class="dot" style="background:#ff9933"></span>Indian asset</div>
+      <div><span class="dot" style="background:#5aaaff"></span>Payload</div>
+      <div><span class="dot" style="background:#aaaaaa"></span>Debris</div>
+      <div><span class="dot" style="background:#c8a078"></span>Rocket body</div>
+      <div class="sep"></div>
+      <div><span class="dot sq" style="background:#50dc78"></span>Radar</div>
+      <div><span class="dot sq" style="background:#c878ff"></span>Optical</div>
+      <div><span class="dot sq" style="background:#ff5050"></span>LiDAR</div>
+    </div>
+    <div class="globe-msg" id="globe-msg">Loading 3-D globe&hellip;</div>
+  </section>
+
+  <aside class="panel">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="alerts">Our system</button>
+      <button class="tab" data-tab="baseline">Baseline (TLE)</button>
+      <button class="tab" data-tab="bench">Benchmark</button>
+      <button class="tab" data-tab="about">Scenario</button>
+    </nav>
+
+    <div class="tab-body" id="tab-alerts">
+      <div class="summary" id="alerts-summary"></div>
+      <div class="filters" id="filters">
+        <button class="chip active" data-f="actionable">Alerts + watch</button>
+        <button class="chip" data-f="ALERT">Alerts</button>
+        <button class="chip" data-f="tasked">LiDAR-tasked</button>
+        <button class="chip" data-f="protected">Indian assets</button>
+        <button class="chip" data-f="all">All screened</button>
+      </div>
+      <div class="list" id="event-list"></div>
+    </div>
+
+    <div class="tab-body hidden" id="tab-baseline">
+      <div class="summary" id="baseline-summary"></div>
+      <div class="list" id="baseline-list"></div>
+    </div>
+
+    <div class="tab-body hidden" id="tab-bench">
+      <div id="bench"></div>
+    </div>
+
+    <div class="tab-body hidden" id="tab-about">
+      <div id="about"></div>
+    </div>
+
+    <label class="truth-toggle"><input type="checkbox" id="truth-toggle"> Reveal simulation ground truth</label>
+  </aside>
+</main>
+
+<div class="detail hidden" id="detail" role="dialog" aria-label="Conjunction detail">
+  <button class="close" id="detail-close" aria-label="Close">&times;</button>
+  <div id="detail-body"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

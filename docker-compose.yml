@@ -1,0 +1,11 @@
+services:
+  sda:
+    build: .
+    image: indigenous-sda:latest
+    ports:
+      - "127.0.0.1:8000:8000"   # reachable only from this machine
+    volumes:
+      - ./outputs:/app/outputs
+    restart: unless-stopped
+# Fully offline batch run (no network at all):
+#   docker run --rm --network none -v ./outputs:/app/outputs indigenous-sda python run_pipeline.py

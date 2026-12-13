@@ -1,0 +1,14 @@
+{
+  "threshold": 0.04999999999999993,
+  "features": [
+    "log10_pc",
+    "miss_km",
+    "mahalanobis",
+    "sigma_major_km",
+    "sigma_minor_km",
+    "rel_speed_kms",
+    "hours_to_tca",
+    "max_data_age_h",
+    "min_obs_count"
+  ]
+}
