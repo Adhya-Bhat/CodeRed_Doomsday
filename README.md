@@ -8,6 +8,24 @@ The idea is simple: India should have its own system that keeps track of satelli
 
 Getting real tracking data isn't possible for us, so we built the whole thing on a simulated sky. That turned out to be useful, because we know the ground truth. We can count exactly how many false alarms each method raises and how many real collisions it misses.
 
+## Screenshots
+
+The main view: every tracked object around the globe, and our ranked alerts for the next 24 hours on the right.
+
+![Dashboard](images/dashboard.jpg)
+
+Clicking an alert flies the globe to the encounter. This one is one of our Indian satellites against a debris piece. The small plot shows the 20 m collision zone (red) and where the debris could be (blue). This event was flagged as uncertain at first, so the system booked LiDAR passes by itself, and the uncertainty dropped from about 469 m to 23 m. The bars at the bottom are the SHAP reasons behind the AI's call.
+
+![Alert detail with LiDAR tasking](images/alert_detail.jpg)
+
+The same day using the old TLE + 5 km rule, with the simulation's ground truth switched on. Almost every one of its 240 alerts turns out to be a pass that was actually safe.
+
+![Baseline alerts with ground truth](images/baseline_truth.jpg)
+
+The benchmark tab, with results averaged over 4 test days.
+
+![Benchmark](images/benchmark_tab.jpg)
+
 ## What it does
 
 1. Creates a sky of around 1,270 objects (payloads, debris, rocket bodies) with realistic orbits: J2, atmospheric drag, all of it. We also add a handful of planned close encounters so we have something to catch: 8 actual collisions, 8 dangerous near misses and a bunch of "looks scary but is fine" passes.
