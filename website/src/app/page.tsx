@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Lenis from "lenis";
 import gsap from "gsap";
@@ -17,11 +17,9 @@ import {
 } from "lucide-react";
 import { OrbitalScene } from "@/components/scrollytelling/OrbitalScene";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
-import { EncounterPlaneSvg } from "@/components/shared/EncounterPlaneSvg";
 import { BenchmarkCharts } from "@/components/benchmarks/BenchmarkCharts";
 import { SATELLITE_MODELS } from "@/data/model-registry/satellites";
 import { loadSdaBundle } from "@/lib/api/sda-data";
-import { fmtM, fmtPc } from "@/lib/utilities/format";
 import type { LoadedSdaBundle } from "@/types/sda";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -71,17 +69,6 @@ export default function ExperiencePage() {
       lenis.destroy();
     };
   }, [reducedMotion]);
-
-  // Real flagship closed-loop LiDAR event from snapshot (IND-EO-07 x DEB-90006 or first tasked ALERT)
-  const featuredLidarEvent = useMemo(() => {
-    if (!bundle) return null;
-    return (
-      bundle.events.find((e) => e.tasked && e.protected && e.status === "ALERT") ||
-      bundle.events.find((e) => e.tasked) ||
-      bundle.events[0] ||
-      null
-    );
-  }, [bundle]);
 
   const agg = bundle?.benchmark.aggregate;
   const full = agg?.full ?? agg?.fusion_pc_lidar;
@@ -138,9 +125,7 @@ export default function ExperiencePage() {
 
           <div className="relative z-10 mt-12 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-[#93A2B1]">
             <div className="font-mono-tech flex flex-wrap gap-6">
-              <span>TEAM DOOMSDAY · SAHASRANSHU</span>
-              <span>{bundle ? `${bundle.meta.n_objects.toLocaleString()} TRACKED OBJECTS` : "1,273 TRACKED OBJECTS"}</span>
-              <span>ON-PREMISES · AIR-GAPPED</span>
+              <span>Startup Track · Sahasranshu Technologies · Team Doomsday</span>
             </div>
             <a href="#overview" className="hidden items-center gap-1.5 hover:text-[#F2F5F7] sm:inline-flex">
               Scroll to orbit <ChevronDown className="h-3.5 w-3.5" />
@@ -289,43 +274,31 @@ export default function ExperiencePage() {
               automatically before closest approach.
             </p>
 
-            {featuredLidarEvent && (
-              <div className="mt-6 grid gap-6 border-t border-white/10 pt-6 md:grid-cols-[1fr_auto] md:items-center">
-                <div className="space-y-4">
-                  <div className="font-mono-tech text-xs text-[#FFB454]">
-                    VERIFIED CASE · {featuredLidarEvent.name_i} × {featuredLidarEvent.name_j} (SEED 42)
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
-                    <div className="rounded border border-white/10 bg-[#070A0F]/70 p-3">
-                      <div className="text-[#93A2B1]">Uncertainty (1σ)</div>
-                      <div className="font-mono-tech mt-1 text-sm text-[#F2F5F7]">
-                        {fmtM(featuredLidarEvent.before.sig_major_m)} →{" "}
-                        <span className="text-[#C8F36B]">{fmtM(featuredLidarEvent.after.sig_major_m)}</span>
-                      </div>
-                    </div>
-                    <div className="rounded border border-white/10 bg-[#070A0F]/70 p-3">
-                      <div className="text-[#93A2B1]">Predicted miss</div>
-                      <div className="font-mono-tech mt-1 text-sm text-[#F2F5F7]">
-                        {fmtM(featuredLidarEvent.before.miss_m)} →{" "}
-                        <span className="text-[#69D8EA]">{fmtM(featuredLidarEvent.after.miss_m)}</span>
-                      </div>
-                    </div>
-                    <div className="rounded border border-white/10 bg-[#070A0F]/70 p-3">
-                      <div className="text-[#93A2B1]">Foster Pc</div>
-                      <div className="font-mono-tech mt-1 text-sm text-[#FF626A]">
-                        {fmtPc(featuredLidarEvent.before.pc)} → {fmtPc(featuredLidarEvent.after.pc)}
-                      </div>
-                    </div>
-                  </div>
-                  <p className="text-xs text-[#93A2B1]">
-                    LiDAR re-observed both objects prior to TCA, collapsing the error ellipse and confirming
-                    a genuine collision risk (ground-truth miss:{" "}
-                    <span className="font-mono-tech text-[#F2F5F7]">{fmtM(featuredLidarEvent.truth.miss_m)}</span>).
-                  </p>
-                </div>
-                <EncounterPlaneSvg state={featuredLidarEvent.after} width={250} height={195} />
+            <div className="mt-6 border-t border-white/10 pt-6">
+              <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#C8F36B]">
+                OUR ENGINEERING STANDARD · TRUST OVER HYPE
               </div>
-            )}
+              <h3 className="mt-2 text-xl font-semibold tracking-[-0.02em] text-[#F2F5F7]">
+                From a hackathon prototype to verifiable orbital engineering.
+              </h3>
+              <blockquote className="mt-4 rounded-lg border-l-2 border-[#C8F36B] bg-[#070A0F]/70 px-5 py-4 text-sm italic leading-relaxed text-[#F2F5F7] sm:text-base">
+                &ldquo;We are not trying to build a project for this problem statement we are trying to build an
+                engineering solution for which people can access with trust more than doubt.&rdquo;
+              </blockquote>
+              <div className="mt-5 grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  ["ID-blind fusion", "Removed oracle IDs — 100.00% correct across 583,716 measurements (0 swaps)."],
+                  ["99% fewer false alerts", "Cut baseline noise from 226.5 to 2.0 false alerts/day while catching 32/32 collisions."],
+                  ["Real-data audited", "Tested separately on MAD-LEO (2,273 windows) & ESA Kelvins (2,167 events), reporting limits openly."],
+                  ["Explainable & fail-safe", "SHAP drivers on every alert, graceful missing-model guards, and fully offline execution."],
+                ].map(([title, desc]) => (
+                  <div key={title} className="rounded border border-white/10 bg-[#070A0F]/65 p-3">
+                    <div className="font-medium text-[#F2F5F7]">{title}</div>
+                    <div className="mt-1 leading-relaxed text-[#93A2B1]">{desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 

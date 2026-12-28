@@ -3,8 +3,8 @@
 import {
   Bar,
   BarChart,
-  CartesianGrid,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -56,10 +56,9 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
           </p>
           <div className={compact ? "h-[190px] w-full" : "h-[240px] w-full"}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={faData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(210,224,240,0.08)" vertical={false} />
+              <BarChart data={faData} margin={{ top: 24, right: 12, left: 12, bottom: 4 }}>
                 <XAxis dataKey="name" interval={0} tick={{ fill: "#93A2B1", fontSize: compact ? 9.5 : 11 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: "#5C6B7A", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis hide domain={[0, "dataMax + 35"]} />
                 <Tooltip
                   cursor={{ fill: "rgba(255,255,255,0.04)" }}
                   contentStyle={{
@@ -70,10 +69,11 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
                     color: "#F2F5F7",
                   }}
                 />
-                <Bar dataKey="falsePerDay" name="False alerts / day" radius={[4, 4, 0, 0]} maxBarSize={58}>
+                <Bar dataKey="falsePerDay" name="False alerts / day" radius={[4, 4, 0, 0]} maxBarSize={58} isAnimationActive={false}>
                   {faData.map((entry) => (
                     <Cell key={entry.name} fill={entry.fill} />
                   ))}
+                  <LabelList dataKey="falsePerDay" position="top" fill="#F2F5F7" fontSize={compact ? 10 : 12} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -96,10 +96,9 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
             </p>
             <div className={compact ? "h-[190px] w-full" : "h-[240px] w-full"}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={esaData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(210,224,240,0.08)" vertical={false} />
+                <BarChart data={esaData} margin={{ top: 24, right: 12, left: 12, bottom: 4 }}>
                   <XAxis dataKey="name" interval={0} tick={{ fill: "#93A2B1", fontSize: compact ? 9.5 : 11 }} axisLine={false} tickLine={false} />
-                  <YAxis domain={[0, 1]} tick={{ fill: "#5C6B7A", fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis hide domain={[0, 1]} />
                   <Tooltip
                     cursor={{ fill: "rgba(255,255,255,0.04)" }}
                     contentStyle={{
@@ -110,10 +109,17 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
                       color: "#F2F5F7",
                     }}
                   />
-                  <Bar dataKey="f2" name="F2 score" radius={[4, 4, 0, 0]} maxBarSize={58}>
+                  <Bar dataKey="f2" name="F2 score" radius={[4, 4, 0, 0]} maxBarSize={58} isAnimationActive={false}>
                     {esaData.map((entry) => (
                       <Cell key={entry.name} fill={entry.fill} />
                     ))}
+                    <LabelList
+                      dataKey="f2"
+                      position="top"
+                      fill="#F2F5F7"
+                      fontSize={compact ? 10 : 12}
+                      formatter={(v: number) => v.toFixed(3)}
+                    />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
