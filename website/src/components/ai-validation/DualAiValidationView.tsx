@@ -261,61 +261,6 @@ const BEGINNER_QA = [
   },
 ];
 
-const WORKFLOW_SCENARIOS = [
-  {
-    id: "nominal",
-    label: "1. Quiet Coast",
-    tone: "#C8F36B",
-    summary: "No thruster burn detected; ESA CDM risk below threshold.",
-    payload: {
-      satellite_id: "SAT-DEMO-01",
-      maneuver_detection: { model: "MAD-LEO-XGBoost", status: "NO_MANEUVER", probability: "low (< thr)" },
-      trajectory_reassessment: { required: false, status: "NOT_REQUIRED" },
-      collision_assessment: { model: "ESA-CDM-XGBoost", status: "NOMINAL_CDM", note: "Evaluated independently from CDM features only" },
-      overall_status: "NOMINAL",
-    },
-  },
-  {
-    id: "burn_stale",
-    label: "2. Maneuver Flagged (No New Obs)",
-    tone: "#FFB454",
-    summary: "Burn detected → old orbit is stale → NEVER auto-declares a collision!",
-    payload: {
-      satellite_id: "SAT-DEMO-02",
-      maneuver_detection: { model: "MAD-LEO-XGBoost", status: "DETECTED", probability: "high (>= thr)" },
-      trajectory_reassessment: { required: true, status: "PENDING_POST_BURN_OBS" },
-      collision_assessment: { model: "ESA", status: "AWAITING_UPDATED_STATE", high_risk_probability: null },
-      overall_status: "REASSESSMENT_REQUIRED",
-    },
-  },
-  {
-    id: "burn_updated",
-    label: "3. Maneuver + Fresh Post-Burn CDM",
-    tone: "#FF626A",
-    summary: "After fresh tracking produces an updated CDM, ESA runs independently.",
-    payload: {
-      satellite_id: "SAT-DEMO-03",
-      maneuver_detection: { model: "MAD-LEO-XGBoost", status: "DETECTED", probability: "high (>= thr)" },
-      trajectory_reassessment: { required: true, status: "UPDATED_STATE_PROVIDED" },
-      collision_assessment: { model: "ESA-CDM-XGBoost", status: "HIGH_RISK_CDM", note: "Final CDM log10(Pc) >= -6 review (not confirmed collision)" },
-      overall_status: "POST_MANEUVER_HIGH_RISK_CDM_REVIEW",
-    },
-  },
-  {
-    id: "missing_artifact",
-    label: "4. Missing Model File (Fail-Safe)",
-    tone: "#69D8EA",
-    summary: "Degraded cleanly with null probabilities — zero fabricated numbers.",
-    payload: {
-      satellite_id: "SAT-DEMO-04",
-      maneuver_detection: { model: "MAD-LEO", status: "MODEL_UNAVAILABLE", probability: null },
-      trajectory_reassessment: { required: false, status: "NOT_REQUIRED" },
-      collision_assessment: { model: "ESA", status: "MODEL_UNAVAILABLE", high_risk_probability: null },
-      overall_status: "DEGRADED_MISSING_MODEL",
-    },
-  },
-];
-
 const PLOTS = [
   { group: "MAD-LEO", src: "/assets/ai_validation/madleo_confusion_matrix.png", title: "MAD-LEO Confusion Matrix", caption: "Counts of True Negatives (TN), False Positives (FP), False Negatives (FN), and True Positives (TP) on the untouched chronological test set." },
   { group: "MAD-LEO", src: "/assets/ai_validation/madleo_roc_curve.png", title: "MAD-LEO ROC Curve", caption: "Closer to the top-left corner is better. Compares XGBoost directly against the train-tuned drag-detrended physics baseline." },
@@ -348,7 +293,6 @@ export function DualAiValidationView() {
   const [err, setErr] = useState<string | null>(null);
   const [tab, setTab] = useState<"madleo" | "esa-clf" | "esa-reg" | "sim">("madleo");
   const [plotGroup, setPlotGroup] = useState<"MAD-LEO" | "ESA CDM">("MAD-LEO");
-  const [scenarioId, setScenarioId] = useState("burn_stale");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [lightbox, setLightbox] = useState<{ src: string; title: string; caption: string } | null>(null);
 
@@ -416,7 +360,6 @@ export function DualAiValidationView() {
     RMSE: Number(v.test.rmse_all.toFixed(3)),
   }));
 
-  const activeScenario = WORKFLOW_SCENARIOS.find((s) => s.id === scenarioId) ?? WORKFLOW_SCENARIOS[1];
   const visiblePlots = PLOTS.filter((p) => p.group === plotGroup);
 
   return (
@@ -893,74 +836,10 @@ export function DualAiValidationView() {
         </div>
       </section>
 
-      {/* 5. INTERACTIVE SHARED ORBITAL INTELLIGENCE LAYER WALKTHROUGH */}
-      <section className="rounded-2xl border border-white/10 bg-[#0D131B] p-6 lg:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#FFB454]">
-              04 · SHARED ORBITAL INTELLIGENCE LAYER (SCHEMA WALKTHROUGH)
-            </div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
-              How the two models talk safely without mixing features
-            </h2>
-            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#93A2B1]">
-              Illustrative offline walkthrough of <code className="text-[#C8F36B]">models/orbital_intelligence.py</code>.
-              Click a scenario to inspect the exact fail-safe state transitions.{" "}
-              <strong className="text-[#F2F5F7]">A maneuver flag triggers reassessment — never an automatic collision warning.</strong>
-            </p>
-          </div>
-          <span className="font-mono-tech rounded border border-[#FFB454]/35 bg-[#FFB454]/10 px-2.5 py-1 text-[10px] text-[#FFB454]">
-            ILLUSTRATIVE CONTRACT · NOT LIVE
-          </span>
-        </div>
-
-        <div className="mt-6 flex flex-wrap gap-2">
-          {WORKFLOW_SCENARIOS.map((sc) => (
-            <button
-              key={sc.id}
-              onClick={() => setScenarioId(sc.id)}
-              className={`rounded-lg border px-3.5 py-2 text-xs transition-colors ${
-                scenarioId === sc.id
-                  ? "border-white/40 bg-white/10 font-semibold text-[#F2F5F7]"
-                  : "border-white/10 bg-[#070A0F]/60 text-[#93A2B1] hover:text-[#F2F5F7]"
-              }`}
-            >
-              <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: sc.tone }} />
-              {sc.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_1.1fr]">
-          <div className="space-y-3">
-            {[
-              ["Step 1", "MAD-LEO Maneuver Check", activeScenario.payload.maneuver_detection.status],
-              ["Step 2", "Trajectory Reassessment", activeScenario.payload.trajectory_reassessment.status],
-              ["Step 3", "Independent ESA CDM Risk", activeScenario.payload.collision_assessment.status],
-              ["Output", "ASTRA-SDA Overall Status", activeScenario.payload.overall_status],
-            ].map(([step, label, val]) => (
-              <div key={step} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#070A0F]/75 px-4 py-3">
-                <div>
-                  <div className="font-mono-tech text-[10px] text-[#5C6B7A]">{step}</div>
-                  <div className="text-xs font-medium text-[#F2F5F7]">{label}</div>
-                </div>
-                <span className="font-mono-tech rounded border border-white/15 px-2 py-0.5 text-[10.5px]" style={{ color: activeScenario.tone }}>
-                  {val}
-                </span>
-              </div>
-            ))}
-            <p className="text-xs leading-relaxed text-[#CBD5E1]">{activeScenario.summary}</p>
-          </div>
-          <pre className="overflow-x-auto rounded-xl border border-white/10 bg-[#05070B] p-4 font-mono-tech text-[11.5px] leading-relaxed text-[#CBD5E1]">
-            {JSON.stringify(activeScenario.payload, null, 2)}
-          </pre>
-        </div>
-      </section>
-
-      {/* 6. METRIC GLOSSARY FOR BEGINNERS */}
+      {/* 5. METRIC GLOSSARY FOR BEGINNERS */}
       <section>
         <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#69D8EA]">
-          05 · BEGINNER AI METRIC CHEAT-SHEET
+          04 · BEGINNER AI METRIC CHEAT-SHEET
         </div>
         <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
           What every metric means in plain English
@@ -985,7 +864,7 @@ export function DualAiValidationView() {
       {/* 7. BEGINNER AI Q&A ACCORDION */}
       <section>
         <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#C8F36B]">
-          06 · FREQUENTLY ASKED QUESTIONS (BEGINNER TO JUDGE-LEVEL)
+          05 · FREQUENTLY ASKED QUESTIONS (BEGINNER TO JUDGE-LEVEL)
         </div>
         <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
           Questions anyone learning AI will ask about this system
