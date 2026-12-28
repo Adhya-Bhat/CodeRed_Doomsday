@@ -1,0 +1,529 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { LANDING_FEATURED_MODELS } from "@/data/model-registry/satellites";
+import { buildProceduralDebrisField } from "@/lib/three/debris-geometry";
+
+interface Props {
+  scrollProgressRef: React.MutableRefObject<number>;
+  reducedMotion?: boolean;
+}
+
+const EARTH_R = 1.95;
+
+// Real Indian ground station coordinates from CodeRed_Doomsday/outputs/demo/meta.json
+const STATIONS = [
+  { name: "RADAR-EAST", kind: "radar", lat: 13.72, lon: 80.23, color: 0x50dc78 },
+  { name: "RADAR-NORTH", kind: "radar", lat: 28.6, lon: 77.2, color: 0x50dc78 },
+  { name: "OPTICAL-HANLE", kind: "optical", lat: 32.78, lon: 78.96, color: 0xc878ff },
+  { name: "OPTICAL-ABU", kind: "optical", lat: 24.65, lon: 72.78, color: 0xc878ff },
+  { name: "LIDAR-SOUTH", kind: "lidar", lat: 13.03, lon: 77.57, color: 0x69d8ea },
+  { name: "LIDAR-NORTH", kind: "lidar", lat: 32.78, lon: 78.96, color: 0x69d8ea },
+];
+
+function latLonToVec3(latDeg: number, lonDeg: number, r: number): THREE.Vector3 {
+  const phi = ((90 - latDeg) * Math.PI) / 180;
+  const theta = ((lonDeg + 180) * Math.PI) / 180;
+  return new THREE.Vector3(
+    -r * Math.sin(phi) * Math.cos(theta),
+    r * Math.cos(phi),
+    r * Math.sin(phi) * Math.sin(theta)
+  );
+}
+
+/**
+ * Generates a rich aerospace-grade fallback Earth texture (deep oceans, bathymetry, stylized continents,
+ * subtle city-light specks around populated latitudes) so the hero never shows an empty sphere offline.
+ */
+function buildFallbackEarthTextures(): { day: THREE.CanvasTexture; night: THREE.CanvasTexture } {
+  const w = 1024;
+  const h = 512;
+  const dayC = document.createElement("canvas");
+  dayC.width = w;
+  dayC.height = h;
+  const ctx = dayC.getContext("2d")!;
+
+  const ocean = ctx.createLinearGradient(0, 0, 0, h);
+  ocean.addColorStop(0, "#102845");
+  ocean.addColorStop(0.15, "#0d2e52");
+  ocean.addColorStop(0.5, "#09213c");
+  ocean.addColorStop(0.85, "#0c2b4e");
+  ocean.addColorStop(1, "#142c44");
+  ctx.fillStyle = ocean;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle continental mass silhouettes (approximated equirectangular coordinates)
+  const continents: Array<[number, number, number, number, string]> = [
+    // [lon, lat, rxDeg, ryDeg, color]
+    [79, 21, 14, 15, "#234a3c"], // India
+    [95, 42, 42, 22, "#24473c"], // Eurasia
+    [20, 48, 22, 12, "#285042"], // Europe
+    [22, 6, 20, 26, "#2c4d3b"], // Africa
+    [134, -25, 19, 13, "#3b4f3a"], // Australia
+    [-102, 46, 32, 18, "#254a3e"], // N America
+    [-60, -18, 16, 24, "#244b3c"], // S America
+    [-42, 72, 18, 9, "#6d859c"], // Greenland
+    [0, -82, 180, 10, "#9ab2c8"], // Antarctica
+  ];
+  for (const [lon, lat, rx, ry, col] of continents) {
+    const cx = ((lon + 180) / 360) * w;
+    const cy = ((90 - lat) / 180) * h;
+    ctx.save();
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, (rx / 360) * w, (ry / 180) * h, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Night city lights canvas
+  const nightC = document.createElement("canvas");
+  nightC.width = w;
+  nightC.height = h;
+  const nctx = nightC.getContext("2d")!;
+  nctx.fillStyle = "#000000";
+  nctx.fillRect(0, 0, w, h);
+  const clusters: Array<[number, number, number, number]> = [
+    [77.2, 28.6, 8, 90], // Northern India
+    [77.6, 13.0, 6, 70], // Southern India
+    [72.8, 19.0, 5, 50], // West India
+    [10, 49, 18, 120], // Europe
+    [116, 35, 16, 110], // East Asia
+    [-82, 38, 18, 100], // US East
+    [-118, 35, 10, 60], // US West
+    [52, 26, 8, 45], // Gulf
+  ];
+  let seed = 42;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (const [lon, lat, spread, count] of clusters) {
+    for (let i = 0; i < count; i++) {
+      const lx = (((lon + (rand() - 0.5) * spread * 2 + 180) % 360) / 360) * w;
+      const ly = ((90 - (lat + (rand() - 0.5) * spread * 1.4)) / 180) * h;
+      const r = 0.6 + rand() * 1.7;
+      nctx.fillStyle = rand() > 0.35 ? "rgba(255, 198, 112, 0.85)" : "rgba(255, 232, 185, 0.9)";
+      nctx.beginPath();
+      nctx.arc(lx, ly, r, 0, Math.PI * 2);
+      nctx.fill();
+    }
+  }
+
+  const day = new THREE.CanvasTexture(dayC);
+  day.colorSpace = THREE.SRGBColorSpace;
+  const night = new THREE.CanvasTexture(nightC);
+  night.colorSpace = THREE.SRGBColorSpace;
+  return { day, night };
+}
+
+function makeOrbitRing(radius: number, incDeg: number, raanDeg: number, color: number, opacity: number): THREE.Line {
+  const pts: THREE.Vector3[] = [];
+  const segs = 128;
+  for (let i = 0; i <= segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  const line = new THREE.Line(geo, mat);
+  line.rotation.x = (incDeg * Math.PI) / 180;
+  line.rotation.y = (raanDeg * Math.PI) / 180;
+  return line;
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [webglFailed, setWebglFailed] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    } catch {
+      setWebglFailed(true);
+      return;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x05070b);
+
+    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.08, 120);
+    camera.position.set(0, 0.55, 6.2);
+
+    // Lighting — crisp directional sun + cool orbital earthshine fill
+    const sun = new THREE.DirectionalLight(0xfff6e8, 2.7);
+    sun.position.set(7.5, 2.4, 5.2);
+    scene.add(sun);
+
+    const rimLight = new THREE.DirectionalLight(0x69d8ea, 0.85);
+    rimLight.position.set(-6, 1.2, -5);
+    scene.add(rimLight);
+
+    const ambient = new THREE.AmbientLight(0x1f2d42, 0.55);
+    scene.add(ambient);
+
+    // Deep starfield
+    const starCount = 1400;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 28 + Math.random() * 44;
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.acos(2 * Math.random() - 1);
+      starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+      starPos[i * 3 + 1] = r * Math.cos(ph);
+      starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({ color: 0xcfe2f5, size: 0.075, transparent: true, opacity: 0.72 })
+    );
+    scene.add(stars);
+
+    // Earth group (rotated so India sits prominently in the hero view)
+    const earthGroup = new THREE.Group();
+    earthGroup.rotation.y = -Math.PI * 0.94; // India ~78E facing camera
+    earthGroup.rotation.x = 0.24;
+    scene.add(earthGroup);
+
+    const { day: fallbackDay, night: fallbackNight } = buildFallbackEarthTextures();
+    const earthMat = new THREE.MeshStandardMaterial({
+      map: fallbackDay,
+      emissiveMap: fallbackNight,
+      emissive: new THREE.Color(0xffb868),
+      emissiveIntensity: 0.65,
+      roughness: 0.68,
+      metalness: 0.08,
+    });
+    const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 72, 72), earthMat);
+    earthGroup.add(earthMesh);
+
+    // Upgrade to high-res Earth textures if reachable (fails silently to crisp canvas fallback offline)
+    const texLoader = new THREE.TextureLoader();
+    texLoader.setCrossOrigin("anonymous");
+    texLoader.load(
+      "https://unpkg.com/three-globe@2.31.1/example/img/earth-blue-marble.jpg",
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        earthMat.map = tex;
+        earthMat.needsUpdate = true;
+      },
+      undefined,
+      () => {}
+    );
+    texLoader.load(
+      "https://unpkg.com/three-globe@2.31.1/example/img/earth-night.jpg",
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        earthMat.emissiveMap = tex;
+        earthMat.emissiveIntensity = 0.35;
+        earthMat.needsUpdate = true;
+      },
+      undefined,
+      () => {}
+    );
+
+    // Soft cinema-grade Rayleigh atmospheric Fresnel rim
+    const atmosMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(0x4ea8ff) },
+      },
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = -mv.xyz;
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main() {
+          float rim = clamp(0.64 - dot(vNormal, normalize(vViewPos)), 0.0, 1.0);
+          float glow = pow(rim, 4.4) * 1.35;
+          gl_FragColor = vec4(uColor, clamp(glow, 0.0, 0.72));
+        }
+      `,
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+    });
+    const atmos = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.11, 64, 64), atmosMat);
+    earthGroup.add(atmos);
+
+    // Orbital shell rings
+    const orbitsGroup = new THREE.Group();
+    const orbitSpecs: Array<[number, number, number, number, number]> = [
+      [2.32, 97.4, 20, 0x69d8ea, 0.32],
+      [2.44, 53.0, 110, 0x93a2b1, 0.24],
+      [2.56, 78.0, 210, 0xc8f36b, 0.34],
+      [2.72, 28.5, 65, 0x69d8ea, 0.2],
+      [2.85, 86.0, 155, 0x93a2b1, 0.18],
+    ];
+    orbitSpecs.forEach(([r, inc, raan, col, op]) => orbitsGroup.add(makeOrbitRing(r, inc, raan, col, op)));
+    scene.add(orbitsGroup);
+
+    // Real NASA GLB satellite fleet (auto-normalized via Box3)
+    const fleetGroup = new THREE.Group();
+    scene.add(fleetGroup);
+    const gltfLoader = new GLTFLoader();
+    interface FleetItem {
+      pivot: THREE.Group;
+      mesh: THREE.Object3D;
+      radius: number;
+      speed: number;
+      phase: number;
+      inc: number;
+      raan: number;
+    }
+    const fleet: FleetItem[] = [];
+    const fleetConfigs = [
+      { radius: 2.38, speed: 0.16, phase: 0.4, inc: 0.45, raan: 0.2 },
+      { radius: 2.52, speed: -0.12, phase: 2.0, inc: -0.55, raan: 1.4 },
+      { radius: 2.66, speed: 0.14, phase: 3.4, inc: 0.85, raan: 2.3 },
+      { radius: 2.8, speed: 0.1, phase: 4.8, inc: 0.25, raan: 3.9 },
+      { radius: 2.48, speed: 0.19, phase: 5.5, inc: -0.35, raan: 5.1 },
+    ];
+
+    LANDING_FEATURED_MODELS.slice(0, 5).forEach((spec, idx) => {
+      gltfLoader.load(
+        spec.file,
+        (gltf) => {
+          const obj = gltf.scene;
+          const box = new THREE.Box3().setFromObject(obj);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const s = spec.targetScale / maxDim;
+          obj.scale.setScalar(s);
+          obj.position.sub(center.multiplyScalar(s));
+
+          const pivot = new THREE.Group();
+          pivot.add(obj);
+          fleetGroup.add(pivot);
+          const cfg = fleetConfigs[idx];
+          fleet.push({ pivot, mesh: obj, ...cfg });
+        },
+        undefined,
+        () => {}
+      );
+    });
+
+    // Procedural orbital debris + separately classified natural micrometeoroids
+    const debris = buildProceduralDebrisField(2.62);
+    scene.add(debris.group);
+
+    // Collision encounter pair + 3-sigma covariance ellipsoid
+    const encounterGroup = new THREE.Group();
+    const encPos = new THREE.Vector3(1.15, 0.92, 1.98);
+    encounterGroup.position.copy(encPos);
+    const covMat = new THREE.MeshBasicMaterial({
+      color: 0xff626a,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.0,
+    });
+    const covEllipsoid = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), covMat);
+    covEllipsoid.scale.set(1.65, 0.65, 0.8);
+    encounterGroup.add(covEllipsoid);
+
+    const hbrMat = new THREE.MeshBasicMaterial({ color: 0xff626a, transparent: true, opacity: 0 });
+    const hbrDot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 16), hbrMat);
+    encounterGroup.add(hbrDot);
+
+    const satAMat = new THREE.LineBasicMaterial({ color: 0xc8f36b, transparent: true, opacity: 0 });
+    const satBMat = new THREE.LineBasicMaterial({ color: 0xff626a, transparent: true, opacity: 0 });
+    const lineA = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-0.9, -0.35, -0.45),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.9, 0.35, 0.45),
+      ]),
+      satAMat
+    );
+    const lineB = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-0.8, 0.42, -0.2),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.8, -0.42, 0.2),
+      ]),
+      satBMat
+    );
+    encounterGroup.add(lineA, lineB);
+    scene.add(encounterGroup);
+
+    // Indian ground station markers + sensor beams attached to Earth rotation frame
+    const sensorGroup = new THREE.Group();
+    const beamMats: THREE.Material[] = [];
+    let lidarBeamMat: THREE.LineBasicMaterial | null = null;
+    for (const st of STATIONS) {
+      const p = latLonToVec3(st.lat, st.lon, EARTH_R + 0.012);
+      const marker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.032, 12, 12),
+        new THREE.MeshBasicMaterial({ color: st.color })
+      );
+      marker.position.copy(p);
+      sensorGroup.add(marker);
+
+      const dir = p.clone().normalize();
+      const end = p.clone().addScaledVector(dir, st.kind === "lidar" ? 1.1 : 0.72);
+      const mat = new THREE.LineBasicMaterial({ color: st.color, transparent: true, opacity: 0 });
+      beamMats.push(mat);
+      if (st.name === "LIDAR-NORTH") lidarBeamMat = mat;
+      sensorGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, end]), mat));
+    }
+    earthGroup.add(sensorGroup);
+
+    // Resize listener
+    const onResize = () => {
+      if (!container) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    window.addEventListener("resize", onResize);
+
+    // Animation loop — coordinated with scrollProgressRef (0..1)
+    let raf = 0;
+    const clock = new THREE.Clock();
+    const targetCamPos = new THREE.Vector3();
+    const targetLook = new THREE.Vector3();
+    const currentLook = new THREE.Vector3(0, 0, 0);
+
+    const animate = () => {
+      raf = requestAnimationFrame(animate);
+      const elapsed = reducedMotion ? 0 : clock.getElapsedTime();
+      const p = reducedMotion ? 0 : Math.max(0, Math.min(1, scrollProgressRef.current));
+
+      // Gentle Earth drift + scroll rotation
+      earthGroup.rotation.y = -Math.PI * 0.94 + elapsed * 0.025 + p * 0.55;
+      stars.rotation.y = elapsed * 0.004;
+
+      // Update fleet satellites
+      for (const f of fleet) {
+        const a = f.phase + elapsed * f.speed;
+        const x0 = f.radius * Math.cos(a);
+        const z0 = f.radius * Math.sin(a);
+        const y = z0 * Math.sin(f.inc);
+        const z1 = z0 * Math.cos(f.inc);
+        const x = x0 * Math.cos(f.raan) - z1 * Math.sin(f.raan);
+        const z = x0 * Math.sin(f.raan) + z1 * Math.cos(f.raan);
+        f.pivot.position.set(x, y, z);
+        f.mesh.rotation.y += reducedMotion ? 0 : 0.006;
+      }
+
+      // Fade in debris field & fleet smoothly by scroll act
+      const orbitFade = 0.25 + smoothstep(0.04, 0.2, p) * 0.75;
+      orbitsGroup.children.forEach((c, idx) => {
+        const m = (c as THREE.Line).material as THREE.LineBasicMaterial;
+        m.opacity = orbitSpecs[idx][4] * orbitFade;
+      });
+      debris.group.visible = p > 0.14;
+      if (debris.group.visible) debris.update(elapsed);
+      sensorGroup.visible = p > 0.42;
+
+      // Collision encounter act (0.35 -> 0.58)
+      const encVis = smoothstep(0.32, 0.42, p) * (1 - smoothstep(0.62, 0.72, p));
+      covMat.opacity = encVis * 0.52;
+      hbrMat.opacity = encVis * 0.95;
+      satAMat.opacity = encVis * 0.9;
+      satBMat.opacity = encVis * 0.9;
+
+      // Sensor beams act (0.48 -> 0.80)
+      const sensVis = smoothstep(0.46, 0.56, p) * (1 - smoothstep(0.84, 0.94, p));
+      for (const m of beamMats) {
+        (m as THREE.LineBasicMaterial).opacity = sensVis * 0.55;
+      }
+      // LiDAR retasking pulse shrinks uncertainty ellipsoid visually
+      const lidarVis = smoothstep(0.56, 0.64, p) * (1 - smoothstep(0.76, 0.84, p));
+      if (lidarBeamMat) {
+        lidarBeamMat.opacity = Math.max(sensVis * 0.5, lidarVis * 0.95);
+      }
+      const shrink = 1 - lidarVis * 0.72;
+      covEllipsoid.scale.set(1.65 * shrink, 0.65 * shrink, 0.8 * shrink);
+
+      // Camera choreography across narrative acts
+      if (p < 0.22) {
+        const t = smoothstep(0, 0.22, p);
+        targetCamPos.set(THREE.MathUtils.lerp(0.0, 1.35, t), THREE.MathUtils.lerp(0.4, 0.85, t), THREE.MathUtils.lerp(5.9, 4.45, t));
+        targetLook.set(THREE.MathUtils.lerp(0, -0.35, t), 0, 0);
+      } else if (p < 0.42) {
+        const t = smoothstep(0.22, 0.42, p);
+        targetCamPos.set(THREE.MathUtils.lerp(1.35, 2.3, t), THREE.MathUtils.lerp(0.85, 1.25, t), THREE.MathUtils.lerp(4.45, 3.85, t));
+        targetLook.set(THREE.MathUtils.lerp(-0.35, 0.55, t), THREE.MathUtils.lerp(0, 0.35, t), THREE.MathUtils.lerp(0, 0.7, t));
+      } else if (p < 0.64) {
+        const t = smoothstep(0.42, 0.64, p);
+        targetCamPos.set(THREE.MathUtils.lerp(2.3, -1.65, t), THREE.MathUtils.lerp(1.25, 0.95, t), THREE.MathUtils.lerp(3.85, 4.2, t));
+        targetLook.set(THREE.MathUtils.lerp(0.55, 0.2, t), THREE.MathUtils.lerp(0.35, 0.15, t), THREE.MathUtils.lerp(0.7, 0.2, t));
+      } else {
+        const t = smoothstep(0.64, 1.0, p);
+        targetCamPos.set(THREE.MathUtils.lerp(-1.65, 0.0, t), THREE.MathUtils.lerp(0.95, 0.65, t), THREE.MathUtils.lerp(4.2, 6.45, t));
+        targetLook.set(THREE.MathUtils.lerp(0.2, 0, t), THREE.MathUtils.lerp(0.15, 0, t), 0);
+      }
+
+      camera.position.lerp(targetCamPos, 0.065);
+      currentLook.lerp(targetLook, 0.065);
+      camera.lookAt(currentLook);
+
+      renderer.render(scene, camera);
+    };
+
+    animate();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+      debris.dispose();
+      starGeo.dispose();
+      earthMat.dispose();
+      fallbackDay.dispose();
+      fallbackNight.dispose();
+      atmosMat.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+  }, [scrollProgressRef, reducedMotion]);
+
+  if (webglFailed) {
+    return (
+      <div className="fixed inset-0 z-0 flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,#0d2542_0%,#05070b_68%)]">
+        <div className="rounded border border-white/10 bg-[#0D131B]/80 px-5 py-3 text-xs text-[#93A2B1]">
+          WebGL hardware acceleration is unavailable — 2-D narrative & live data remain active.
+        </div>
+      </div>
+    );
+  }
+
+  return <div ref={containerRef} className="pointer-events-none fixed inset-0 z-0 h-screen w-screen" aria-hidden="true" />;
+}

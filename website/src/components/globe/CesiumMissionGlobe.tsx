@@ -1,0 +1,412 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { SATELLITE_MODELS } from "@/data/model-registry/satellites";
+import type { ConjunctionEvent } from "@/types/sda";
+
+export interface LayerState {
+  satellites: boolean;
+  debris: boolean;
+  rocketBodies: boolean;
+  stations: boolean;
+  orbits: boolean;
+  models3d: boolean;
+}
+
+interface Props {
+  selectedEvent: ConjunctionEvent | null;
+  events: ConjunctionEvent[];
+  layers: LayerState;
+  resetSignal: number;
+  onSelectEvent: (ev: ConjunctionEvent) => void;
+  onModelLabels?: (labels: { i?: string; j?: string }) => void;
+  onStatusChange?: (status: { cesiumSource: string; loaded: boolean; error?: string }) => void;
+}
+
+const CESIUM_CDN = "https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/";
+
+const DEBRIS_GLBS = [
+  { label: "Aluminum Shard", file: "/models/debris/aluminum-shard.glb" },
+  { label: "Solar Fragment", file: "/models/debris/solar-fragment.glb" },
+  { label: "Structural Beam", file: "/models/debris/structural-beam.glb" },
+  { label: "MLI Foil", file: "/models/debris/mli-foil.glb" },
+];
+
+const ROCKET_GLB = { label: "Rocket Stage", file: "/models/debris/rocket-stage.glb" };
+
+// Lightweight NASA GLB pool for high-FPS multi-object rendering in Cesium
+const SAT_POOL = SATELLITE_MODELS.filter((m) => m.sizeMB <= 1.6);
+
+export function assignModelSpec(name: string, idx: number): { label: string; file: string; kind: "sat" | "debris" | "rocket" } {
+  const n = name || "";
+  if (n.startsWith("DEB-")) {
+    const d = DEBRIS_GLBS[Math.abs(idx) % DEBRIS_GLBS.length];
+    return { ...d, kind: "debris" };
+  }
+  if (n.startsWith("R/B-")) {
+    return { ...ROCKET_GLB, kind: "rocket" };
+  }
+  if (n.startsWith("IND-")) {
+    const indPool = [
+      SATELLITE_MODELS.find((m) => m.id === "radarsat-1")!,
+      SATELLITE_MODELS.find((m) => m.id === "sentinel-6")!,
+      SATELLITE_MODELS.find((m) => m.id === "icesat-2")!,
+      SATELLITE_MODELS.find((m) => m.id === "tdrs-a")!,
+      SATELLITE_MODELS.find((m) => m.id === "calipso")!,
+    ].filter(Boolean);
+    const s = indPool[Math.abs(idx) % indPool.length];
+    return { label: s.name, file: s.file, kind: "sat" };
+  }
+  const pool = SAT_POOL.length ? SAT_POOL : SATELLITE_MODELS;
+  const s = pool[Math.abs(idx) % pool.length];
+  return { label: s.name, file: s.file, kind: "sat" };
+}
+
+declare global {
+  interface Window {
+    Cesium?: any;
+    CESIUM_BASE_URL?: string;
+  }
+}
+
+function loadCesiumScript(): Promise<any> {
+  return new Promise((resolve, reject) => {
+    if (window.Cesium) {
+      resolve(window.Cesium);
+      return;
+    }
+    window.CESIUM_BASE_URL = CESIUM_CDN;
+    const existingCss = document.querySelector(`link[data-cesium="1"]`);
+    if (!existingCss) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `${CESIUM_CDN}Widgets/widgets.css`;
+      link.setAttribute("data-cesium", "1");
+      document.head.appendChild(link);
+    }
+    const existing = document.querySelector(`script[data-cesium="1"]`) as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener("load", () => resolve(window.Cesium));
+      existing.addEventListener("error", () => reject(new Error("Failed to load CesiumJS script.")));
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = `${CESIUM_CDN}Cesium.js`;
+    script.async = true;
+    script.setAttribute("data-cesium", "1");
+    script.onload = () => resolve(window.Cesium);
+    script.onerror = () => reject(new Error("Failed to load CesiumJS from CDN."));
+    document.head.appendChild(script);
+  });
+}
+
+function webglSupported(): boolean {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+export function CesiumMissionGlobe({
+  selectedEvent,
+  events,
+  layers,
+  resetSignal,
+  onSelectEvent,
+  onModelLabels,
+  onStatusChange,
+}: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const viewerRef = useRef<any>(null);
+  const dsRef = useRef<any>(null);
+  const highlightRef = useRef<Array<{ ent: any; px: any; col: any; prevModel: any }>>([]);
+  const linkRef = useRef<any>(null);
+  const eventsRef = useRef<ConjunctionEvent[]>(events);
+  const onSelectRef = useRef(onSelectEvent);
+  const onModelLabelsRef = useRef(onModelLabels);
+  const [msg, setMsg] = useState("Initializing CesiumJS globe…");
+  const [error, setError] = useState<string | null>(null);
+
+  eventsRef.current = events;
+  onSelectRef.current = onSelectEvent;
+  onModelLabelsRef.current = onModelLabels;
+
+  // Mount Cesium viewer once
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (!webglSupported()) {
+      const m = "WebGL hardware acceleration is disabled in this browser. All right-panel alerts, SHAP explanations, and benchmarks remain functional.";
+      setError(m);
+      onStatusChange?.({ cesiumSource: "unavailable", loaded: false, error: m });
+      return;
+    }
+
+    let cancelled = false;
+    loadCesiumScript()
+      .then(async (C) => {
+        if (cancelled || !el) return;
+        const ionToken = process.env.NEXT_PUBLIC_CESIUM_ION_ACCESS_TOKEN?.trim();
+        let sourceLabel = "CesiumJS 1.148.1 · NaturalEarthII";
+
+        if (ionToken) {
+          C.Ion.defaultAccessToken = ionToken;
+          sourceLabel = "Cesium ion · World Imagery";
+        }
+
+        const baseLayer = C.ImageryLayer.fromProviderAsync(
+          C.TileMapServiceImageryProvider.fromUrl(C.buildModuleUrl("Assets/Textures/NaturalEarthII"))
+        );
+
+        const viewer = new C.Viewer(el, {
+          baseLayer,
+          baseLayerPicker: false,
+          geocoder: false,
+          homeButton: false,
+          sceneModePicker: false,
+          navigationHelpButton: false,
+          fullscreenButton: false,
+          infoBox: false,
+          selectionIndicator: true,
+          animation: true,
+          timeline: true,
+          shouldAnimate: true,
+          showRenderLoopErrors: false,
+        });
+
+        viewerRef.current = viewer;
+        viewer.scene.backgroundColor = C.Color.fromCssColorString("#05070B");
+        viewer.scene.globe.baseColor = C.Color.fromCssColorString("#0B1424");
+        viewer.scene.globe.enableLighting = false;
+        if (viewer.scene.skyAtmosphere) viewer.scene.skyAtmosphere.show = true;
+
+        viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(78, 18, 2.55e7) });
+
+        if (ionToken) {
+          try {
+            viewer.terrainProvider = await C.createWorldTerrainAsync();
+          } catch {
+            // Stay on ellipsoid silently
+          }
+        }
+
+        setMsg("Loading 1,273 orbital tracks & 3D models…");
+        const ds = await C.CzmlDataSource.load("/data/scene.czml");
+        if (cancelled) return;
+        dsRef.current = ds;
+
+        // Attach REAL 3-D GLB models to EVERY satellite, debris piece, and rocket body!
+        // Uses smart distanceDisplayCondition for crisp 60 FPS overview + full 3D meshes up close.
+        const entities = ds.entities.values as any[];
+        const debrisCond = new C.DistanceDisplayCondition(0, 1.4e7);
+        const satCond = new C.DistanceDisplayCondition(0, 1.1e7);
+        for (const ent of entities) {
+          const id = String(ent.id || "");
+          if (!id.startsWith("obj-")) continue;
+          const idx = Number(id.slice(4)) || 0;
+          const name = String(ent.name || "");
+          const spec = assignModelSpec(name, idx);
+          const isInd = name.startsWith("IND-");
+
+          // Subtle physical orientation along velocity vector when available
+          if (ent.position && !ent.orientation) {
+            ent.orientation = new C.VelocityOrientationProperty(ent.position);
+          }
+
+          ent.model = new C.ModelGraphics({
+            uri: spec.file,
+            minimumPixelSize: isInd ? 42 : spec.kind === "sat" ? 26 : spec.kind === "rocket" ? 24 : 18,
+            maximumScale: spec.kind === "debris" ? 6500 : spec.kind === "rocket" ? 9000 : 12000,
+            scale: spec.kind === "debris" ? 450 : spec.kind === "rocket" ? 700 : 900,
+            distanceDisplayCondition: isInd ? undefined : spec.kind === "sat" ? satCond : debrisCond,
+            colorBlendMode: C.ColorBlendMode.MIX,
+            colorBlendAmount: 0.0,
+            show: true,
+          });
+        }
+
+        viewer.dataSources.add(ds);
+        viewer.clock.multiplier = 60;
+        viewer.clock.shouldAnimate = true;
+
+        viewer.selectedEntityChanged.addEventListener((ent: any) => {
+          if (!ent || !ent.id) return;
+          const idStr = String(ent.id);
+          if (!idStr.startsWith("obj-")) return;
+          const idx = Number(idStr.slice(4));
+          const list = eventsRef.current;
+          const ev =
+            list.find((e) => (e.i === idx || e.j === idx) && e.status !== "CLEAR") ||
+            list.find((e) => e.i === idx || e.j === idx);
+          if (ev) onSelectRef.current(ev);
+        });
+
+        setMsg("");
+        onStatusChange?.({ cesiumSource: sourceLabel, loaded: true });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const m = err instanceof Error ? err.message : "Could not initialize CesiumJS.";
+        setError(m);
+        onStatusChange?.({ cesiumSource: "error", loaded: false, error: m });
+      });
+
+    return () => {
+      cancelled = true;
+      if (viewerRef.current && !viewerRef.current.isDestroyed()) {
+        viewerRef.current.destroy();
+        viewerRef.current = null;
+      }
+      dsRef.current = null;
+    };
+  }, [onStatusChange]);
+
+  // Apply layer toggles cleanly to CZML entities + 3D GLB visibility
+  useEffect(() => {
+    const ds = dsRef.current;
+    if (!ds) return;
+    const entities = ds.entities.values as any[];
+    for (const ent of entities) {
+      const id = String(ent.id || "");
+      const desc = String(ent.name || "");
+      if (id.startsWith("site-") || desc.includes("RADAR") || desc.includes("OPTICAL") || desc.includes("LIDAR")) {
+        ent.show = layers.stations;
+      } else if (id.startsWith("obj-")) {
+        if (desc.startsWith("DEB-")) ent.show = layers.debris;
+        else if (desc.startsWith("R/B-")) ent.show = layers.rocketBodies;
+        else ent.show = layers.satellites;
+      }
+      if (ent.model) ent.model.show = layers.models3d;
+      if (ent.path) ent.path.show = layers.orbits;
+    }
+  }, [layers]);
+
+  // Fly to selected encounter + force FULL close-up 3D GLB models on both objects!
+  useEffect(() => {
+    const C = window.Cesium;
+    const v = viewerRef.current;
+    const ds = dsRef.current;
+    if (!C || !v || !ds) return;
+
+    // Clear previous highlight
+    for (const h of highlightRef.current) {
+      h.ent.path = undefined;
+      if (h.ent.point) {
+        h.ent.point.pixelSize = h.px;
+        h.ent.point.color = h.col;
+      }
+      if (h.ent.model && h.prevModel) {
+        h.ent.model.minimumPixelSize = h.prevModel.minPx;
+        h.ent.model.distanceDisplayCondition = h.prevModel.ddc;
+      }
+    }
+    highlightRef.current = [];
+    if (linkRef.current) {
+      v.entities.remove(linkRef.current);
+      linkRef.current = null;
+    }
+
+    if (!selectedEvent) {
+      onModelLabelsRef.current?.({});
+      return;
+    }
+    const a = ds.entities.getById(`obj-${selectedEvent.i}`);
+    const b = ds.entities.getById(`obj-${selectedEvent.j}`);
+    if (!a || !b) return;
+
+    const specA = assignModelSpec(selectedEvent.name_i, selectedEvent.i);
+    const specB = assignModelSpec(selectedEvent.name_j, selectedEvent.j);
+    onModelLabelsRef.current?.({ i: specA.label, j: specB.label });
+
+    const col =
+      selectedEvent.status === "ALERT"
+        ? C.Color.fromCssColorString("#FF626A")
+        : selectedEvent.status === "WATCH"
+        ? C.Color.fromCssColorString("#FFB454")
+        : C.Color.fromCssColorString("#C8F36B");
+
+    (
+      [
+        [a, C.Color.WHITE],
+        [b, col],
+      ] as Array<[any, any]>
+    ).forEach(([ent, c]) => {
+      const prevModel = ent.model
+        ? { minPx: ent.model.minimumPixelSize, ddc: ent.model.distanceDisplayCondition }
+        : null;
+      if (ent.point) {
+        highlightRef.current.push({ ent, px: ent.point.pixelSize, col: ent.point.color, prevModel });
+        ent.point.pixelSize = 7;
+        ent.point.color = c;
+      }
+      if (ent.model) {
+        ent.model.show = layers.models3d;
+        ent.model.minimumPixelSize = 78;
+        ent.model.distanceDisplayCondition = undefined;
+      }
+      ent.path = new C.PathGraphics({
+        leadTime: 1600,
+        trailTime: 1600,
+        width: 2.2,
+        resolution: 30,
+        material: c.withAlpha(0.85),
+        show: layers.orbits,
+      });
+    });
+
+    linkRef.current = v.entities.add({
+      polyline: {
+        positions: new C.CallbackProperty((t: any) => {
+          const p = a.position?.getValue(t);
+          const q = b.position?.getValue(t);
+          return p && q ? [p, q] : [];
+        }, false),
+        width: 1.8,
+        material: col,
+      },
+    });
+
+    const tca = C.JulianDate.fromIso8601(selectedEvent.tca);
+    v.clock.currentTime = C.JulianDate.addSeconds(tca, -240, new C.JulianDate());
+    v.clock.multiplier = 8;
+    v.clock.shouldAnimate = true;
+    const pos = a.position?.getValue(tca);
+    if (pos) {
+      v.camera.flyToBoundingSphere(new C.BoundingSphere(pos, 180000), {
+        duration: 1.4,
+        offset: new C.HeadingPitchRange(0.35, -0.45, 760000),
+      });
+    }
+  }, [selectedEvent, layers.orbits, layers.models3d]);
+
+  // Reset camera button
+  useEffect(() => {
+    const C = window.Cesium;
+    const v = viewerRef.current;
+    if (!C || !v || resetSignal === 0) return;
+    v.clock.multiplier = 60;
+    v.camera.flyTo({ destination: C.Cartesian3.fromDegrees(78, 18, 2.55e7), duration: 1.3 });
+  }, [resetSignal]);
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#05070B]">
+      <div ref={containerRef} className="h-full w-full" />
+      {(msg || error) && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+          <div className="pointer-events-auto max-w-md rounded-lg border border-white/15 bg-[#0D131B]/90 px-5 py-4 text-center text-xs text-[#CBD5E1] backdrop-blur-md">
+            {error ? (
+              <>
+                <div className="font-mono-tech mb-1 text-[#FFB454]">GLOBE UNAVAILABLE</div>
+                <p>{error}</p>
+              </>
+            ) : (
+              <div className="font-mono-tech">{msg}</div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
