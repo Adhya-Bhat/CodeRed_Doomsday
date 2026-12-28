@@ -8,7 +8,7 @@ import sys
 import threading
 
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -47,6 +47,23 @@ def rerun(quick: bool = True, seed_offset: int = 0):
 @app.get("/api/rerun/log")
 def rerun_log():
     return {"running": _job["running"], "log": _job["log"]}
+
+
+@app.post("/api/anomaly")
+def anomaly_demo(dv: float = 0.5, direction: str = "along"):
+    """Live: simulate one unannounced burn among 60 tracked objects and try to detect it (a few seconds)."""
+    from sda import anomaly
+    if direction not in ("along", "cross", "radial") or not 0 <= dv <= 20:
+        return JSONResponse({"error": "direction must be along, cross or radial; dv 0 to 20 m/s"}, status_code=400)
+    return anomaly.demo(dv, direction)
+
+
+@app.get("/api/anomaly/table")
+def anomaly_table():
+    path = os.path.join(ROOT, "outputs", "report", "anomaly.json")
+    if not os.path.exists(path):
+        return JSONResponse({"error": "run: python -m sda.anomaly"}, status_code=404)
+    return FileResponse(path)
 
 
 os.makedirs(DATA, exist_ok=True)

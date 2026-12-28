@@ -1,0 +1,532 @@
+{
+  "gate_prob": 0.9999,
+  "gate_2d": 18.420680743952584,
+  "gate_3d": 21.107513466160444,
+  "pipeline_duration_s": 1290.5,
+  "compare_rules_duration_s": 0.77,
+  "n_runs": 10,
+  "totals": {
+    "total_meas": 583780,
+    "total_assigned": 583716,
+    "correct_matches": 583716,
+    "swaps": 0,
+    "gated_out": 64,
+    "singular_events": 0,
+    "regularized_events": 0,
+    "association_accuracy": 1.0,
+    "swap_rate": 0.0,
+    "gated_out_rate": 0.00010963034019664942
+  },
+  "per_seed": [
+    {
+      "associate": true,
+      "gate_prob": 0.9999,
+      "total_meas": 58835,
+      "total_assigned": 58830,
+      "correct_matches": 58830,
+      "swaps": 0,
+      "gated_out": 5,
+      "missed_tracks": 5,
+      "singular_events": 0,
+      "regularized_events": 0,
+      "by_sensor": {
+        "RADAR-EAST": {
+          "meas": 26861,
+          "assigned": 26860,
+          "correct": 26860,
+          "swaps": 0,
+          "gated_out": 1
+        },
+        "RADAR-NORTH": {
+          "meas": 31269,
+          "assigned": 31265,
+          "correct": 31265,
+          "swaps": 0,
+          "gated_out": 4
+        },
+        "OPTICAL-HANLE": {
+          "meas": 364,
+          "assigned": 364,
+          "correct": 364,
+          "swaps": 0,
+          "gated_out": 0
+        },
+        "OPTICAL-ABU": {
+          "meas": 341,
+          "assigned": 341,
+          "correct": 341,
+          "swaps": 0,
+          "gated_out": 0
+        }
+      },
+      "association_accuracy": 1.0,
+      "swap_rate": 0.0,
+      "gated_out_rate": 8.498342823149486e-05,
+      "missed_assoc_rate": 8.498342823149486e-05,
+      "seed": 1,
+      "runtime_s": 123.73,
+      "median_err_now_fused_km": 0.10486963633553958,
+      "median_err_24h_fused_km": 0.41960506872113856,
+      "frac_within_3sigma_now": 0.9960722702278083
+    },
+    {
+      "associate": true,
+      "gate_prob": 0.9999,
+      "total_meas": 58151,
+      "total_assigned": 58146,
+      "correct_matches": 58146,
+      "swaps": 0,
+      "gated_out": 5,
+      "missed_tracks": 5,
+      "singular_events": 0,
+      "regularized_events": 0,
+      "by_sensor": {
+        "RADAR-EAST": {
+          "meas": 26848,
+          "assigned": 26845,
+          "correct": 26845,
+          "swaps": 0,
+          "gated_out": 3
+        },
+        "RADAR-NORTH": {
+          "meas": 30727,
+          "assigned": 30725,
+          "correct": 30725,
+          "swaps": 0,
+          "gated_out": 2
+        },
+        "OPTICAL-HANLE": {
+          "meas": 260,
+          "assigned": 260,
+          "correct": 260,
+          "swaps": 0,
+          "gated_out": 0
+        },
+        "OPTICAL-ABU": {
+          "meas": 316,
+          "assigned": 316,
+          "correct": 316,
+          "swaps": 0,
+          "gated_out": 0
+        }
+      },
+      "association_accuracy": 1.0,
+      "swap_rate": 0.0,
+      "gated_out_rate": 8.598304414369486e-05,
+      "missed_assoc_rate": 8.598304414369486e-05,
+      "seed": 2,
+      "runtime_s": 124.81,
+      "median_err_now_fused_km": 0.10620033545832211,
+      "median_err_24h_fused_km": 0.43804759814726646,
+      "frac_within_3sigma_now": 0.997643362136685
+    },
+    {
+      "associate": true,
+      "gate_prob": 0.9999,
+      "total_meas": 57945,
+      "total_assigned": 57940,
+      "correct_matches": 57940,
+      "swaps": 0,
+      "gated_out": 5,
+      "missed_tracks": 5,
+      "singular_events": 0,
+      "regularized_events": 0,
+      "by_sensor": {
+        "RADAR-EAST": {
+          "meas": 26681,
+          "assigned": 26680,
+          "correct": 26680,
+          "swaps": 0,
+          "gated_out": 1
+        },
+        "RADAR-NORTH": {
+          "meas": 30646,
+          "assigned": 30642,
+          "correct": 30642,
+          "swaps": 0,
+          "gated_out": 4
+        },
+        "OPTICAL-HANLE": {
+          "meas": 279,
+          "assigned": 279,
+          "correct": 279,
+          "swaps": 0,
+          "gated_out": 0
+        },
+        "OPTICAL-ABU": {
+          "meas": 339,
+          "assigned": 339,
+          "correct": 339,
+          "swaps": 0,
+          "gated_out": 0
+        }
+      },
+      "association_accuracy": 1.0,
+      "swap_rate": 0.0,
+      "gated_out_rate": 8.628872206402623e-05,
+      "missed_assoc_rate": 8.628872206402623e-05,
+      "seed": 3,
+      "runtime_s": 126.75,
+      "median_err_now_fused_km": 0.11744519435994538,
+      "median_err_24h_fused_km": 0.5074635703196977,
+      "frac_within_3sigma_now": 0.9913589945011784
+    },
+    {
+      "associate": true,
+      "gate_prob": 0.9999,
+      "total_meas": 57410,
+      "total_assigned": 57404,
+      "correct_matches": 57404,
+      "swaps": 0,
+      "gated_out": 6,
+      "missed_tracks": 6,
+      "singular_events": 0,
+      "regularized_events": 0,
+      "by_sensor": {
+        "RADAR-EAST": {
+          "meas": 26453,
+          "assigned": 26452,
+          "correct": 26452,
+          "swaps": 0,
+          "gated_out": 1
+        },
+        "RADAR-NORTH": {
+          "meas": 30336,
+          "assigned": 30331,
+          "correct": 30331,
+          "swaps": 0,
+          "gated_out": 5
+        },
+        "OPTICAL-HANLE": {
+          "meas": 287,
+          "assigned": 287,
+          "correct": 287,
+          "swaps": 0,
+          "gated_out": 0
+        },
+        "OPTICAL-ABU": {
+          "meas": 334,
+          "assigned": 334,
+          "correct": 334,
+          "swaps": 0,
+          "gated_out": 0
+        }
+      },
+      "association_accuracy": 1.0,
+      "swap_rate": 0.0,
+      "gated_out_rate": 0.00010451140916216686,
+      "missed_assoc_rate": 0.00010451140916216686,
+      "seed": 4,
+      "runtime_s": 126.06,
+      "median_err_now_fused_km": 0.10787570169533622,
+      "median_err_24h_fused_km": 0.4470968933710914,
+      "frac_within_3sigma_now": 0.9960722702278083
+    },
+    {
+      "associate": true,
+      "gate_prob": 0.9999,
+      "total_meas": 60120,
+      "total_assigned": 60112,
+      "correct_matches": 60112,
+      "swaps": 0,
+      "gated_out": 8,
+      "missed_tracks": 8,
+      "singular_events": 0,
+      "regularized_events": 0,
+      "by_sensor": {
+        "RADAR-EAST": {
+          "meas": 27671,
+          "assigned": 27667,
+          "correct": 27667,
+          "swaps": 0,
+          "gated_out": 4
+        },
+        "RADAR-NORTH": {
+          "meas": 31766,
+          "assigned": 31762,
+          "correct": 31762,
+          "swaps": 0,
+          "gated_out": 4
+        },
+        "OPTICAL-HANLE": {
+          "meas": 310,
+          "assigned": 310,
+          "correct": 310,
+          "swaps": 0,
+          "gated_out": 0
+        },
+        "OPTICAL-ABU": {
+          "meas": 373,
+          "assigned": 373,
+          "correct": 373,
+          "swaps": 0,
+          "gated_out": 0
+        }
+      },
+      "association_accuracy": 1.0,
+      "swap_rate": 0.0,
+      "gated_out_rate": 0.0001330671989354624,
+      "missed_assoc_rate": 0.0001330671989354624,
+      "seed": 5,
+      "runtime_s": 123.78,
+      "median_err_now_fused_km": 0.10108961992006248,
+      "median_err_24h_fused_km": 0.4064854009943578,
+      "frac_within_3sigma_now": 0.9937156323644933
+    },
+    {
+      "associate": true,
+      "gate_prob": 0.9999,
+      "total_meas": 58132,
+      "total_assigned": 58125,
+      "correct_matches": 58125,
+      "swaps": 0,
+      "gated_out": 7,
+      "missed_tracks": 7,
+      "singular_events": 0,
+      "regularized_events": 0,
+      "by_sensor": {
+        "RADAR-EAST": {
+          "meas": 26631,
+          "assigned": 26630,
+          "correct": 26630,
+          "swaps": 0,
+          "gated_out": 1
+        },
+        "RADAR-NORTH": {
+          "meas": 30902,
+          "assigned": 30896,
+          "correct": 30896,
+          "swaps": 0,
+          "gated_out": 6
+        },
+        "OPTICAL-HANLE": {
+          "meas": 308,
+          "assigned": 308,
+          "correct": 308,
+          "swaps": 0,
+          "gated_out": 0
+        },
+        "OPTICAL-ABU": {
+          "meas": 291,
+          "assigned": 291,
+          "correct": 291,
+          "swaps": 0,
+          "gated_out": 0
+        }
+      },
+      "association_accuracy": 1.0,
+      "swap_rate": 0.0,
+      "gated_out_rate": 0.00012041560586251979,
+      "missed_assoc_rate": 0.00012041560586251979,
+      "seed": 6,
+      "runtime_s": 122.0,
+      "median_err_now_fused_km": 0.10160733926575351,
+      "median_err_24h_fused_km": 0.421468596391827,
+      "frac_within_3sigma_now": 0.9984289080911233
+    },
+    {
+      "associate": true,
+      "gate_prob": 0.9999,
+      "total_meas": 57586,
+      "total_assigned": 57578,
+      "correct_matches": 57578,
+      "swaps": 0,
+      "gated_out": 8,
+      "missed_tracks": 8,
+      "singular_events": 0,
+      "regularized_events": 0,
+      "by_sensor": {
+        "RADAR-EAST": {
+          "meas": 26399,
+          "assigned": 26397,
+          "correct": 26397,
+          "swaps": 0,
+          "gated_out": 2
+        },
+        "RADAR-NORTH": {
+          "meas": 30628,
+          "assigned": 30622,
+          "correct": 30622,
+          "swaps": 0,
+          "gated_out": 6
+        },
+        "OPTICAL-HANLE": {
+          "meas": 281,
+          "assigned": 281,
+          "correct": 281,
+          "swaps": 0,
+          "gated_out": 0
+        },
+        "OPTICAL-ABU": {
+          "meas": 278,
+          "assigned": 278,
+          "correct": 278,
+          "swaps": 0,
+          "gated_out": 0
+        }
+      },
+      "association_accuracy": 1.0,
+      "swap_rate": 0.0,
+      "gated_out_rate": 0.00013892265481193344,
+      "missed_assoc_rate": 0.00013892265481193344,
+      "seed": 42,
+      "runtime_s": 138.46,
+      "median_err_now_fused_km": 0.10946053270050961,
+      "median_err_24h_fused_km": 0.4455449920488476,
+      "frac_within_3sigma_now": 0.9960722702278083
+    },
+    {
+      "associate": true,
+      "gate_prob": 0.9999,
+      "total_meas": 57863,
+      "total_assigned": 57858,
+      "correct_matches": 57858,
+      "swaps": 0,
+      "gated_out": 5,
+      "missed_tracks": 5,
+      "singular_events": 0,
+      "regularized_events": 0,
+      "by_sensor": {
+        "RADAR-EAST": {
+          "meas": 26590,
+          "assigned": 26589,
+          "correct": 26589,
+          "swaps": 0,
+          "gated_out": 1
+        },
+        "RADAR-NORTH": {
+          "meas": 30522,
+          "assigned": 30518,
+          "correct": 30518,
+          "swaps": 0,
+          "gated_out": 4
+        },
+        "OPTICAL-HANLE": {
+          "meas": 359,
+          "assigned": 359,
+          "correct": 359,
+          "swaps": 0,
+          "gated_out": 0
+        },
+        "OPTICAL-ABU": {
+          "meas": 392,
+          "assigned": 392,
+          "correct": 392,
+          "swaps": 0,
+          "gated_out": 0
+        }
+      },
+      "association_accuracy": 1.0,
+      "swap_rate": 0.0,
+      "gated_out_rate": 8.641100530563573e-05,
+      "missed_assoc_rate": 8.641100530563573e-05,
+      "seed": 43,
+      "runtime_s": 119.9,
+      "median_err_now_fused_km": 0.11572108744273236,
+      "median_err_24h_fused_km": 0.48514448502885726,
+      "frac_within_3sigma_now": 0.997643362136685
+    },
+    {
+      "associate": true,
+      "gate_prob": 0.9999,
+      "total_meas": 59654,
+      "total_assigned": 59649,
+      "correct_matches": 59649,
+      "swaps": 0,
+      "gated_out": 5,
+      "missed_tracks": 5,
+      "singular_events": 0,
+      "regularized_events": 0,
+      "by_sensor": {
+        "RADAR-EAST": {
+          "meas": 27586,
+          "assigned": 27583,
+          "correct": 27583,
+          "swaps": 0,
+          "gated_out": 3
+        },
+        "RADAR-NORTH": {
+          "meas": 31392,
+          "assigned": 31390,
+          "correct": 31390,
+          "swaps": 0,
+          "gated_out": 2
+        },
+        "OPTICAL-HANLE": {
+          "meas": 313,
+          "assigned": 313,
+          "correct": 313,
+          "swaps": 0,
+          "gated_out": 0
+        },
+        "OPTICAL-ABU": {
+          "meas": 363,
+          "assigned": 363,
+          "correct": 363,
+          "swaps": 0,
+          "gated_out": 0
+        }
+      },
+      "association_accuracy": 1.0,
+      "swap_rate": 0.0,
+      "gated_out_rate": 8.381667616588996e-05,
+      "missed_assoc_rate": 8.381667616588996e-05,
+      "seed": 44,
+      "runtime_s": 150.64,
+      "median_err_now_fused_km": 0.10067457439372679,
+      "median_err_24h_fused_km": 0.4128198084166478,
+      "frac_within_3sigma_now": 0.9960722702278083
+    },
+    {
+      "associate": true,
+      "gate_prob": 0.9999,
+      "total_meas": 58084,
+      "total_assigned": 58074,
+      "correct_matches": 58074,
+      "swaps": 0,
+      "gated_out": 10,
+      "missed_tracks": 10,
+      "singular_events": 0,
+      "regularized_events": 0,
+      "by_sensor": {
+        "RADAR-EAST": {
+          "meas": 26705,
+          "assigned": 26698,
+          "correct": 26698,
+          "swaps": 0,
+          "gated_out": 7
+        },
+        "RADAR-NORTH": {
+          "meas": 30587,
+          "assigned": 30584,
+          "correct": 30584,
+          "swaps": 0,
+          "gated_out": 3
+        },
+        "OPTICAL-HANLE": {
+          "meas": 370,
+          "assigned": 370,
+          "correct": 370,
+          "swaps": 0,
+          "gated_out": 0
+        },
+        "OPTICAL-ABU": {
+          "meas": 422,
+          "assigned": 422,
+          "correct": 422,
+          "swaps": 0,
+          "gated_out": 0
+        }
+      },
+      "association_accuracy": 1.0,
+      "swap_rate": 0.0,
+      "gated_out_rate": 0.00017216445148405756,
+      "missed_assoc_rate": 0.00017216445148405756,
+      "seed": 45,
+      "runtime_s": 129.47,
+      "median_err_now_fused_km": 0.11189651618081517,
+      "median_err_24h_fused_km": 0.4823597865383011,
+      "frac_within_3sigma_now": 0.9984289080911233
+    }
+  ]
+}

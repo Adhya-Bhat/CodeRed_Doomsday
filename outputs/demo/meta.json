@@ -6,8 +6,8 @@
  "n_objects": 1273,
  "n_protected": 10,
  "n_by_type": {
-  "ROCKET BODY": 118,
   "PAYLOAD": 478,
+  "ROCKET BODY": 118,
   "DEBRIS": 677
  },
  "source": "synthetic",
@@ -59,22 +59,22 @@
   }
  ],
  "accuracy": {
-  "median_err_now_fused_km": 0.10946053168806916,
-  "median_err_now_catalog_km": 1.3083057181962299,
-  "median_err_24h_fused_km": 0.4398172740295469,
-  "median_err_24h_catalog_km": 2.451110793328082,
+  "median_err_now_fused_km": 0.10946053270050961,
+  "median_err_now_catalog_km": 1.3083057174466484,
+  "median_err_24h_fused_km": 0.4455449920488476,
+  "median_err_24h_catalog_km": 2.451110791032396,
   "frac_within_3sigma_now": 0.9960722702278083
  },
  "screen_stats": {
   "n_objects": 1273,
   "brute_force_pairs": 2332538268,
-  "kdtree_pairs": 435980
+  "kdtree_pairs": 435979
  },
  "n_screened_fused": 878,
  "n_uncertain": 39,
  "n_tasked": 52,
  "n_task_no_pass": 8,
- "threshold": 0.04999999999999993,
+ "threshold": 0.039999999999999925,
  "cfg": {
   "seed": 42,
   "n_objects": 1200,
@@ -134,15 +134,15 @@
    "precision": 0.8571428571428571
   },
   "full": {
-   "alerts": 23,
-   "false_alerts": 6,
-   "false_alerts_per_day": 6.0,
+   "alerts": 22,
+   "false_alerts": 5,
+   "false_alerts_per_day": 5.0,
    "collisions": 8,
    "collisions_caught": 8,
    "dangerous": 17,
    "dangerous_caught": 17,
    "collision_recall": 1.0,
-   "precision": 0.7391304347826086
+   "precision": 0.7727272727272727
   }
  }
 }

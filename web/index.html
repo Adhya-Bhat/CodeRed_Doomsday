@@ -57,6 +57,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab active" data-tab="alerts">Our system</button>
       <button class="tab" data-tab="baseline">Baseline (TLE)</button>
+      <button class="tab" data-tab="anomaly">Anomalies</button>
       <button class="tab" data-tab="bench">Benchmark</button>
       <button class="tab" data-tab="about">Scenario</button>
     </nav>
@@ -78,6 +79,8 @@
       <div class="list" id="baseline-list"></div>
     </div>
 
+    <div class="tab-body hidden" id="tab-anomaly"></div>
+
     <div class="tab-body hidden" id="tab-bench">
       <div id="bench"></div>
     </div>
@@ -96,5 +99,6 @@
 </div>
 
 <script src="app.js"></script>
+<script src="anomaly.js"></script>
 </body>
 </html>
