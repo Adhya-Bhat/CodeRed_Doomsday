@@ -35,11 +35,12 @@
 - `REQ-013`: COMPLETED
 - `REQ-014`: PARTIALLY COMPLETED (per-seed tracking/LiDAR uncertainty breakdown and `dv=0` logic inspection completed; per-seed `sda.anomaly` breakdown not separately re-run due to user time constraint)
 
-## Key Verified Metrics (Current `final-branch` HEAD)
-- `sda.anomaly`: `127/162` burns detected within 12 h (`0.1 m/s cross = 1/18`), `0` false flags in `1,200` object-days (bit-for-bit identical to Ref 4/5).
-- `run_pipeline.py` (ID-blind association, seeds `1–6` train, `42–45` test): `66/66` dangerous passes, `32/32` collisions, **`5.00` false alerts/day**, `77%` precision (`0.1095 km` demo median `t_now`, `0.4455 km` `24 h`, `99.61%` within `3σ`).
-- `compare_rules.py`: `Pc >= 1e-4` = `49/66`, `0.75` FA/d; `Pc or miss < 0.8 km` = `66/66`, `13.00` FA/d; `Pc or AI` = `66/66`, **`5.00` FA/d**.
-- Track association (10 seeds, `583,780` shuffled measurements): `583,716/583,716` correct (`100.00%`), `0` swaps, `64` gated out (`0.0110%`), `0` singular/regularized events.
+## Key Verified Metrics (Epoch `2026-12-28T00:00:00Z`, current `main`)
+- `sda.anomaly`: `125/162` burns detected within 12 h (`0.1 m/s cross = 0/18`), `1` false flag in `1,200` object-days (fresh `2026-12-28` run).
+- `run_pipeline.py` (ID-blind association, seeds `1–6` train, `42–45` test): `64/66` dangerous passes, `32/32` collisions, **`2.00` false alerts/day**, `89%` precision (`0.1128 km` demo median `t_now`, `0.4340 km` `24 h`, `99.61%` within `3σ`).
+- `compare_rules.py`: `Pc >= 1e-4` = `46/66`, `1.25` FA/d; `Pc or miss < 1.0 km` = `66/66`, `18.75` FA/d; `Pc or AI` = `64/66`, **`2.00` FA/d**.
+- Track association (verified prior run at `2026-12-14` epoch, 10 seeds, `583,780` shuffled measurements): `583,716/583,716` correct (`100.00%`), `0` swaps, `64` gated out (`0.0110%`), `0` singular/regularized events.
+- Cesium clock verified visually at **`Dec 28 2026`** (`outputs/report/evidence/dec28_clock_verify.png`).
 
 ## Environment & Known Issues
 - Windows 11, PowerShell 5.1, `.venv` Python `3.15.2`, `xgboost 3.5.0` (reference baseline at `265ee68` used `3.4.1`, explaining Phase 3 `4.75 → 5.25` FA/d shift), `numpy 2.5.5`, `scipy 1.18.1`.

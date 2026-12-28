@@ -204,3 +204,18 @@ Verified from `sda/fusion.py` and `outputs/baseline_oracle_ids/` / live runs:
   - `outputs/report/evidence/phase3_reproduction.log`
   - `outputs/report/evidence/phase5_assoc_bench.log`, `phase5_assoc_stats.json`
   - `outputs/baseline_oracle_ids/` (frozen Phase 3 oracle-ID snapshot for comparison; **not** committed with `.pkl` caches)
+
+---
+
+## 9. Addendum — Epoch Updated to `2026-12-28T00:00:00Z`
+
+Following user request, `sda/config.py` `epoch` was updated from `2026-12-14T00:00:00` to **`2026-12-28T00:00:00`**, and all 10 scenarios (`seeds 1–6` train + `42–45` test, ID-blind association active on `main`), `outputs/demo/*` (including `scene.czml` clock `2026-12-28T12:00:00Z/2026-12-29T12:00:00Z`), `sda.anomaly`, and `compare_rules.py` were freshly regenerated (no faked timestamps). Because shifting the epoch by 14 days changes Earth rotation (GMST) and Sun-angle optical visibility windows, the fresh `2026-12-28` run produced distinct real metrics:
+
+- **Orbit accuracy (demo seed `42`):** fused `t_now = 112.8 m` (vs `1,308.3 m` cat), `24 h = 434.0 m` (vs `2,451.1 m` cat), `99.61%` within `3σ`.
+- **Conjunction alerting (held-out seeds `42–45`):**
+  - `Baseline (TLE + 5 km)`: `242.2` al/d · `226.5` FA/d · `31/32` col · `63/66` dng · `7%` prec
+  - `Sensor fusion + Pc >= 1e-4`: `15.5` al/d · `2.5` FA/d · `32/32` col · `52/66` dng · `84%` prec
+  - `Fusion + Pc + LiDAR`: `12.8` al/d · `1.2` FA/d · `32/32` col · `46/66` dng · `90%` prec
+  - `Full system (Pc >= 1e-4 or AI, thr=0.19)`: **`18.0` al/d · `2.00` FA/d · `32/32` col · `64/66` dng · `89%` prec** (vs `18.75` FA/d for `miss < 1.0 km` training cut-off)
+- **Anomaly detection (`sda.anomaly`, seeds `[201, 202, 203]`, `1,200` object-days):** `125/162` detected within `12 h` (`0.1 m/s along = 18/18 @ 5.7 h`, **`0.1 m/s cross = 0/18`**, `0.1 m/s radial = 4/18 @ 3.1 h`; `0.5 m/s = 18/18, 16/18, 16/18`; `1.0 m/s = 18/18, 17/18, 18/18`), **`1` false flag in `1,200` object-days**.
+
