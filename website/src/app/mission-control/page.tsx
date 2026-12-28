@@ -454,9 +454,9 @@ export default function MissionControlPage() {
                       onChange={(e) => setDirection(e.target.value as "along" | "cross" | "radial")}
                       className="mt-1 w-full rounded border border-white/10 bg-[#0D131B] px-2 py-1.5 text-xs text-[#F2F5F7]"
                     >
-                      <option value="along">Along track</option>
-                      <option value="cross">Cross track</option>
-                      <option value="radial">Radial</option>
+                      <option value="along">Forward (Along track)</option>
+                      <option value="cross">Sideways (Cross track)</option>
+                      <option value="radial">Up-Down (Radial)</option>
                     </select>
                   </label>
                 </div>
@@ -565,16 +565,26 @@ export default function MissionControlPage() {
                         </tr>
                       </thead>
                       <tbody className="font-mono-tech">
-                        {bundle.anomaly.rows.map((r) => (
-                          <tr key={`${r.dv}-${r.direction}`} className="hairline-b">
-                            <td className="py-1.5">{r.dv} m/s</td>
-                            <td className="text-[#93A2B1]">{r.direction}</td>
-                            <td>{r.detected}/{r.burns}</td>
-                            <td className="text-right text-[#93A2B1]">
-                              {r.median_delay_h == null ? "—" : `${r.median_delay_h.toFixed(1)} h`}
-                            </td>
-                          </tr>
-                        ))}
+                        {bundle.anomaly.rows.map((r) => {
+                          const dirLabel =
+                            r.direction === "along"
+                              ? "Forward"
+                              : r.direction === "cross"
+                              ? "Sideways"
+                              : r.direction === "radial"
+                              ? "Up-Down"
+                              : r.direction;
+                          return (
+                            <tr key={`${r.dv}-${r.direction}`} className="hairline-b">
+                              <td className="py-1.5">{r.dv} m/s</td>
+                              <td className="text-[#93A2B1]">{dirLabel}</td>
+                              <td>{r.detected}/{r.burns}</td>
+                              <td className="text-right text-[#93A2B1]">
+                                {r.median_delay_h == null ? "—" : `${r.median_delay_h.toFixed(1)} h`}
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                     <p className="mt-2 text-[11px] text-[#5C6B7A]">
