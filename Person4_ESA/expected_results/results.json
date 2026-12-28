@@ -1,0 +1,101 @@
+{
+ "train_events": 8293,
+ "train_high": 66,
+ "test_events": 2167,
+ "test_high": 150,
+ "model_threshold": 0.09999999999999999,
+ "rule_threshold": -6.05,
+ "systems": {
+  "Latest risk >= 1e-6 (standard rule)": {
+   "train_cv": {
+    "alerts": 308,
+    "caught": 47,
+    "missed": 19,
+    "false_alerts": 261,
+    "precision": 0.1525974025974026,
+    "recall": 0.7121212121212122,
+    "f2": 0.4108391608391609
+   },
+   "test": {
+    "alerts": 178,
+    "caught": 115,
+    "missed": 35,
+    "false_alerts": 63,
+    "precision": 0.6460674157303371,
+    "recall": 0.7666666666666667,
+    "f2": 0.7390745501285348
+   }
+  },
+  "Latest risk, tuned cut-off": {
+   "train_cv": {
+    "alerts": 319,
+    "caught": 50,
+    "missed": 16,
+    "false_alerts": 269,
+    "precision": 0.15673981191222572,
+    "recall": 0.7575757575757576,
+    "f2": 0.42881646655231564
+   },
+   "test": {
+    "alerts": 184,
+    "caught": 118,
+    "missed": 32,
+    "false_alerts": 66,
+    "precision": 0.6413043478260869,
+    "recall": 0.7866666666666666,
+    "f2": 0.7525510204081632
+   }
+  },
+  "Model, own cut-off": {
+   "train_cv": {
+    "alerts": 147,
+    "caught": 39,
+    "missed": 27,
+    "false_alerts": 108,
+    "precision": 0.2653061224489796,
+    "recall": 0.5909090909090909,
+    "f2": 0.4744525547445256
+   },
+   "test": {
+    "alerts": 117,
+    "caught": 87,
+    "missed": 63,
+    "false_alerts": 30,
+    "precision": 0.7435897435897436,
+    "recall": 0.58,
+    "f2": 0.606694560669456
+   }
+  },
+  "Model, same alert count as the rule": {
+   "train_cv": {
+    "alerts": 308,
+    "caught": 47,
+    "missed": 19,
+    "false_alerts": 261,
+    "precision": 0.1525974025974026,
+    "recall": 0.7121212121212122,
+    "f2": 0.4108391608391609
+   },
+   "test": {
+    "alerts": 178,
+    "caught": 114,
+    "missed": 36,
+    "false_alerts": 64,
+    "precision": 0.6404494382022472,
+    "recall": 0.76,
+    "f2": 0.7326478149100258
+   }
+  }
+ },
+ "f2_gain_95ci": [
+  -0.05126152897888062,
+  0.03954416149535065
+ ],
+ "ranking_ap": {
+  "model": 0.684788566386833,
+  "latest_risk": 0.6650765911180723
+ },
+ "brier": 0.04923716187477112,
+ "mean_predicted": 0.019220318645238876,
+ "actual_rate": 0.0692201199815413
+}
