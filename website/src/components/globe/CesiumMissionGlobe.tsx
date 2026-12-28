@@ -166,6 +166,7 @@ export function CesiumMissionGlobe({
           sourceLabel = "Cesium ion · World Imagery";
         }
 
+        // Instant offline base layer so air-gapped runs never stall on a black sphere
         const tmsProvider = await C.TileMapServiceImageryProvider.fromUrl(
           C.buildModuleUrl("Assets/Textures/NaturalEarthII")
         );
@@ -188,20 +189,53 @@ export function CesiumMissionGlobe({
         });
 
         viewerRef.current = viewer;
+        viewer.resolutionScale = Math.min(window.devicePixelRatio || 1, 2.0);
         viewer.scene.backgroundColor = C.Color.fromCssColorString("#05070B");
         viewer.scene.globe.baseColor = C.Color.fromCssColorString("#0B1424");
         viewer.scene.globe.enableLighting = false;
-        if (viewer.scene.skyAtmosphere) viewer.scene.skyAtmosphere.show = true;
+        viewer.scene.globe.showGroundAtmosphere = true;
+        viewer.scene.globe.maximumScreenSpaceError = 1.25;
+        viewer.scene.globe.tileCacheSize = 250;
+        if (viewer.scene.postProcessStages?.fxaa) {
+          viewer.scene.postProcessStages.fxaa.enabled = true;
+        }
+        if (viewer.scene.skyAtmosphere) {
+          viewer.scene.skyAtmosphere.show = true;
+          viewer.scene.skyAtmosphere.brightnessShift = -0.08;
+        }
 
         viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(78, 18, 2.55e7) });
 
-        if (ionToken) {
+        // Upgrade Earth imagery automatically (Cesium ion if token set, otherwise free high-res Esri World Imagery)
+        (async () => {
           try {
-            viewer.terrainProvider = await C.createWorldTerrainAsync();
+            if (ionToken) {
+              const ionImg = await C.createWorldImageryAsync({
+                style: C.IonWorldImageryStyle.AERIAL,
+              });
+              if (!cancelled && viewerRef.current && !viewerRef.current.isDestroyed()) {
+                viewer.imageryLayers.addImageryProvider(ionImg);
+                sourceLabel = "Cesium ion · HD World Imagery";
+              }
+              try {
+                viewer.terrainProvider = await C.createWorldTerrainAsync();
+              } catch {
+                // Stay on ellipsoid silently
+              }
+            } else {
+              const esri = await C.ArcGisMapServerImageryProvider.fromUrl(
+                "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
+              );
+              if (!cancelled && viewerRef.current && !viewerRef.current.isDestroyed()) {
+                viewer.imageryLayers.addImageryProvider(esri);
+                sourceLabel = "Esri World Imagery · HD Satellite";
+                onStatusChange?.({ cesiumSource: sourceLabel, loaded: true });
+              }
+            }
           } catch {
-            // Stay on ellipsoid silently
+            // Silently keep NaturalEarthII offline fallback
           }
-        }
+        })();
 
         setMsg("Loading 1,273 orbital tracks & 3D models…");
         const ds = await C.CzmlDataSource.load("/data/scene.czml");
