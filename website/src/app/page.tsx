@@ -111,13 +111,6 @@ export default function ExperiencePage() {
             className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(to_top,rgba(5,7,11,0.88)_0%,rgba(5,7,11,0.48)_44%,transparent_76%),linear-gradient(to_right,rgba(5,7,11,0.74)_0%,transparent_58%)]"
           />
           <div className="relative z-10 max-w-3xl">
-            <div className="font-mono-tech mb-4 inline-flex items-center gap-2 rounded-full border border-[#C8F36B]/30 bg-[#070A0F]/75 px-3 py-1 text-[10.5px] tracking-[0.09em] text-[#C8F36B] backdrop-blur-md">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C8F36B]" />
-              <span className="whitespace-nowrap">
-                {bundle?.mode === "live-api" ? "LIVE API" : "SNAPSHOT · 2026-12-28"}
-              </span>
-              <span className="hidden whitespace-nowrap sm:inline">· VERIFIED SIMULATION</span>
-            </div>
             <h1 className="text-[clamp(2.6rem,6vw,5.1rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[#F2F5F7]">
               Protecting the
               <br />
