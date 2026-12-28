@@ -15,19 +15,6 @@
  ],
  "n_objects": 1273,
  "aggregate": {
-  "fusion_pc_lidar": {
-   "alerts": 52,
-   "false_alerts": 3,
-   "collisions": 32,
-   "collisions_caught": 32,
-   "dangerous": 66,
-   "dangerous_caught": 49,
-   "n_scenarios": 4,
-   "alerts_per_day": 13.0,
-   "false_alerts_per_day": 0.75,
-   "collision_recall": 1.0,
-   "precision": 0.9423076923076923
-  },
   "baseline": {
    "alerts": 969,
    "false_alerts": 906,
@@ -42,30 +29,43 @@
    "precision": 0.06501547987616099
   },
   "fusion_pc": {
-   "alerts": 68,
-   "false_alerts": 11,
+   "alerts": 62,
+   "false_alerts": 10,
    "collisions": 32,
    "collisions_caught": 32,
    "dangerous": 66,
-   "dangerous_caught": 57,
+   "dangerous_caught": 52,
    "n_scenarios": 4,
-   "alerts_per_day": 17.0,
-   "false_alerts_per_day": 2.75,
+   "alerts_per_day": 15.5,
+   "false_alerts_per_day": 2.5,
    "collision_recall": 1.0,
-   "precision": 0.8382352941176471
+   "precision": 0.8387096774193549
   },
   "full": {
-   "alerts": 86,
-   "false_alerts": 20,
+   "alerts": 72,
+   "false_alerts": 8,
    "collisions": 32,
    "collisions_caught": 32,
    "dangerous": 66,
-   "dangerous_caught": 66,
+   "dangerous_caught": 64,
    "n_scenarios": 4,
-   "alerts_per_day": 21.5,
-   "false_alerts_per_day": 5.0,
+   "alerts_per_day": 18.0,
+   "false_alerts_per_day": 2.0,
    "collision_recall": 1.0,
-   "precision": 0.7674418604651163
+   "precision": 0.8888888888888888
+  },
+  "fusion_pc_lidar": {
+   "alerts": 51,
+   "false_alerts": 5,
+   "collisions": 32,
+   "collisions_caught": 32,
+   "dangerous": 66,
+   "dangerous_caught": 46,
+   "n_scenarios": 4,
+   "alerts_per_day": 12.75,
+   "false_alerts_per_day": 1.25,
+   "collision_recall": 1.0,
+   "precision": 0.9019607843137255
   }
  },
  "per_scenario": [
@@ -82,37 +82,37 @@
     "precision": 0.0625
    },
    "fusion_pc": {
-    "alerts": 18,
-    "false_alerts": 3,
-    "false_alerts_per_day": 3.0,
+    "alerts": 17,
+    "false_alerts": 4,
+    "false_alerts_per_day": 4.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 17,
-    "dangerous_caught": 15,
+    "dangerous_caught": 13,
     "collision_recall": 1.0,
-    "precision": 0.8333333333333334
+    "precision": 0.7647058823529411
    },
    "fusion_pc_lidar": {
-    "alerts": 14,
+    "alerts": 13,
     "false_alerts": 2,
     "false_alerts_per_day": 2.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 17,
-    "dangerous_caught": 12,
+    "dangerous_caught": 11,
     "collision_recall": 1.0,
-    "precision": 0.8571428571428571
+    "precision": 0.8461538461538461
    },
    "full": {
-    "alerts": 22,
-    "false_alerts": 5,
-    "false_alerts_per_day": 5.0,
+    "alerts": 19,
+    "false_alerts": 3,
+    "false_alerts_per_day": 3.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 17,
-    "dangerous_caught": 17,
+    "dangerous_caught": 16,
     "collision_recall": 1.0,
-    "precision": 0.7727272727272727
+    "precision": 0.8421052631578947
    }
   },
   {
@@ -128,37 +128,37 @@
     "precision": 0.0641025641025641
    },
    "fusion_pc": {
-    "alerts": 17,
-    "false_alerts": 4,
-    "false_alerts_per_day": 4.0,
+    "alerts": 14,
+    "false_alerts": 3,
+    "false_alerts_per_day": 3.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 16,
-    "dangerous_caught": 13,
+    "dangerous_caught": 11,
     "collision_recall": 1.0,
-    "precision": 0.7647058823529411
+    "precision": 0.7857142857142857
    },
    "fusion_pc_lidar": {
     "alerts": 12,
-    "false_alerts": 0,
-    "false_alerts_per_day": 0.0,
+    "false_alerts": 2,
+    "false_alerts_per_day": 2.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 16,
-    "dangerous_caught": 12,
+    "dangerous_caught": 10,
     "collision_recall": 1.0,
-    "precision": 1.0
+    "precision": 0.8333333333333334
    },
    "full": {
-    "alerts": 21,
-    "false_alerts": 5,
-    "false_alerts_per_day": 5.0,
+    "alerts": 18,
+    "false_alerts": 3,
+    "false_alerts_per_day": 3.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 16,
-    "dangerous_caught": 16,
+    "dangerous_caught": 15,
     "collision_recall": 1.0,
-    "precision": 0.7619047619047619
+    "precision": 0.8333333333333334
    }
   },
   {
@@ -185,26 +185,26 @@
     "precision": 0.875
    },
    "fusion_pc_lidar": {
-    "alerts": 14,
+    "alerts": 13,
     "false_alerts": 1,
     "false_alerts_per_day": 1.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 16,
-    "dangerous_caught": 13,
+    "dangerous_caught": 12,
     "collision_recall": 1.0,
-    "precision": 0.9285714285714286
+    "precision": 0.9230769230769231
    },
    "full": {
-    "alerts": 21,
-    "false_alerts": 5,
-    "false_alerts_per_day": 5.0,
+    "alerts": 17,
+    "false_alerts": 1,
+    "false_alerts_per_day": 1.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 16,
     "dangerous_caught": 16,
     "collision_recall": 1.0,
-    "precision": 0.7619047619047619
+    "precision": 0.9411764705882353
    }
   },
   {
@@ -220,51 +220,51 @@
     "precision": 0.06181818181818182
    },
    "fusion_pc": {
-    "alerts": 17,
-    "false_alerts": 2,
-    "false_alerts_per_day": 2.0,
+    "alerts": 15,
+    "false_alerts": 1,
+    "false_alerts_per_day": 1.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 17,
-    "dangerous_caught": 15,
+    "dangerous_caught": 14,
     "collision_recall": 1.0,
-    "precision": 0.8823529411764706
+    "precision": 0.9333333333333333
    },
    "fusion_pc_lidar": {
-    "alerts": 12,
+    "alerts": 13,
     "false_alerts": 0,
     "false_alerts_per_day": 0.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 17,
-    "dangerous_caught": 12,
+    "dangerous_caught": 13,
     "collision_recall": 1.0,
     "precision": 1.0
    },
    "full": {
-    "alerts": 22,
-    "false_alerts": 5,
-    "false_alerts_per_day": 5.0,
+    "alerts": 18,
+    "false_alerts": 1,
+    "false_alerts_per_day": 1.0,
     "collisions": 8,
     "collisions_caught": 8,
     "dangerous": 17,
     "dangerous_caught": 17,
     "collision_recall": 1.0,
-    "precision": 0.7727272727272727
+    "precision": 0.9444444444444444
    }
   }
  ],
- "threshold": 0.039999999999999925,
+ "threshold": 0.18999999999999995,
  "accuracy_demo": {
-  "median_err_now_fused_km": 0.10946053270050961,
+  "median_err_now_fused_km": 0.11279486367169751,
   "median_err_now_catalog_km": 1.3083057174466484,
-  "median_err_24h_fused_km": 0.4455449920488476,
+  "median_err_24h_fused_km": 0.43401584821953415,
   "median_err_24h_catalog_km": 2.451110791032396,
   "frac_within_3sigma_now": 0.9960722702278083
  },
  "screen_stats_demo": {
   "n_objects": 1273,
   "brute_force_pairs": 2332538268,
-  "kdtree_pairs": 435979
+  "kdtree_pairs": 435955
  }
 }

@@ -1,25 +1,25 @@
 {
- "epoch": "2026-12-14T00:00:00Z",
- "t_now": "2026-12-14T12:00:00Z",
- "window_end": "2026-12-15T12:00:00Z",
+ "epoch": "2026-12-28T00:00:00Z",
+ "t_now": "2026-12-28T12:00:00Z",
+ "window_end": "2026-12-29T12:00:00Z",
  "seed": 42,
  "n_objects": 1273,
  "n_protected": 10,
  "n_by_type": {
   "PAYLOAD": 478,
-  "ROCKET BODY": 118,
-  "DEBRIS": 677
+  "DEBRIS": 677,
+  "ROCKET BODY": 118
  },
  "source": "synthetic",
  "sensor_counts": {
-  "RADAR-EAST": 26399,
-  "RADAR-NORTH": 30628,
-  "OPTICAL-HANLE": 281,
-  "OPTICAL-ABU": 278,
+  "RADAR-EAST": 26443,
+  "RADAR-NORTH": 30670,
+  "OPTICAL-HANLE": 287,
+  "OPTICAL-ABU": 310,
   "LIDAR-SOUTH": 0,
   "LIDAR-NORTH": 0
  },
- "n_observed": 1269,
+ "n_observed": 1270,
  "sites": [
   {
    "name": "RADAR-EAST",
@@ -59,22 +59,22 @@
   }
  ],
  "accuracy": {
-  "median_err_now_fused_km": 0.10946053270050961,
+  "median_err_now_fused_km": 0.11279486367169751,
   "median_err_now_catalog_km": 1.3083057174466484,
-  "median_err_24h_fused_km": 0.4455449920488476,
+  "median_err_24h_fused_km": 0.43401584821953415,
   "median_err_24h_catalog_km": 2.451110791032396,
   "frac_within_3sigma_now": 0.9960722702278083
  },
  "screen_stats": {
   "n_objects": 1273,
   "brute_force_pairs": 2332538268,
-  "kdtree_pairs": 435979
+  "kdtree_pairs": 435955
  },
- "n_screened_fused": 878,
- "n_uncertain": 39,
+ "n_screened_fused": 864,
+ "n_uncertain": 42,
  "n_tasked": 52,
  "n_task_no_pass": 8,
- "threshold": 0.039999999999999925,
+ "threshold": 0.18999999999999995,
  "cfg": {
   "seed": 42,
   "n_objects": 1200,
@@ -84,7 +84,7 @@
   "n_threats": 8,
   "n_near_decoys": 12,
   "n_far_decoys": 45,
-  "epoch": "2026-12-14T00:00:00",
+  "epoch": "2026-12-28T00:00:00",
   "dt": 30.0,
   "track_hours": 12.0,
   "window_hours": 24.0,
@@ -112,37 +112,37 @@
    "precision": 0.0625
   },
   "fusion_pc": {
-   "alerts": 18,
-   "false_alerts": 3,
-   "false_alerts_per_day": 3.0,
+   "alerts": 17,
+   "false_alerts": 4,
+   "false_alerts_per_day": 4.0,
    "collisions": 8,
    "collisions_caught": 8,
    "dangerous": 17,
-   "dangerous_caught": 15,
+   "dangerous_caught": 13,
    "collision_recall": 1.0,
-   "precision": 0.8333333333333334
+   "precision": 0.7647058823529411
   },
   "fusion_pc_lidar": {
-   "alerts": 14,
+   "alerts": 13,
    "false_alerts": 2,
    "false_alerts_per_day": 2.0,
    "collisions": 8,
    "collisions_caught": 8,
    "dangerous": 17,
-   "dangerous_caught": 12,
+   "dangerous_caught": 11,
    "collision_recall": 1.0,
-   "precision": 0.8571428571428571
+   "precision": 0.8461538461538461
   },
   "full": {
-   "alerts": 22,
-   "false_alerts": 5,
-   "false_alerts_per_day": 5.0,
+   "alerts": 19,
+   "false_alerts": 3,
+   "false_alerts_per_day": 3.0,
    "collisions": 8,
    "collisions_caught": 8,
    "dangerous": 17,
-   "dangerous_caught": 17,
+   "dangerous_caught": 16,
    "collision_recall": 1.0,
-   "precision": 0.7727272727272727
+   "precision": 0.8421052631578947
   }
  }
 }
