@@ -109,7 +109,16 @@ def main():
     ap.add_argument("--train-seeds", type=int, nargs="*", default=None)
     ap.add_argument("--test-seeds", type=int, nargs="*", default=None)
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--data-mode", choices=["synthetic", "esa", "hybrid"], default="synthetic",
+                    help="synthetic (default, unchanged), esa (Person4_ESA audit/calibration), or hybrid (both)")
+    ap.add_argument("--esa-data", default=None,
+                    help="Optional path to raw kelvins_competition_data folder (not bundled)")
     args = ap.parse_args()
+
+    if args.data_mode == "esa":
+        from scripts import run_esa_hybrid
+        run_esa_hybrid.run(esa_data_dir=args.esa_data)
+        return
 
     n_obj = args.n_objects or (500 if args.quick else 1200)
     train_seeds = args.train_seeds or ([1, 2, 3] if args.quick else [1, 2, 3, 4, 5, 6])
@@ -213,6 +222,10 @@ def main():
     print("\n" + "\n".join(lines[4:4 + 2 + len(agg)]))
     print(f"\nDone in {(time.time() - t_start) / 60:.1f} min. "
           f"Report: outputs/report/benchmark.md  |  Dashboard: python server.py")
+    if args.data_mode == "hybrid":
+        from scripts import run_esa_hybrid
+        print("\n[hybrid] Running ESA cross-domain adapter & calibration diagnostics...")
+        run_esa_hybrid.run(esa_data_dir=args.esa_data)
 
 
 if __name__ == "__main__":

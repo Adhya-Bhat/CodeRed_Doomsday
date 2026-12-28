@@ -1,0 +1,294 @@
+{
+  "dataset_id": "esa_kelvins_cdm_2015_2019",
+  "doi": "10.5281/zenodo.4463683",
+  "license": "CC BY 4.0",
+  "integration_version": "esa_hybrid_v1",
+  "generated_at_utc": "2026-12-28T11:02:13Z",
+  "raw_kelvins_supplied": false,
+  "raw_kelvins_info": null,
+  "model_metadata": {
+    "xgboost_version": [
+      3,
+      5,
+      0
+    ],
+    "n_features": 42,
+    "feature_names": [
+      "risk",
+      "max_risk_estimate",
+      "max_risk_scaling",
+      "miss_distance",
+      "relative_speed",
+      "mahalanobis_distance",
+      "relative_position_r",
+      "relative_position_t",
+      "relative_position_n",
+      "time_to_tca",
+      "t_sigma_r",
+      "t_sigma_t",
+      "t_sigma_n",
+      "c_sigma_r",
+      "c_sigma_t",
+      "c_sigma_n",
+      "c_obs_used",
+      "c_obs_available",
+      "c_actual_od_span",
+      "c_weighted_rms",
+      "c_time_lastob_end",
+      "c_time_lastob_start",
+      "c_cd_area_over_mass",
+      "c_sedr",
+      "c_span",
+      "c_h_apo",
+      "c_h_per",
+      "c_j2k_inc",
+      "t_h_per",
+      "F10",
+      "AP",
+      "n_cdm",
+      "risk_max",
+      "risk_mean",
+      "risk_std",
+      "risk_trend",
+      "miss_trend",
+      "c_sigma_trend",
+      "type_debris",
+      "type_payload",
+      "type_rocket_body",
+      "type_unknown"
+    ],
+    "feature_groups": {
+      "risk_and_geometry": [
+        "risk",
+        "max_risk_estimate",
+        "max_risk_scaling",
+        "miss_distance",
+        "relative_speed",
+        "mahalanobis_distance",
+        "relative_position_r",
+        "relative_position_t",
+        "relative_position_n",
+        "time_to_tca"
+      ],
+      "covariance_sigma": [
+        "t_sigma_r",
+        "t_sigma_t",
+        "t_sigma_n",
+        "c_sigma_r",
+        "c_sigma_t",
+        "c_sigma_n",
+        "c_sigma_trend"
+      ],
+      "tracking_and_od": [
+        "c_obs_used",
+        "c_obs_available",
+        "c_actual_od_span",
+        "c_weighted_rms",
+        "c_time_lastob_end",
+        "c_time_lastob_start",
+        "n_cdm"
+      ],
+      "physical_and_orbit": [
+        "c_cd_area_over_mass",
+        "c_sedr",
+        "c_span",
+        "c_h_apo",
+        "c_h_per",
+        "c_j2k_inc",
+        "t_h_per"
+      ],
+      "space_weather": [
+        "F10",
+        "AP"
+      ],
+      "temporal_trends": [
+        "risk_max",
+        "risk_mean",
+        "risk_std",
+        "risk_trend",
+        "miss_trend"
+      ],
+      "object_type_onehot": [
+        "type_debris",
+        "type_payload",
+        "type_rocket_body",
+        "type_unknown"
+      ]
+    },
+    "objective": "binary:logistic",
+    "base_score": 0.007958519,
+    "num_trees": 250,
+    "sha256": "a38a39451bcb15f9244c41b09eaa88ebfd1666961c4a16823a4608744a7540c7"
+  },
+  "esa_quality": {
+    "n_rows": 2167,
+    "n_unique_events": 2167,
+    "n_duplicate_rows": 0,
+    "n_duplicate_event_ids": 0,
+    "nan_counts": {
+      "event_id": 0,
+      "latest_log10_risk": 0,
+      "model_probability": 0,
+      "model_alert": 0,
+      "final_log10_risk": 0,
+      "ended_high": 0
+    },
+    "inf_counts": {
+      "latest_log10_risk": 0,
+      "model_probability": 0,
+      "final_log10_risk": 0
+    },
+    "latest_log10_risk_range": [
+      -30.0,
+      -2.892111974817201
+    ],
+    "final_log10_risk_range": [
+      -30.0,
+      -2.128018646156631
+    ],
+    "model_prob_range": [
+      7.207631e-05,
+      0.77877355
+    ],
+    "n_ended_high_ge_1e6": 150,
+    "ended_high_rate": 0.0692201199815413,
+    "train_events_from_results_json": 8293,
+    "train_high_from_results_json": 66,
+    "train_high_rate": 0.007958519233088147,
+    "prior_shift_ratio_test_over_train": 8.697612954650333,
+    "ended_high_matches_final_ge_m6": true,
+    "model_alert_matches_thr": true,
+    "model_threshold": 0.08,
+    "rule_threshold": -6.05,
+    "sha256_predictions_csv": "45f43cf9af0f9e0b1fd5f4ccc193a401a996b52f0f25ba28a5b6b96676817d78",
+    "sha256_results_json": "e9e61e14757b6a762a92d304a0d7c9d644de4fa53e127bb0adeaf49b059ef43e",
+    "raw_kelvins_present": false,
+    "note": "ESA `ended_high` is final CDM log10(Pc) >= -6, NOT a confirmed physical collision."
+  },
+  "synthetic_meta": {
+    "n_rows": 3419,
+    "used_cache_files": [
+      "outputs/cache/seed42_d5b9a7d180_model_demo.pkl",
+      "outputs/cache/seed43_6847c8c069_model.pkl",
+      "outputs/cache/seed44_c1ce828b45_model.pkl",
+      "outputs/cache/seed45_031ff48c9c_model.pkl"
+    ],
+    "n_collision_truth": 32,
+    "n_dangerous_truth": 66,
+    "n_final_ge_1e6": 54,
+    "n_final_ge_1e4": 51
+  },
+  "transitions": {
+    "esa_ge_1e6": {
+      "stayed_high": 115,
+      "cleared_high_to_low": 63,
+      "escalated_low_to_high": 35,
+      "stayed_low": 1954,
+      "clear_rate_given_init_high": 0.3539325842696629,
+      "escalation_rate_given_init_low": 0.017596782302664656
+    },
+    "synthetic_ge_1e6": {
+      "stayed_high": 54,
+      "cleared_high_to_low": 39,
+      "escalated_low_to_high": 0,
+      "stayed_low": 3326,
+      "clear_rate_given_init_high": 0.41935483870967744,
+      "escalation_rate_given_init_low": 0.0
+    }
+  },
+  "distribution_comparison": [
+    {
+      "variable": "initial_log10_pc",
+      "esa_median": -30.0,
+      "syn_median": -30.0,
+      "esa_mean_clipped20": -15.996664115619465,
+      "syn_mean_clipped20": -19.36295486159357,
+      "esa_p90": -6.354030077408269,
+      "syn_p90": -30.0,
+      "ks_stat": 0.3462299025789404,
+      "ks_p_value": 1.3886054333351694e-141,
+      "wasserstein_dist": 3.4117829199100207
+    },
+    {
+      "variable": "final_log10_pc",
+      "esa_median": -30.0,
+      "syn_median": -30.0,
+      "esa_mean_clipped20": -17.92053600332696,
+      "syn_mean_clipped20": -19.59790338196503,
+      "esa_p90": -8.259085858107525,
+      "syn_p90": -30.0,
+      "ks_stat": 0.1620721252459686,
+      "ks_p_value": 7.072452633578522e-31,
+      "wasserstein_dist": 1.730321327512182
+    },
+    {
+      "variable": "delta_log10_pc",
+      "esa_median": 0.0,
+      "syn_median": 0.0,
+      "esa_mean_clipped20": -3.909955582895905,
+      "syn_mean_clipped20": -0.3719088287248018,
+      "esa_p90": 0.0053768084549204904,
+      "syn_p90": 0.0,
+      "ks_stat": 0.35606405908079297,
+      "ks_p_value": 6.665445254989817e-150,
+      "wasserstein_dist": 4.548194908718659
+    }
+  ],
+  "calibration_status": [
+    {
+      "parameter": "Risk base-rate / prior-shift awareness",
+      "supported_by_packaged_esa": "Yes (results.json + predictions.csv)",
+      "action": "Quantified 8.7x shift (0.80% -> 6.92%) & Bayes odds shift"
+    },
+    {
+      "parameter": "log10(Pc) escalation & false-alarm decay rates",
+      "supported_by_packaged_esa": "Yes (predictions.csv, n=2,167)",
+      "action": "Quantified real vs synthetic transition matrix"
+    },
+    {
+      "parameter": "Orbital population (a, e, i, perigee, apogee)",
+      "supported_by_packaged_esa": "No (raw CDMs missing)",
+      "action": "Left unchanged; hook ready for --esa-data"
+    },
+    {
+      "parameter": "Drag / ballistic coeff / F10 / AP",
+      "supported_by_packaged_esa": "No (raw CDMs missing)",
+      "action": "Left unchanged; hook ready for --esa-data"
+    },
+    {
+      "parameter": "Covariance sigmas (t_sigma_*, c_sigma_*)",
+      "supported_by_packaged_esa": "No (raw CDMs missing)",
+      "action": "Left unchanged; hook ready for --esa-data"
+    },
+    {
+      "parameter": "Radar / optical / LiDAR sensor noise",
+      "supported_by_packaged_esa": "No (CDMs lack raw sensor residuals)",
+      "action": "Left unchanged"
+    },
+    {
+      "parameter": "Physical collision truth (<20 m)",
+      "supported_by_packaged_esa": "No (ended_high is final Pc >= 1e-6)",
+      "action": "Kept semantically separate; zero fabricated labels"
+    }
+  ],
+  "figures": [
+    "outputs/esa_hybrid/figures/esa_vs_synthetic_risk_evolution.png",
+    "outputs/esa_hybrid/figures/esa_calibration_reliability.png",
+    "outputs/esa_hybrid/figures/esa_vs_synthetic_decision_metrics.png"
+  ],
+  "source_checksums_sha256": {
+    "Person4_ESA/README.md": "7956f8f65df2c43fd8f4db6dfbe8a0f07107310d3f6a15f7889653a1d808691f",
+    "Person4_ESA/esa_model.py": "226dec5757c5f6ccc479724e3180c6e05a6ff06f5209c705214311e8730031cb",
+    "Person4_ESA/esa_results/comparison.png": "b69a8e9bbdbffeaed6fe307df58e68024695f680e72059ad9e81787afc8169ba",
+    "Person4_ESA/esa_results/model.json": "a38a39451bcb15f9244c41b09eaa88ebfd1666961c4a16823a4608744a7540c7",
+    "Person4_ESA/esa_results/predictions.csv": "45f43cf9af0f9e0b1fd5f4ccc193a401a996b52f0f25ba28a5b6b96676817d78",
+    "Person4_ESA/esa_results/results.json": "e9e61e14757b6a762a92d304a0d7c9d644de4fa53e127bb0adeaf49b059ef43e",
+    "Person4_ESA/esa_results/results.md": "50e066ce2b5aaad51de931e7d8b8db18bec24032b05716a87aec71ea89426d43",
+    "Person4_ESA/esa_results/shap.png": "0f7ca086d96b5f3bf2a8ed8f9dccb327f1d70c3574e87f889e25052a56aa8ba9",
+    "Person4_ESA/expected_results/comparison.png": "4218a20362fc2993ba4bd8c7aee6cc52f7e545475e36afd524b4d401496eb22e",
+    "Person4_ESA/expected_results/predictions.csv": "5cfdb6df4e600f814380196d04dc45df99de4cae132a72a25b643ccf5d0aad18",
+    "Person4_ESA/expected_results/results.json": "d8f3502f24339c7a78f2f5dcc54c15f6e0ef23f3ab35ee6b0381f1ccf487223f",
+    "Person4_ESA/expected_results/results.md": "24a531bc8d027d096bc98c66d2a8376288622f1bfddc010483bd2ec3643e0589",
+    "Person4_ESA/expected_results/shap.png": "738305598b63692b39e20c159ad961e618993459c93f464a043dab51c48d2a3c"
+  }
+}

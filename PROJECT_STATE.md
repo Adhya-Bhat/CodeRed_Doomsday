@@ -40,7 +40,16 @@
 - `run_pipeline.py` (ID-blind association, seeds `1–6` train, `42–45` test): `64/66` dangerous passes, `32/32` collisions, **`2.00` false alerts/day**, `89%` precision (`0.1128 km` demo median `t_now`, `0.4340 km` `24 h`, `99.61%` within `3σ`).
 - `compare_rules.py`: `Pc >= 1e-4` = `46/66`, `1.25` FA/d; `Pc or miss < 1.0 km` = `66/66`, `18.75` FA/d; `Pc or AI` = `64/66`, **`2.00` FA/d**.
 - Track association (verified prior run at `2026-12-14` epoch, 10 seeds, `583,780` shuffled measurements): `583,716/583,716` correct (`100.00%`), `0` swaps, `64` gated out (`0.0110%`), `0` singular/regularized events.
-- Cesium clock verified visually at **`Dec 28 2026`** (`outputs/report/evidence/dec28_clock_verify.png`).
+## Latest Workstream — Person4_ESA Real-World Data Integration (`feat/esa-hybrid-data-integration`)
+- **Branch:** `feat/esa-hybrid-data-integration` (branched from `final-branch` / `main` at `85cc479`; `main` untouched, **not pushed yet**).
+- **Forensic finding:** `Person4_ESA/` holds `13` files and **zero raw CDMs** (`esa_model.py`, `model.json` with 42 features / 250 trees / `XGB 3.5.0`, `predictions.csv` with `2,167` held-out scalar risk records, `results.json/.md`, `expected_results/`). Raw Kelvins CDMs are not on disk.
+- **Architecture implemented:** Strategy A (source-separated canonical layer, `sda/esa_adapter.py`, `scripts/run_esa_hybrid.py`, `--data-mode {synthetic,esa,hybrid}` + `--esa-data PATH` in `run_pipeline.py`, `outputs/demo/esa_summary.json` card in `web/app.js` Benchmark tab). Zero invalid row-wise mixing or fabricated labels.
+- **Key scientific findings:**
+  - Real ESA `low→high` escalation across `Pc = 1e-6`: **`35/1,989` (`1.76%`)** vs synthetic **`0/3,326` (`0.00%`)**; `high→low` clearance comparable (`35.4%` vs `41.9%`).
+  - `8.70×` prior shift (`0.80%` train → `6.92%` test): raw Brier `0.0492` → oracle Bayes shift `0.0318` (`−35.4%`); 10-bin ECE `0.0519` → `0.0092` (`−82.3%`).
+  - No proven F2 gain at equal alerts (`178`): 95% bootstrap CI `[-0.059, +0.034]`; PR-AUC `0.688` (model) vs `0.665` (rule).
+- **Tests passed:** `tests/test_esa_adapter.py` (`3/3`), `tests/test_track_association.py` (`11/11`), `--data-mode esa` & `--data-mode hybrid` exit `0`, Benchmark tab visual check (`PAGE_ERRORS: []`, `overflow: False`).
+- **Reports & docs:** `outputs/report/esa_hybrid_evaluation.md`, `docs/ESA_DATA_INTEGRATION.md`, `docs/ESA_DATA_DICTIONARY.md`, `docs/HYBRID_DATA_ARCHITECTURE.md`, `docs/SYNTHETIC_CALIBRATION_METHODOLOGY.md`, `docs/REAL_WORLD_VALIDATION_METHOD.md`.
 
 ## Environment & Known Issues
 - Windows 11, PowerShell 5.1, `.venv` Python `3.15.2`, `xgboost 3.5.0` (reference baseline at `265ee68` used `3.4.1`, explaining Phase 3 `4.75 → 5.25` FA/d shift), `numpy 2.5.5`, `scipy 1.18.1`.
