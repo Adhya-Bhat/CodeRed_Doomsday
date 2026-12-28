@@ -1,6 +1,13 @@
 # SESSION_HANDOVER.md — CodeRed_Doomsday (Person 1)
 
-## Current State
+## Current State (Updated for Person4_ESA Workstream)
+- **Active branch:** `feat/esa-hybrid-data-integration` (branched from `final-branch` at `85cc479`; `main` & `final-branch` untouched at `85cc479`; **not pushed yet**).
+- **Person4_ESA integration:** Completed with honest scientific gating — packaged `Person4_ESA/` lacks raw CDMs, so source-separated risk-evolution & prior-shift diagnostics were implemented (`sda/esa_adapter.py`, `scripts/run_esa_hybrid.py`, `--data-mode {synthetic,esa,hybrid}`, dashboard Benchmark tab card, 3 editorial figures, full report & 5 docs).
+- **Next optional actions for the user:**
+  1. Download `kelvins_competition_data` (`doi:10.5281/zenodo.4463683`) if real orbital/covariance calibration is desired, and run `python run_pipeline.py --data-mode esa --esa-data <path>`.
+  2. Approve merging `feat/esa-hybrid-data-integration` into `final-branch` (and/or `main`) and pushing to GitHub.
+
+## Prior State (Person 1)
 - **Last completed phase:** Phase 7 — Final audit, evaluation report, continuity files, and handover.
 - **Active branch:** `final-branch` (clean after final docs commit; `main` untouched at `265ee68`).
 - **Experimental child branch:** `feat/track-association` (`8e45fff`) — **passed all merge gates and merged into `final-branch` (`f02d995`)**.

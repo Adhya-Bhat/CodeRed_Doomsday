@@ -1,0 +1,121 @@
+{
+  "pi_train_from_results_json": 0.007958519233088147,
+  "pi_test": 0.0692201199815413,
+  "prior_shift_ratio": 8.697612954650333,
+  "bayes_shifted_threshold_from_0p08": 0.44631861735081935,
+  "metrics": {
+    "raw": {
+      "brier": 0.04922929494387325,
+      "ece_10bin": 0.05185686988232856,
+      "ece": 0.05185686988232856,
+      "roc_auc": 0.9575144604197653,
+      "pr_auc": 0.6876361501476298,
+      "mean_predicted": 0.0191647395592958,
+      "actual_rate": 0.0692201199815413
+    },
+    "bayes_prior_shift_oracle": {
+      "brier": 0.03181369335445486,
+      "ece_10bin": 0.00919534872905617,
+      "ece": 0.00919534872905617,
+      "roc_auc": 0.9575144604197653,
+      "pr_auc": 0.6876361501476298,
+      "mean_predicted": 0.06539425734091195,
+      "actual_rate": 0.0692201199815413
+    },
+    "platt_5fold_posthoc": {
+      "brier": 0.03192866750575119,
+      "ece_10bin": 0.007384207814491377,
+      "ece": 0.007384207814491377,
+      "roc_auc": 0.9558023467195504,
+      "pr_auc": 0.679920145204696,
+      "mean_predicted": 0.06934173207681099,
+      "actual_rate": 0.0692201199815413
+    },
+    "isotonic_5fold_posthoc": {
+      "brier": 0.03225084202615986,
+      "ece_10bin": 0.0068148191615566775,
+      "ece": 0.0068148191615566775,
+      "roc_auc": 0.9502892083953065,
+      "pr_auc": 0.6583733573064511,
+      "mean_predicted": 0.06973915911251764,
+      "actual_rate": 0.0692201199815413
+    }
+  },
+  "systems": {
+    "standard_rule_1e6": {
+      "alerts": 178,
+      "caught": 115,
+      "missed": 35,
+      "false_alerts": 63,
+      "true_negatives": 1954,
+      "precision": 0.6460674157303371,
+      "recall": 0.7666666666666667,
+      "f1": 0.701219512195122,
+      "f2": 0.7390745501285348
+    },
+    "standard_rule_1e4": {
+      "alerts": 23,
+      "caught": 20,
+      "missed": 130,
+      "false_alerts": 3,
+      "true_negatives": 2014,
+      "precision": 0.8695652173913043,
+      "recall": 0.13333333333333333,
+      "f1": 0.23121387283236994,
+      "f2": 0.16051364365971105
+    },
+    "raw_model_own_thr": {
+      "alerts": 135,
+      "caught": 98,
+      "missed": 52,
+      "false_alerts": 37,
+      "true_negatives": 1980,
+      "precision": 0.725925925925926,
+      "recall": 0.6533333333333333,
+      "f1": 0.6877192982456142,
+      "f2": 0.6666666666666666
+    },
+    "raw_model_equal_alerts": {
+      "alerts": 178,
+      "caught": 113,
+      "missed": 37,
+      "false_alerts": 65,
+      "true_negatives": 1952,
+      "precision": 0.6348314606741573,
+      "recall": 0.7533333333333333,
+      "f1": 0.6890243902439024,
+      "f2": 0.7262210796915167
+    },
+    "bayes_oracle_thr_0p5": {
+      "alerts": 135,
+      "caught": 98,
+      "missed": 52,
+      "false_alerts": 37,
+      "true_negatives": 1980,
+      "precision": 0.725925925925926,
+      "recall": 0.6533333333333333,
+      "f1": 0.6877192982456142,
+      "f2": 0.6666666666666666
+    },
+    "bayes_oracle_equal_alerts": {
+      "alerts": 178,
+      "caught": 113,
+      "missed": 37,
+      "false_alerts": 65,
+      "true_negatives": 1952,
+      "precision": 0.6348314606741573,
+      "recall": 0.7533333333333333,
+      "f1": 0.6890243902439024,
+      "f2": 0.7262210796915167
+    },
+    "f2_diff_raw_top178_vs_rule_1e6_95ci": {
+      "mean": -0.012082120436551115,
+      "lo": -0.05894419355465899,
+      "hi": 0.03358230731966302
+    }
+  },
+  "caveats": {
+    "bayes_prior_shift_oracle": "Uses test base rate pi_test solely as an oracle upper-bound prior-shift diagnostic.",
+    "platt_5fold_posthoc": "5-fold CV inside the held-out predictions.csv; secondary post-hoc diagnostic, NOT an independent holdout."
+  }
+}

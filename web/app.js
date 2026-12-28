@@ -133,7 +133,30 @@ function renderBench() {
       <div>Work avoided</div><div>${(100 - 100 * ss.kdtree_pairs / ss.brute_force_pairs).toFixed(3)}%</div></div>
     <h3>Definitions</h3>
     <div class="note"><b>Collision</b>: true miss &lt; 20 m (hard-body radius), must be alerted. <b>Dangerous</b>: true miss &lt; 200 m, an alert is fair.
-    <b>False alert</b>: alert on a pass that truly missed by 200 m or more. All numbers come from simulation with known ground truth.</div>`;
+    <b>False alert</b>: alert on a pass that truly missed by 200 m or more. All numbers above come from simulation with known ground truth.</div>
+    <div id="esa-bench"></div>`;
+  getJSON("data/esa_summary.json").then((e) => {
+    const r = e.rule_1e6, m = e.model_own_thr, eq = e.model_top_178;
+    const ci = e.f2_diff_95ci;
+    const escPct = (100 * e.transitions_esa.escalation_rate_given_init_low).toFixed(2);
+    const synEscPct = (100 * e.transitions_syn.escalation_rate_given_init_low).toFixed(2);
+    const el = $("esa-bench"); if (!el) return;
+    el.innerHTML = `
+      <h3 style="margin-top:16px">Real-data check &middot; <span style="color:#5eead4">ESA 2015&ndash;2019</span> (separate domain)</h3>
+      <div class="note">Held-out <b>${e.test_events.toLocaleString()}</b> real conjunction events (${e.test_high} ended log10(Pc)&ge;&minus;6; base rate ${(100 * e.test_high / e.test_events).toFixed(1)}% vs ${(100 * e.train_high / e.train_events).toFixed(2)}% train = <b>${e.prior_shift_ratio}&times; shift</b>). Predictions use CDMs &ge;2 d before TCA. Do not pool with simulated miss&lt;200 m metrics.</div>
+      <table class="bench"><thead><tr><th>System</th><th>Alerts</th><th>Caught</th><th>False</th><th>Prec</th><th>F2</th></tr></thead><tbody>
+        <tr class="base"><td>Pc &ge; 1e-6 rule</td><td>${r.alerts}</td><td>${r.caught}/${e.test_high}</td><td>${r.false_alerts}</td><td>${Math.round(100 * r.precision)}%</td><td>${r.f2.toFixed(3)}</td></tr>
+        <tr class="ours"><td>XGB (thr=0.08)</td><td>${m.alerts}</td><td>${m.caught}/${e.test_high}</td><td>${m.false_alerts}</td><td>${Math.round(100 * m.precision)}%</td><td>${m.f2.toFixed(3)}</td></tr>
+        <tr class="ours"><td>XGB (top-${eq.alerts})</td><td>${eq.alerts}</td><td>${eq.caught}/${e.test_high}</td><td>${eq.false_alerts}</td><td>${Math.round(100 * eq.precision)}%</td><td>${eq.f2.toFixed(3)}</td></tr>
+      </tbody></table>
+      <div class="kv" style="margin-top:6px">
+        <div>PR-AUC (model / rule)</div><div>${e.pr_auc_model.toFixed(3)} / ${e.pr_auc_rule.toFixed(3)}</div>
+        <div>F2 gain 95% CI (equal alerts)</div><div>${ci.lo >= 0 ? "+" : ""}${ci.lo.toFixed(3)} to ${ci.hi >= 0 ? "+" : ""}${ci.hi.toFixed(3)}</div>
+        <div>Brier (raw / Bayes shift*)</div><div>${e.brier_raw.toFixed(4)} / ${e.brier_bayes_oracle.toFixed(4)}</div>
+        <div>Low&rarr;high @1e-6 (ESA / sim)</div><div>${escPct}% / ${synEscPct}%</div>
+      </div>
+      <div class="note" style="margin-top:4px">Source: ESA Collision Avoidance Challenge (doi:${esc(e.doi)}, ${esc(e.license)}). *Oracle prior-shift diagnostic only; raw CDMs not bundled.</div>`;
+  }).catch(() => {});
 }
 
 /* ------------------------------------------------------------------ scenario info */

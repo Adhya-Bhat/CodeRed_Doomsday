@@ -1,0 +1,8 @@
+parameter,supported_by_packaged_esa,action
+Risk base-rate / prior-shift awareness,Yes (results.json + predictions.csv),Quantified 8.7x shift (0.80% -> 6.92%) & Bayes odds shift
+log10(Pc) escalation & false-alarm decay rates,"Yes (predictions.csv, n=2,167)",Quantified real vs synthetic transition matrix
+"Orbital population (a, e, i, perigee, apogee)",No (raw CDMs missing),Left unchanged; hook ready for --esa-data
+Drag / ballistic coeff / F10 / AP,No (raw CDMs missing),Left unchanged; hook ready for --esa-data
+"Covariance sigmas (t_sigma_*, c_sigma_*)",No (raw CDMs missing),Left unchanged; hook ready for --esa-data
+Radar / optical / LiDAR sensor noise,No (CDMs lack raw sensor residuals),Left unchanged
+Physical collision truth (<20 m),No (ended_high is final Pc >= 1e-6),Kept semantically separate; zero fabricated labels

@@ -1,0 +1,7 @@
+{
+  "raw_model_test_split": "Independent 2,167 held-out ESA events from Person4_ESA (event_id disjoint from train; verified 0 duplicates in predictions.csv).",
+  "row_concatenation_with_synthetic_triage": "BLOCKED \u2014 incompatible features (42 CDM vs 9 EKF) and labels (final CDM Pc>=1e-6 vs true miss<200 m).",
+  "bayes_prior_shift_oracle": "Uses test prevalence solely as theoretical upper-bound calibration diagnostic \u2014 NOT used for model selection.",
+  "platt_isotonic_5fold": "Secondary post-hoc recalibration CV on predictions.csv \u2014 explicitly NOT an independent holdout.",
+  "duplicate_event_ids_in_predictions": 0
+}
