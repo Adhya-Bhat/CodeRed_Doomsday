@@ -23,6 +23,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ProofSummaryPanels } from "./ProofSummaryPanels";
 
 /* -------------------------------------------------------------------------- */
 /* Loose runtime types matching summary.json emitted by generate_validation_  */
@@ -333,6 +334,17 @@ const PLOTS = [
 
 export function DualAiValidationView() {
   const [data, setData] = useState<AiValidationSummary | null>(null);
+  const [simBench, setSimBench] = useState<{
+    aggregate: {
+      baseline: { false_alerts: number; collisions: number; collisions_caught: number; dangerous: number; dangerous_caught: number };
+      full: { false_alerts: number; collisions: number; collisions_caught: number; dangerous: number; dangerous_caught: number };
+    };
+  } | null>(null);
+  const [legacyEsa, setLegacyEsa] = useState<{
+    pr_auc_model: number;
+    pr_auc_rule: number;
+    transitions_esa: { escalated_low_to_high: number; stayed_low: number };
+  } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [tab, setTab] = useState<"madleo" | "esa-clf" | "esa-reg" | "sim">("madleo");
   const [plotGroup, setPlotGroup] = useState<"MAD-LEO" | "ESA CDM">("MAD-LEO");
@@ -341,12 +353,19 @@ export function DualAiValidationView() {
   const [lightbox, setLightbox] = useState<{ src: string; title: string; caption: string } | null>(null);
 
   useEffect(() => {
-    fetch("/data/ai_validation/summary.json", { cache: "no-store" })
-      .then((r) => {
+    Promise.all([
+      fetch("/data/ai_validation/summary.json", { cache: "no-store" }).then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
+      }),
+      fetch("/data/benchmark.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("/data/esa_summary.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ])
+      .then(([j, b, e]) => {
+        setData(j as AiValidationSummary);
+        setSimBench(b);
+        setLegacyEsa(e);
       })
-      .then((j) => setData(j as AiValidationSummary))
       .catch((e) => setErr(e instanceof Error ? e.message : "Failed to load AI validation summary"));
   }, []);
 
@@ -476,6 +495,39 @@ export function DualAiValidationView() {
           ))}
         </div>
       </section>
+
+      {/* 1B. EXECUTIVE 4-PART PROOF SUMMARY (FALSE ALERTS, CONFUSION MATRIX, REAL CHECKS, SHAP) */}
+      <ProofSummaryPanels
+        simAgg={simBench?.aggregate}
+        esaLegacyPrAuc={
+          legacyEsa
+            ? {
+                model: legacyEsa.pr_auc_model,
+                rule: legacyEsa.pr_auc_rule,
+                escalationCount: legacyEsa.transitions_esa.escalated_low_to_high,
+                initLowCount:
+                  legacyEsa.transitions_esa.escalated_low_to_high + legacyEsa.transitions_esa.stayed_low,
+              }
+            : null
+        }
+        esaRfTest={
+          esaClf.models.RandomForest
+            ? {
+                tp: esaClf.models.RandomForest.test.tp,
+                fp: esaClf.models.RandomForest.test.fp,
+                tn: esaClf.models.RandomForest.test.tn,
+                fn: esaClf.models.RandomForest.test.fn,
+                pr_auc: esaClf.models.RandomForest.test.pr_auc,
+                n: esaClf.models.RandomForest.test.n,
+              }
+            : null
+        }
+        esaTopShap={data.esa.top_10_shap_features}
+        madPhysFp={mPhys.fp}
+        madXgbTest={mXgb}
+        madLosoF1={mLoso.f1}
+        madTopShap={data.madleo.shap.top_5_features}
+      />
 
       {/* 2. HOW WE PREVENT LEAKAGE & BUILD CLEAN FEATURES (BEGINNER VISUAL) */}
       <section className="rounded-2xl border border-white/10 bg-[#0D131B]/90 p-6 lg:p-8">
