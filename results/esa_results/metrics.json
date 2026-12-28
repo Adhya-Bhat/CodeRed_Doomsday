@@ -1,0 +1,390 @@
+{
+  "audit_situation": "Situation A \u2014 Person4_ESA/esa_model.py already used Zenodo 4463683; preserved untouched.",
+  "dataset": {
+    "name": "ESA Collision Avoidance Challenge",
+    "doi": "10.5281/zenodo.4463683",
+    "license": "CC BY 4.0",
+    "train_raw_rows": 162634,
+    "train_raw_events": 13154,
+    "train_eligible_events": 8293,
+    "train_eligible_high_ge_m6": 66,
+    "train_eligible_high_rate": 0.007958519233088147,
+    "test_raw_rows": 24484,
+    "test_events": 2167,
+    "test_high_ge_m6": 150,
+    "test_high_rate": 0.0692201199815413,
+    "prior_shift_ratio_test_over_train": 8.697612954650333,
+    "train_floor_neg30_frac": 0.8245508259978295,
+    "test_floor_neg30_frac": 0.7720350715274573,
+    "exact_row_fingerprint_overlap": 0,
+    "n_columns_raw": 103,
+    "n_features_engineered": 80,
+    "missing_fraction_top10": {
+      "c_rcs_estimate": 0.3003,
+      "t_sigma_tdot": 0.108,
+      "c_sigma_tdot": 0.108,
+      "t_sigma_ndot": 0.108,
+      "t_sigma_rdot": 0.108,
+      "c_sigma_rdot": 0.108,
+      "c_sigma_ndot": 0.108,
+      "risk_rate_per_day": 0.0488,
+      "F10": 0.0356,
+      "AP": 0.0356
+    },
+    "sha256_train_zip": "68362fe5629cc80f17291f2d73f733bf4e922675e37b91a8ee79afadb46f3edc",
+    "sha256_test_csv": "fc4110e979e7d569cb8aa819d450d29311e799115b2fe5b519b8a18eafa37323",
+    "sha256_test_private_csv": "f623dd155544edad62ad606b821104488403a88f259fd6779eece454202641c9"
+  },
+  "semantic_note": "Final CDM log10(Pc) \u2014 NOT a confirmed physical collision outcome.",
+  "classification_high_ge_m6": {
+    "rule_latest_risk_1e6": {
+      "n": 2167,
+      "positives": 150,
+      "threshold": 0.5,
+      "alerts": 178,
+      "tp": 115,
+      "fp": 63,
+      "tn": 1954,
+      "fn": 35,
+      "accuracy": 0.9547761882787263,
+      "precision": 0.6460674157303371,
+      "recall": 0.7666666666666667,
+      "f1": 0.7012195121951219,
+      "f2": 0.7390745501285348,
+      "fpr": 0.031234506693108576,
+      "roc_auc": 0.9444554619071227,
+      "pr_auc": 0.6650765911180723,
+      "brier": 0.03726253458243827,
+      "ece_10bin": 0.030146340754960074,
+      "mean_predicted_prob": 0.08927828496894546
+    },
+    "models": {
+      "LogisticRegression": {
+        "train_cv": {
+          "n": 8293,
+          "positives": 66,
+          "threshold": 0.09,
+          "alerts": 201,
+          "tp": 40,
+          "fp": 161,
+          "tn": 8066,
+          "fn": 26,
+          "accuracy": 0.9774508621729169,
+          "precision": 0.19900497512437812,
+          "recall": 0.6060606060606061,
+          "f1": 0.299625468164794,
+          "f2": 0.43010752688172044,
+          "fpr": 0.01956970949313237,
+          "roc_auc": 0.948725740448118,
+          "pr_auc": 0.21574133558565625,
+          "brier": 0.0070534381056014004,
+          "ece_10bin": 0.0017844414443895045,
+          "mean_predicted_prob": 0.008557777480178249
+        },
+        "test": {
+          "n": 2167,
+          "positives": 150,
+          "threshold": 0.09,
+          "alerts": 142,
+          "tp": 90,
+          "fp": 52,
+          "tn": 1965,
+          "fn": 60,
+          "accuracy": 0.9483156437471159,
+          "precision": 0.6338028169014085,
+          "recall": 0.6,
+          "f1": 0.6164383561643836,
+          "f2": 0.6064690026954178,
+          "fpr": 0.025780862667327716,
+          "roc_auc": 0.9510626342753263,
+          "pr_auc": 0.6231978523474274,
+          "brier": 0.052273900807433375,
+          "ece_10bin": 0.05227282992019655,
+          "mean_predicted_prob": 0.018206175562612618
+        }
+      },
+      "RandomForest": {
+        "train_cv": {
+          "n": 8293,
+          "positives": 66,
+          "threshold": 0.08,
+          "alerts": 216,
+          "tp": 46,
+          "fp": 170,
+          "tn": 8057,
+          "fn": 20,
+          "accuracy": 0.9770891112986856,
+          "precision": 0.21296296296296297,
+          "recall": 0.696969696969697,
+          "f1": 0.3262411347517731,
+          "f2": 0.47916666666666674,
+          "fpr": 0.020663668408897534,
+          "roc_auc": 0.9614222939250289,
+          "pr_auc": 0.31911712073036136,
+          "brier": 0.0063836160924643165,
+          "ece_10bin": 0.001674181856538129,
+          "mean_predicted_prob": 0.008216084470530412
+        },
+        "test": {
+          "n": 2167,
+          "positives": 150,
+          "threshold": 0.08,
+          "alerts": 152,
+          "tp": 102,
+          "fp": 50,
+          "tn": 1967,
+          "fn": 48,
+          "accuracy": 0.9547761882787263,
+          "precision": 0.6710526315789473,
+          "recall": 0.68,
+          "f1": 0.6754966887417219,
+          "f2": 0.6781914893617021,
+          "fpr": 0.02478929102627665,
+          "roc_auc": 0.9612130226408859,
+          "pr_auc": 0.684412974290924,
+          "brier": 0.051458271719091855,
+          "ece_10bin": 0.051412667297050824,
+          "mean_predicted_prob": 0.01780745268449049
+        }
+      },
+      "GradientBoosting": {
+        "train_cv": {
+          "n": 8293,
+          "positives": 66,
+          "threshold": 0.04,
+          "alerts": 178,
+          "tp": 37,
+          "fp": 141,
+          "tn": 8086,
+          "fn": 29,
+          "accuracy": 0.9795007837935609,
+          "precision": 0.20786516853932585,
+          "recall": 0.5606060606060606,
+          "f1": 0.30327868852459017,
+          "f2": 0.418552036199095,
+          "fpr": 0.017138689680320895,
+          "roc_auc": 0.915836989071461,
+          "pr_auc": 0.20671090877751147,
+          "brier": 0.008347732325031602,
+          "ece_10bin": 0.006835426711348792,
+          "mean_predicted_prob": 0.0077040522945360825
+        },
+        "test": {
+          "n": 2167,
+          "positives": 150,
+          "threshold": 0.04,
+          "alerts": 109,
+          "tp": 71,
+          "fp": 38,
+          "tn": 1979,
+          "fn": 79,
+          "accuracy": 0.9460083064143978,
+          "precision": 0.6513761467889908,
+          "recall": 0.47333333333333333,
+          "f1": 0.5482625482625483,
+          "f2": 0.5007052186177715,
+          "fpr": 0.018839861179970253,
+          "roc_auc": 0.9425483391175011,
+          "pr_auc": 0.6029319983037532,
+          "brier": 0.05650085087669778,
+          "ece_10bin": 0.05541638236896043,
+          "mean_predicted_prob": 0.016720710295331852
+        }
+      },
+      "XGBoost": {
+        "train_cv": {
+          "n": 8293,
+          "positives": 66,
+          "threshold": 0.11,
+          "alerts": 134,
+          "tp": 38,
+          "fp": 96,
+          "tn": 8131,
+          "fn": 28,
+          "accuracy": 0.9850476305317738,
+          "precision": 0.2835820895522388,
+          "recall": 0.5757575757575758,
+          "f1": 0.38,
+          "f2": 0.4773869346733668,
+          "fpr": 0.011668895101495077,
+          "roc_auc": 0.9693746754036046,
+          "pr_auc": 0.2924821215373796,
+          "brier": 0.006550369044072376,
+          "ece_10bin": 0.0018772374506618149,
+          "mean_predicted_prob": 0.0070979023231659754
+        },
+        "test": {
+          "n": 2167,
+          "positives": 150,
+          "threshold": 0.11,
+          "alerts": 94,
+          "tp": 70,
+          "fp": 24,
+          "tn": 1993,
+          "fn": 80,
+          "accuracy": 0.9520073834794647,
+          "precision": 0.7446808510638298,
+          "recall": 0.4666666666666667,
+          "f1": 0.5737704918032787,
+          "f2": 0.5043227665706052,
+          "fpr": 0.011898859692612791,
+          "roc_auc": 0.956651793092051,
+          "pr_auc": 0.6633016572982633,
+          "brier": 0.05146546227580525,
+          "ece_10bin": 0.05242099909861721,
+          "mean_predicted_prob": 0.01735374058975086
+        }
+      }
+    },
+    "xgboost_equal_alerts_vs_rule": {
+      "alerts": 178,
+      "tp": 114,
+      "fp": 64,
+      "fn": 36,
+      "precision": 0.6404494382022472,
+      "recall": 0.76,
+      "f2": 0.7326478149100258,
+      "f2_diff_vs_rule_95ci": [
+        -0.057760370292033555,
+        0.03843579159574773
+      ]
+    }
+  },
+  "regression_final_log10_pc": {
+    "Persistence_LatestRisk": {
+      "test": {
+        "n": 2167,
+        "mae_all": 5.2086762272646325,
+        "rmse_all": 9.637672334670974,
+        "r2_all": -0.31928278278735633,
+        "spearman": 0.5561892893794482,
+        "mae_non_floor": 4.287453632349664,
+        "rmse_non_floor": 7.770227855952347,
+        "mse_high_risk_ge_m6": 26.642984057574076
+      }
+    },
+    "Ridge": {
+      "test": {
+        "n": 2167,
+        "mae_all": 4.2460620268642435,
+        "rmse_all": 6.672122156703889,
+        "r2_all": 0.36770236280192836,
+        "spearman": 0.5866604133242432,
+        "mae_non_floor": 11.100798006384393,
+        "rmse_non_floor": 12.218144621576414,
+        "mse_high_risk_ge_m6": 263.95170723576655
+      }
+    },
+    "RandomForestRegressor": {
+      "test": {
+        "n": 2167,
+        "mae_all": 3.4596977519206917,
+        "rmse_all": 6.058916539072363,
+        "r2_all": 0.4785849993377602,
+        "spearman": 0.6373133593784076,
+        "mae_non_floor": 9.69093487287394,
+        "rmse_non_floor": 11.141934629066846,
+        "mse_high_risk_ge_m6": 208.7728854484988
+      }
+    },
+    "GradientBoostingRegressor": {
+      "test": {
+        "n": 2167,
+        "mae_all": 3.526449211631557,
+        "rmse_all": 6.045764854615731,
+        "r2_all": 0.4808461438751076,
+        "spearman": 0.6234418595559272,
+        "mae_non_floor": 9.722142186517878,
+        "rmse_non_floor": 11.04352678923927,
+        "mse_high_risk_ge_m6": 201.08636173562644
+      }
+    },
+    "XGBRegressor": {
+      "test": {
+        "n": 2167,
+        "mae_all": 3.4877956987174277,
+        "rmse_all": 6.041934747121875,
+        "r2_all": 0.4815037232792515,
+        "spearman": 0.6236407791901595,
+        "mae_non_floor": 9.662829835805296,
+        "rmse_non_floor": 11.05518419956431,
+        "mse_high_risk_ge_m6": 201.2926652219229
+      }
+    }
+  },
+  "legacy_person4_reference": {
+    "source": "Person4_ESA/esa_results/results.json (preserved untouched)",
+    "n_features": 42,
+    "ranking_ap": {
+      "model": 0.6876361535143722,
+      "latest_risk": 0.6650765911180723
+    },
+    "brier": 0.049229297786951065,
+    "f2_gain_95ci": [
+      -0.0580975462885235,
+      0.03375092693020111
+    ]
+  },
+  "top_10_shap_features": [
+    {
+      "feature": "risk",
+      "label": "Latest log10(Pc) (>=2 d out)",
+      "mean_abs_shap": 0.5793239605910887,
+      "xgb_gain_importance": 0.17186005413532257
+    },
+    {
+      "feature": "risk_mean",
+      "label": "Mean log10(Pc) so far",
+      "mean_abs_shap": 0.39353428600118745,
+      "xgb_gain_importance": 0.11046012490987778
+    },
+    {
+      "feature": "miss_distance",
+      "label": "Miss distance (m)",
+      "mean_abs_shap": 0.3341870744100006,
+      "xgb_gain_importance": 0.013755063526332378
+    },
+    {
+      "feature": "c_sigma_ndot",
+      "label": "c_sigma_ndot",
+      "mean_abs_shap": 0.3092865263005305,
+      "xgb_gain_importance": 0.014467727392911911
+    },
+    {
+      "feature": "c_j2k_ecc",
+      "label": "c_j2k_ecc",
+      "mean_abs_shap": 0.2973327663546384,
+      "xgb_gain_importance": 0.018101990222930908
+    },
+    {
+      "feature": "max_risk_scaling",
+      "label": "Max risk scaling factor",
+      "mean_abs_shap": 0.2888969498232865,
+      "xgb_gain_importance": 0.04243937507271767
+    },
+    {
+      "feature": "risk_min",
+      "label": "Min log10(Pc) so far",
+      "mean_abs_shap": 0.20258592124482558,
+      "xgb_gain_importance": 0.04057180881500244
+    },
+    {
+      "feature": "mahalanobis_distance",
+      "label": "Mahalanobis distance (\u03c3)",
+      "mean_abs_shap": 0.1769669577132319,
+      "xgb_gain_importance": 0.011920418590307236
+    },
+    {
+      "feature": "risk_trend",
+      "label": "Risk change (last - first)",
+      "mean_abs_shap": 0.14655448803996188,
+      "xgb_gain_importance": 0.01598222926259041
+    },
+    {
+      "feature": "max_risk_estimate",
+      "label": "Max risk estimate (scaled Pc)",
+      "mean_abs_shap": 0.12759673936954596,
+      "xgb_gain_importance": 0.012630258686840534
+    }
+  ]
+}

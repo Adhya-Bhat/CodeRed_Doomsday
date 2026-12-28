@@ -1,0 +1,1356 @@
+{
+  "madleo": {
+    "dataset": {
+      "name": "MAD-LEO",
+      "doi": "10.6084/m9.figshare.33446503.v1",
+      "license": "CC BY 4.0",
+      "event_windows": 1134,
+      "stable_windows": 1139,
+      "stable_matched_subset": 274,
+      "suspect_unreported_in_stable": 14,
+      "n_satellites": 11,
+      "total_tle_rows": 85680,
+      "tle_manifest": {
+        "cryosat-2": {
+          "file": "mission_reported__evidence__tle__cryosat-2.parquet",
+          "rows": 11674,
+          "bytes": 369489,
+          "sha256": "0d048d4b226c36b789835b3597f27d2c8290ee16ebf50b126db11cec81fa1312",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        },
+        "hy-2a": {
+          "file": "mission_reported__evidence__tle__hy-2a.parquet",
+          "rows": 9069,
+          "bytes": 277501,
+          "sha256": "04d40ff24f21eeaf9eba34c0f9e373f6bf8bf06433018c9d5451390baf2ea687",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        },
+        "jason-1": {
+          "file": "mission_reported__evidence__tle__jason-1.parquet",
+          "rows": 4809,
+          "bytes": 100196,
+          "sha256": "f9712e425ae989ae89d133d19a9c6d4ea5dce5bcb7c556d9d068a1aff3edd14c",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        },
+        "jason-2": {
+          "file": "mission_reported__evidence__tle__jason-2.parquet",
+          "rows": 6366,
+          "bytes": 155529,
+          "sha256": "f6852c31942dd2f578d06fd235f2a4fb4a81f6c5857f9679a042f299d7473d1d",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        },
+        "jason-3": {
+          "file": "mission_reported__evidence__tle__jason-3.parquet",
+          "rows": 9439,
+          "bytes": 247482,
+          "sha256": "80aba9466e5610a3dbbd352c1bedc4500b84b05d35a03a2acb107ca3f1e474c9",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        },
+        "saral": {
+          "file": "mission_reported__evidence__tle__saral.parquet",
+          "rows": 9809,
+          "bytes": 304671,
+          "sha256": "acdb549deb946aa22f08edae4110943e7eb0ea4074e1697e12d4eb6090c01bc0",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        },
+        "sentinel-3a": {
+          "file": "mission_reported__evidence__tle__sentinel-3a.parquet",
+          "rows": 15355,
+          "bytes": 382870,
+          "sha256": "a6be651b9f9e72611387d53876189b98a77999b1c5a893ee9dcb149d48588ae3",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        },
+        "sentinel-3b": {
+          "file": "mission_reported__evidence__tle__sentinel-3b.parquet",
+          "rows": 6113,
+          "bytes": 175629,
+          "sha256": "e3cf5cdce4b529bcb27ab42e990926c90d65088bc1c00de25d20988e803994b4",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        },
+        "sentinel-6a": {
+          "file": "mission_reported__evidence__tle__sentinel-6a.parquet",
+          "rows": 4383,
+          "bytes": 101873,
+          "sha256": "e397d1c6d812ae14e983fc862f42f83f291296ee2250f2631a79a97ea682371f",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        },
+        "swot": {
+          "file": "mission_reported__evidence__tle__swot.parquet",
+          "rows": 3495,
+          "bytes": 103899,
+          "sha256": "34394cd016d7992feccfca4971daa48829da129f123630ce12280dee26b67f18",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        },
+        "topex-poseidon": {
+          "file": "mission_reported__evidence__tle__topex-poseidon.parquet",
+          "rows": 5168,
+          "bytes": 99014,
+          "sha256": "54521b630a17e939612efb8ddabbf8eb67fe4eaf0db9e84fb8a2926c3ffe80f0",
+          "columns": [
+            "sat_id",
+            "epoch",
+            "mean_motion_rad_per_min",
+            "inclination_rad",
+            "eccentricity",
+            "bstar_per_earth_radius"
+          ]
+        }
+      },
+      "feature_extraction": {
+        "n_windows": 2273,
+        "n_missing_bracket": 6,
+        "raan_available_in_mission_reported_tles": false,
+        "causal_only": false,
+        "pre_context_days": 14.0,
+        "feature_missing_fraction": {
+          "dn_signed": 0.0026,
+          "dn_abs": 0.0026,
+          "dn_rel": 0.0026,
+          "dn_slope_per_day": 0.0026,
+          "dn_resid": 0.0026,
+          "dn_abs_resid": 0.0026,
+          "dn_robust_z": 0.0026,
+          "da_signed_m": 0.0026,
+          "da_abs_m": 0.0026,
+          "da_rel_pct": 0.0026,
+          "da_slope_m_per_day": 0.0026,
+          "da_resid_m": 0.0026,
+          "da_abs_resid_m": 0.0026,
+          "da_robust_z": 0.0026,
+          "da_resid_robust_z": 0.0026,
+          "de_signed": 0.0026,
+          "de_abs": 0.0026,
+          "de_slope_per_day": 0.0026,
+          "de_resid": 0.0026,
+          "de_robust_z": 0.0026,
+          "di_signed_deg": 0.0026,
+          "di_abs_deg": 0.0026,
+          "di_slope_deg_per_day": 0.0026,
+          "di_robust_z": 0.407,
+          "dbstar_signed": 0.0026,
+          "dbstar_abs": 0.0026,
+          "dbstar_rel": 0.1091,
+          "dbstar_pre_std": 0.0026,
+          "dbstar_robust_z": 0.2459,
+          "max_step_abs_da_m": 0.0026,
+          "max_step_abs_dn_rel": 0.0026,
+          "max_step_abs_di_deg": 0.0026,
+          "n_tle_in_window": 0.0,
+          "n_tle_pre_14d": 0.0,
+          "bracket_dt_hours": 0.0026,
+          "pre_gap_hours": 0.0026,
+          "post_gap_hours": 0.0,
+          "pre_median_cadence_h": 0.0026
+        }
+      },
+      "causal_extraction": {
+        "n_windows": 2273,
+        "n_missing_bracket": 62,
+        "raan_available_in_mission_reported_tles": false,
+        "causal_only": true,
+        "pre_context_days": 14.0,
+        "feature_missing_fraction": {
+          "dn_signed": 0.0273,
+          "dn_abs": 0.0273,
+          "dn_rel": 0.0273,
+          "dn_slope_per_day": 0.0273,
+          "dn_resid": 0.0273,
+          "dn_abs_resid": 0.0273,
+          "dn_robust_z": 0.0273,
+          "da_signed_m": 0.0273,
+          "da_abs_m": 0.0273,
+          "da_rel_pct": 0.0273,
+          "da_slope_m_per_day": 0.0273,
+          "da_resid_m": 0.0273,
+          "da_abs_resid_m": 0.0273,
+          "da_robust_z": 0.0273,
+          "da_resid_robust_z": 0.0273,
+          "de_signed": 0.0273,
+          "de_abs": 0.0273,
+          "de_slope_per_day": 0.0273,
+          "de_resid": 0.0273,
+          "de_robust_z": 0.0273,
+          "di_signed_deg": 0.0273,
+          "di_abs_deg": 0.0273,
+          "di_slope_deg_per_day": 0.0273,
+          "di_robust_z": 0.4272,
+          "dbstar_signed": 0.0273,
+          "dbstar_abs": 0.0273,
+          "dbstar_rel": 0.1298,
+          "dbstar_pre_std": 0.0273,
+          "dbstar_robust_z": 0.2587,
+          "max_step_abs_da_m": 0.0273,
+          "max_step_abs_dn_rel": 0.0273,
+          "max_step_abs_di_deg": 0.0273,
+          "n_tle_in_window": 0.0,
+          "n_tle_pre_14d": 0.0,
+          "bracket_dt_hours": 0.0273,
+          "pre_gap_hours": 0.0026,
+          "post_gap_hours": 0.0246,
+          "pre_median_cadence_h": 0.0026
+        }
+      },
+      "tier_counts_event": {
+        "A": 754,
+        "B": 194,
+        "C": 186
+      },
+      "tier_counts_stable": {
+        "C": 852,
+        "A": 204,
+        "B": 83
+      },
+      "note_confounder": "Event windows are predominantly Tier A (66.5%), stable windows Tier C (74.8%). Metadata/tier columns are strictly EXCLUDED from model features."
+    },
+    "split": {
+      "protocol": "chronological_80_20_overlap_group_purged",
+      "train_n": 1819,
+      "train_pos": 907,
+      "train_end_max_utc": "2024-04-18 08:00:37+00:00",
+      "test_n": 454,
+      "test_pos": 227,
+      "test_start_min_utc": "2024-04-18 14:01:53.232000113+00:00",
+      "purged_straddling_windows": 0,
+      "train_satellites": [
+        "cryosat-2",
+        "hy-2a",
+        "jason-1",
+        "jason-2",
+        "jason-3",
+        "saral",
+        "sentinel-3a",
+        "sentinel-3b",
+        "sentinel-6a",
+        "swot",
+        "topex-poseidon"
+      ],
+      "test_satellites": [
+        "cryosat-2",
+        "jason-3",
+        "saral",
+        "sentinel-3a",
+        "sentinel-3b",
+        "sentinel-6a",
+        "swot"
+      ],
+      "overlap_groups_train_test_intersection": 0
+    },
+    "primary_orbital_physics_only": {
+      "features": [
+        "dn_signed",
+        "dn_abs",
+        "dn_rel",
+        "dn_slope_per_day",
+        "dn_resid",
+        "dn_abs_resid",
+        "dn_robust_z",
+        "da_signed_m",
+        "da_abs_m",
+        "da_rel_pct",
+        "da_slope_m_per_day",
+        "da_resid_m",
+        "da_abs_resid_m",
+        "da_robust_z",
+        "da_resid_robust_z",
+        "de_signed",
+        "de_abs",
+        "de_slope_per_day",
+        "de_resid",
+        "de_robust_z",
+        "di_signed_deg",
+        "di_abs_deg",
+        "di_slope_deg_per_day",
+        "di_robust_z",
+        "dbstar_signed",
+        "dbstar_abs",
+        "dbstar_rel",
+        "dbstar_pre_std",
+        "dbstar_robust_z",
+        "max_step_abs_da_m",
+        "max_step_abs_dn_rel",
+        "max_step_abs_di_deg"
+      ],
+      "best_params": {
+        "max_depth": 4,
+        "learning_rate": 0.03,
+        "n_estimators": 320,
+        "min_child_weight": 2,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8
+      },
+      "cv_top5": [
+        {
+          "params": {
+            "max_depth": 4,
+            "learning_rate": 0.03,
+            "n_estimators": 320,
+            "min_child_weight": 2,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          },
+          "oof_pr_auc": 0.968425700430231,
+          "oof_roc_auc": 0.9663496876148475
+        },
+        {
+          "params": {
+            "max_depth": 4,
+            "learning_rate": 0.06,
+            "n_estimators": 320,
+            "min_child_weight": 2,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          },
+          "oof_pr_auc": 0.9683233683647199,
+          "oof_roc_auc": 0.9660232789802511
+        },
+        {
+          "params": {
+            "max_depth": 4,
+            "learning_rate": 0.06,
+            "n_estimators": 180,
+            "min_child_weight": 2,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          },
+          "oof_pr_auc": 0.9681446450578097,
+          "oof_roc_auc": 0.965673900849146
+        },
+        {
+          "params": {
+            "max_depth": 3,
+            "learning_rate": 0.06,
+            "n_estimators": 320,
+            "min_child_weight": 2,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          },
+          "oof_pr_auc": 0.9670187725124595,
+          "oof_roc_auc": 0.9649243699104432
+        },
+        {
+          "params": {
+            "max_depth": 4,
+            "learning_rate": 0.06,
+            "n_estimators": 320,
+            "min_child_weight": 5,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          },
+          "oof_pr_auc": 0.9667685010686423,
+          "oof_roc_auc": 0.9652725391206793
+        }
+      ],
+      "physics_ref_20m_test": {
+        "n": 454,
+        "positives": 227,
+        "negatives": 227,
+        "threshold": 0.5,
+        "tp": 156,
+        "fp": 0,
+        "tn": 227,
+        "fn": 71,
+        "accuracy": 0.8436123348017621,
+        "precision": 1.0,
+        "recall": 0.6872246696035242,
+        "f1": 0.814621409921671,
+        "roc_auc": 0.967144714626715,
+        "pr_auc": 0.9762694342500281,
+        "brier": 0.12306146332309255,
+        "fpr": 0.0,
+        "fnr": 0.31277533039647576,
+        "raw_threshold_m": 20.0
+      },
+      "physics_baseline_tuned_test": {
+        "n": 454,
+        "positives": 227,
+        "negatives": 227,
+        "threshold": 0.5,
+        "tp": 224,
+        "fp": 135,
+        "tn": 92,
+        "fn": 3,
+        "accuracy": 0.6960352422907489,
+        "precision": 0.6239554317548747,
+        "recall": 0.986784140969163,
+        "f1": 0.764505119453925,
+        "roc_auc": 0.9066545052300646,
+        "pr_auc": 0.885220908939885,
+        "brier": 0.2094380490114777,
+        "fpr": 0.5947136563876652,
+        "fnr": 0.013215859030837005,
+        "raw_threshold_m": 2.439203758905916
+      },
+      "xgb_train_cv": {
+        "n": 1819,
+        "positives": 907,
+        "negatives": 912,
+        "threshold": 0.48999999999999994,
+        "tp": 803,
+        "fp": 70,
+        "tn": 842,
+        "fn": 104,
+        "accuracy": 0.9043430456294668,
+        "precision": 0.9198167239404352,
+        "recall": 0.8853362734288864,
+        "f1": 0.902247191011236,
+        "roc_auc": 0.9663496876148475,
+        "pr_auc": 0.968425700430231,
+        "brier": 0.07085591314733614,
+        "fpr": 0.07675438596491228,
+        "fnr": 0.11466372657111357
+      },
+      "xgb_test": {
+        "n": 454,
+        "positives": 227,
+        "negatives": 227,
+        "threshold": 0.48999999999999994,
+        "tp": 220,
+        "fp": 11,
+        "tn": 216,
+        "fn": 7,
+        "accuracy": 0.960352422907489,
+        "precision": 0.9523809523809523,
+        "recall": 0.9691629955947136,
+        "f1": 0.9606986899563319,
+        "roc_auc": 0.9911894273127753,
+        "pr_auc": 0.993072854607024,
+        "brier": 0.03266435834200666,
+        "fpr": 0.048458149779735685,
+        "fnr": 0.030837004405286344
+      }
+    },
+    "loso_11_satellites": {
+      "n_satellites": 11,
+      "pooled_xgb_thr_0p50": {
+        "n": 2273,
+        "positives": 1134,
+        "negatives": 1139,
+        "threshold": 0.5,
+        "tp": 992,
+        "fp": 74,
+        "tn": 1065,
+        "fn": 142,
+        "accuracy": 0.9049714034315882,
+        "precision": 0.9305816135084428,
+        "recall": 0.8747795414462081,
+        "f1": 0.9018181818181819,
+        "roc_auc": 0.9594820791777185,
+        "pr_auc": 0.9661524837569483,
+        "brier": 0.07345657058698284,
+        "fpr": 0.0649692712906058,
+        "fnr": 0.12522045855379188
+      },
+      "pooled_phys_20m": {
+        "n": 2273,
+        "positives": 1134,
+        "negatives": 1139,
+        "threshold": 0.5,
+        "tp": 611,
+        "fp": 83,
+        "tn": 1056,
+        "fn": 523,
+        "accuracy": 0.7333919929608447,
+        "precision": 0.8804034582132565,
+        "recall": 0.5388007054673721,
+        "f1": 0.6684901531728665,
+        "roc_auc": 0.8331560374287913,
+        "pr_auc": 0.8212727973837234,
+        "brier": 0.19964735160921576,
+        "fpr": 0.07287093942054433,
+        "fnr": 0.46119929453262787
+      },
+      "note": "Only 11 altimetry/Earth-observation reference satellites exist in MAD-LEO; cross-constellation generalization to maneuvering telecom fleets (e.g. Starlink) is unverified."
+    },
+    "loso_per_satellite": [
+      {
+        "n": 482,
+        "positives": 241,
+        "negatives": 241,
+        "threshold": 0.5,
+        "tp": 234,
+        "fp": 11,
+        "tn": 230,
+        "fn": 7,
+        "accuracy": 0.9626556016597511,
+        "precision": 0.9551020408163265,
+        "recall": 0.970954356846473,
+        "f1": 0.9629629629629629,
+        "roc_auc": 0.9897901206935142,
+        "pr_auc": 0.9922971460433652,
+        "brier": 0.033544974884220854,
+        "fpr": 0.04564315352697095,
+        "fnr": 0.029045643153526972,
+        "sat_id": "cryosat-2"
+      },
+      {
+        "n": 116,
+        "positives": 58,
+        "negatives": 58,
+        "threshold": 0.5,
+        "tp": 32,
+        "fp": 3,
+        "tn": 55,
+        "fn": 26,
+        "accuracy": 0.75,
+        "precision": 0.9142857142857143,
+        "recall": 0.5517241379310345,
+        "f1": 0.6881720430107527,
+        "roc_auc": 0.8593935790725327,
+        "pr_auc": 0.873201508236511,
+        "brier": 0.17038247638215412,
+        "fpr": 0.05172413793103448,
+        "fnr": 0.4482758620689655,
+        "sat_id": "hy-2a"
+      },
+      {
+        "n": 238,
+        "positives": 119,
+        "negatives": 119,
+        "threshold": 0.5,
+        "tp": 82,
+        "fp": 12,
+        "tn": 107,
+        "fn": 37,
+        "accuracy": 0.7941176470588235,
+        "precision": 0.8723404255319149,
+        "recall": 0.6890756302521008,
+        "f1": 0.7699530516431925,
+        "roc_auc": 0.8425252453922746,
+        "pr_auc": 0.8673453269843293,
+        "brier": 0.16101625522943092,
+        "fpr": 0.10084033613445378,
+        "fnr": 0.31092436974789917,
+        "sat_id": "jason-1"
+      },
+      {
+        "n": 222,
+        "positives": 111,
+        "negatives": 111,
+        "threshold": 0.5,
+        "tp": 85,
+        "fp": 4,
+        "tn": 107,
+        "fn": 26,
+        "accuracy": 0.8648648648648649,
+        "precision": 0.9550561797752809,
+        "recall": 0.7657657657657657,
+        "f1": 0.85,
+        "roc_auc": 0.9326353380407434,
+        "pr_auc": 0.9466822120422042,
+        "brier": 0.11064303080672565,
+        "fpr": 0.036036036036036036,
+        "fnr": 0.23423423423423423,
+        "sat_id": "jason-2"
+      },
+      {
+        "n": 170,
+        "positives": 85,
+        "negatives": 85,
+        "threshold": 0.5,
+        "tp": 80,
+        "fp": 3,
+        "tn": 82,
+        "fn": 5,
+        "accuracy": 0.9529411764705882,
+        "precision": 0.963855421686747,
+        "recall": 0.9411764705882353,
+        "f1": 0.9523809523809523,
+        "roc_auc": 0.9903114186851212,
+        "pr_auc": 0.9918310058978121,
+        "brier": 0.034500257987676176,
+        "fpr": 0.03529411764705882,
+        "fnr": 0.058823529411764705,
+        "sat_id": "jason-3"
+      },
+      {
+        "n": 137,
+        "positives": 67,
+        "negatives": 70,
+        "threshold": 0.5,
+        "tp": 67,
+        "fp": 13,
+        "tn": 57,
+        "fn": 0,
+        "accuracy": 0.9051094890510949,
+        "precision": 0.8375,
+        "recall": 1.0,
+        "f1": 0.9115646258503401,
+        "roc_auc": 0.9718550106609809,
+        "pr_auc": 0.9633746927228894,
+        "brier": 0.07849449918662829,
+        "fpr": 0.18571428571428572,
+        "fnr": 0.0,
+        "sat_id": "saral"
+      },
+      {
+        "n": 294,
+        "positives": 147,
+        "negatives": 147,
+        "threshold": 0.5,
+        "tp": 140,
+        "fp": 2,
+        "tn": 145,
+        "fn": 7,
+        "accuracy": 0.9693877551020408,
+        "precision": 0.9859154929577465,
+        "recall": 0.9523809523809523,
+        "f1": 0.9688581314878892,
+        "roc_auc": 0.9921791845990097,
+        "pr_auc": 0.9940583631103864,
+        "brier": 0.027474821402942926,
+        "fpr": 0.013605442176870748,
+        "fnr": 0.047619047619047616,
+        "sat_id": "sentinel-3a"
+      },
+      {
+        "n": 290,
+        "positives": 145,
+        "negatives": 145,
+        "threshold": 0.5,
+        "tp": 138,
+        "fp": 2,
+        "tn": 143,
+        "fn": 7,
+        "accuracy": 0.9689655172413794,
+        "precision": 0.9857142857142858,
+        "recall": 0.9517241379310345,
+        "f1": 0.968421052631579,
+        "roc_auc": 0.9961950059453032,
+        "pr_auc": 0.9966483038806656,
+        "brier": 0.02185003698557466,
+        "fpr": 0.013793103448275862,
+        "fnr": 0.04827586206896552,
+        "sat_id": "sentinel-3b"
+      },
+      {
+        "n": 64,
+        "positives": 32,
+        "negatives": 32,
+        "threshold": 0.5,
+        "tp": 26,
+        "fp": 4,
+        "tn": 28,
+        "fn": 6,
+        "accuracy": 0.84375,
+        "precision": 0.8666666666666667,
+        "recall": 0.8125,
+        "f1": 0.8387096774193549,
+        "roc_auc": 0.927734375,
+        "pr_auc": 0.9406457656612672,
+        "brier": 0.12589287767253643,
+        "fpr": 0.125,
+        "fnr": 0.1875,
+        "sat_id": "sentinel-6a"
+      },
+      {
+        "n": 173,
+        "positives": 86,
+        "negatives": 87,
+        "threshold": 0.5,
+        "tp": 78,
+        "fp": 7,
+        "tn": 80,
+        "fn": 8,
+        "accuracy": 0.9132947976878613,
+        "precision": 0.9176470588235294,
+        "recall": 0.9069767441860465,
+        "f1": 0.9122807017543859,
+        "roc_auc": 0.9454691259021653,
+        "pr_auc": 0.9498629377629646,
+        "brier": 0.08436022051722893,
+        "fpr": 0.08045977011494253,
+        "fnr": 0.09302325581395349,
+        "sat_id": "swot"
+      },
+      {
+        "n": 87,
+        "positives": 43,
+        "negatives": 44,
+        "threshold": 0.5,
+        "tp": 30,
+        "fp": 13,
+        "tn": 31,
+        "fn": 13,
+        "accuracy": 0.7011494252873564,
+        "precision": 0.6976744186046512,
+        "recall": 0.6976744186046512,
+        "f1": 0.6976744186046512,
+        "roc_auc": 0.8276955602536997,
+        "pr_auc": 0.8426071628815376,
+        "brier": 0.1662615795484159,
+        "fpr": 0.29545454545454547,
+        "fnr": 0.3023255813953488,
+        "sat_id": "topex-poseidon"
+      }
+    ],
+    "ablations": {
+      "orbital_plus_cadence_test": {
+        "n": 454,
+        "positives": 227,
+        "negatives": 227,
+        "threshold": 0.38999999999999996,
+        "tp": 220,
+        "fp": 17,
+        "tn": 210,
+        "fn": 7,
+        "accuracy": 0.947136563876652,
+        "precision": 0.9282700421940928,
+        "recall": 0.9691629955947136,
+        "f1": 0.9482758620689655,
+        "roc_auc": 0.9907236701663141,
+        "pr_auc": 0.9929605446288552,
+        "brier": 0.035770947331706236,
+        "fpr": 0.07488986784140969,
+        "fnr": 0.030837004405286344
+      },
+      "strictly_causal_le_t1_test": {
+        "n": 454,
+        "positives": 227,
+        "negatives": 227,
+        "threshold": 0.33999999999999997,
+        "tp": 192,
+        "fp": 39,
+        "tn": 188,
+        "fn": 35,
+        "accuracy": 0.8370044052863436,
+        "precision": 0.8311688311688312,
+        "recall": 0.8458149779735683,
+        "f1": 0.8384279475982532,
+        "roc_auc": 0.9372392245143512,
+        "pr_auc": 0.9500955181762715,
+        "brier": 0.1007719810366432,
+        "fpr": 0.17180616740088106,
+        "fnr": 0.15418502202643172
+      },
+      "excluding_suspect_unreported_test": {
+        "n": 454,
+        "positives": 227,
+        "negatives": 227,
+        "threshold": 0.48999999999999994,
+        "tp": 220,
+        "fp": 11,
+        "tn": 216,
+        "fn": 7,
+        "accuracy": 0.960352422907489,
+        "precision": 0.9523809523809523,
+        "recall": 0.9691629955947136,
+        "f1": 0.9606986899563319,
+        "roc_auc": 0.9911894273127753,
+        "pr_auc": 0.993072854607024,
+        "brier": 0.03266435834200666,
+        "fpr": 0.048458149779735685,
+        "fnr": 0.030837004405286344
+      },
+      "coverage_matched_controls_test": {
+        "n": 340,
+        "positives": 227,
+        "negatives": 113,
+        "threshold": 0.48999999999999994,
+        "tp": 220,
+        "fp": 8,
+        "tn": 105,
+        "fn": 7,
+        "accuracy": 0.9558823529411765,
+        "precision": 0.9649122807017544,
+        "recall": 0.9691629955947136,
+        "f1": 0.967032967032967,
+        "roc_auc": 0.9897080035866047,
+        "pr_auc": 0.9955044786887582,
+        "brier": 0.03495747028018504,
+        "fpr": 0.07079646017699115,
+        "fnr": 0.030837004405286344
+      },
+      "synthetic_162_burn_note": "Preserved separately in outputs/report/anomaly.json (125/162 caught, 1 false flag / 1,200 obj-days). Different physics/sensor domain \u2014 never pooled with MAD-LEO."
+    },
+    "shap": {
+      "example_test_index": 212,
+      "example_pred_prob": 0.9990817308425903,
+      "example_true_label": 1,
+      "base_value_logit": 0.021846352145075798,
+      "top_5_features": [
+        {
+          "feature": "max_step_abs_da_m",
+          "label": "Max single-step |\u0394a| (m)",
+          "mean_abs_shap": 0.8946502649836603,
+          "xgb_gain_importance": 0.06827395409345627
+        },
+        {
+          "feature": "da_resid_robust_z",
+          "label": "\u0394a residual robust Z-score",
+          "mean_abs_shap": 0.6985316643427795,
+          "xgb_gain_importance": 0.015835607424378395
+        },
+        {
+          "feature": "da_robust_z",
+          "label": "\u0394a robust Z-score",
+          "mean_abs_shap": 0.4518991442784946,
+          "xgb_gain_importance": 0.03236883878707886
+        },
+        {
+          "feature": "dn_robust_z",
+          "label": "\u0394n robust Z-score",
+          "mean_abs_shap": 0.4138517438299187,
+          "xgb_gain_importance": 0.02615111693739891
+        },
+        {
+          "feature": "max_step_abs_dn_rel",
+          "label": "Max single-step |\u0394n/n|",
+          "mean_abs_shap": 0.29234033363916406,
+          "xgb_gain_importance": 0.06408429145812988
+        }
+      ]
+    }
+  },
+  "esa": {
+    "audit_situation": "Situation A \u2014 Person4_ESA/esa_model.py already used Zenodo 4463683; preserved untouched.",
+    "dataset": {
+      "name": "ESA Collision Avoidance Challenge",
+      "doi": "10.5281/zenodo.4463683",
+      "license": "CC BY 4.0",
+      "train_raw_rows": 162634,
+      "train_raw_events": 13154,
+      "train_eligible_events": 8293,
+      "train_eligible_high_ge_m6": 66,
+      "train_eligible_high_rate": 0.007958519233088147,
+      "test_raw_rows": 24484,
+      "test_events": 2167,
+      "test_high_ge_m6": 150,
+      "test_high_rate": 0.0692201199815413,
+      "prior_shift_ratio_test_over_train": 8.697612954650333,
+      "train_floor_neg30_frac": 0.8245508259978295,
+      "test_floor_neg30_frac": 0.7720350715274573,
+      "exact_row_fingerprint_overlap": 0,
+      "n_columns_raw": 103,
+      "n_features_engineered": 80,
+      "missing_fraction_top10": {
+        "c_rcs_estimate": 0.3003,
+        "t_sigma_tdot": 0.108,
+        "c_sigma_tdot": 0.108,
+        "t_sigma_ndot": 0.108,
+        "t_sigma_rdot": 0.108,
+        "c_sigma_rdot": 0.108,
+        "c_sigma_ndot": 0.108,
+        "risk_rate_per_day": 0.0488,
+        "F10": 0.0356,
+        "AP": 0.0356
+      },
+      "sha256_train_zip": "68362fe5629cc80f17291f2d73f733bf4e922675e37b91a8ee79afadb46f3edc",
+      "sha256_test_csv": "fc4110e979e7d569cb8aa819d450d29311e799115b2fe5b519b8a18eafa37323",
+      "sha256_test_private_csv": "f623dd155544edad62ad606b821104488403a88f259fd6779eece454202641c9"
+    },
+    "semantic_note": "Final CDM log10(Pc) \u2014 NOT a confirmed physical collision outcome.",
+    "classification_high_ge_m6": {
+      "rule_latest_risk_1e6": {
+        "n": 2167,
+        "positives": 150,
+        "threshold": 0.5,
+        "alerts": 178,
+        "tp": 115,
+        "fp": 63,
+        "tn": 1954,
+        "fn": 35,
+        "accuracy": 0.9547761882787263,
+        "precision": 0.6460674157303371,
+        "recall": 0.7666666666666667,
+        "f1": 0.7012195121951219,
+        "f2": 0.7390745501285348,
+        "fpr": 0.031234506693108576,
+        "roc_auc": 0.9444554619071227,
+        "pr_auc": 0.6650765911180723,
+        "brier": 0.03726253458243827,
+        "ece_10bin": 0.030146340754960074,
+        "mean_predicted_prob": 0.08927828496894546
+      },
+      "models": {
+        "LogisticRegression": {
+          "train_cv": {
+            "n": 8293,
+            "positives": 66,
+            "threshold": 0.09,
+            "alerts": 201,
+            "tp": 40,
+            "fp": 161,
+            "tn": 8066,
+            "fn": 26,
+            "accuracy": 0.9774508621729169,
+            "precision": 0.19900497512437812,
+            "recall": 0.6060606060606061,
+            "f1": 0.299625468164794,
+            "f2": 0.43010752688172044,
+            "fpr": 0.01956970949313237,
+            "roc_auc": 0.948725740448118,
+            "pr_auc": 0.21574133558565625,
+            "brier": 0.0070534381056014004,
+            "ece_10bin": 0.0017844414443895045,
+            "mean_predicted_prob": 0.008557777480178249
+          },
+          "test": {
+            "n": 2167,
+            "positives": 150,
+            "threshold": 0.09,
+            "alerts": 142,
+            "tp": 90,
+            "fp": 52,
+            "tn": 1965,
+            "fn": 60,
+            "accuracy": 0.9483156437471159,
+            "precision": 0.6338028169014085,
+            "recall": 0.6,
+            "f1": 0.6164383561643836,
+            "f2": 0.6064690026954178,
+            "fpr": 0.025780862667327716,
+            "roc_auc": 0.9510626342753263,
+            "pr_auc": 0.6231978523474274,
+            "brier": 0.052273900807433375,
+            "ece_10bin": 0.05227282992019655,
+            "mean_predicted_prob": 0.018206175562612618
+          }
+        },
+        "RandomForest": {
+          "train_cv": {
+            "n": 8293,
+            "positives": 66,
+            "threshold": 0.08,
+            "alerts": 216,
+            "tp": 46,
+            "fp": 170,
+            "tn": 8057,
+            "fn": 20,
+            "accuracy": 0.9770891112986856,
+            "precision": 0.21296296296296297,
+            "recall": 0.696969696969697,
+            "f1": 0.3262411347517731,
+            "f2": 0.47916666666666674,
+            "fpr": 0.020663668408897534,
+            "roc_auc": 0.9614222939250289,
+            "pr_auc": 0.31911712073036136,
+            "brier": 0.0063836160924643165,
+            "ece_10bin": 0.001674181856538129,
+            "mean_predicted_prob": 0.008216084470530412
+          },
+          "test": {
+            "n": 2167,
+            "positives": 150,
+            "threshold": 0.08,
+            "alerts": 152,
+            "tp": 102,
+            "fp": 50,
+            "tn": 1967,
+            "fn": 48,
+            "accuracy": 0.9547761882787263,
+            "precision": 0.6710526315789473,
+            "recall": 0.68,
+            "f1": 0.6754966887417219,
+            "f2": 0.6781914893617021,
+            "fpr": 0.02478929102627665,
+            "roc_auc": 0.9612130226408859,
+            "pr_auc": 0.684412974290924,
+            "brier": 0.051458271719091855,
+            "ece_10bin": 0.051412667297050824,
+            "mean_predicted_prob": 0.01780745268449049
+          }
+        },
+        "GradientBoosting": {
+          "train_cv": {
+            "n": 8293,
+            "positives": 66,
+            "threshold": 0.04,
+            "alerts": 178,
+            "tp": 37,
+            "fp": 141,
+            "tn": 8086,
+            "fn": 29,
+            "accuracy": 0.9795007837935609,
+            "precision": 0.20786516853932585,
+            "recall": 0.5606060606060606,
+            "f1": 0.30327868852459017,
+            "f2": 0.418552036199095,
+            "fpr": 0.017138689680320895,
+            "roc_auc": 0.915836989071461,
+            "pr_auc": 0.20671090877751147,
+            "brier": 0.008347732325031602,
+            "ece_10bin": 0.006835426711348792,
+            "mean_predicted_prob": 0.0077040522945360825
+          },
+          "test": {
+            "n": 2167,
+            "positives": 150,
+            "threshold": 0.04,
+            "alerts": 109,
+            "tp": 71,
+            "fp": 38,
+            "tn": 1979,
+            "fn": 79,
+            "accuracy": 0.9460083064143978,
+            "precision": 0.6513761467889908,
+            "recall": 0.47333333333333333,
+            "f1": 0.5482625482625483,
+            "f2": 0.5007052186177715,
+            "fpr": 0.018839861179970253,
+            "roc_auc": 0.9425483391175011,
+            "pr_auc": 0.6029319983037532,
+            "brier": 0.05650085087669778,
+            "ece_10bin": 0.05541638236896043,
+            "mean_predicted_prob": 0.016720710295331852
+          }
+        },
+        "XGBoost": {
+          "train_cv": {
+            "n": 8293,
+            "positives": 66,
+            "threshold": 0.11,
+            "alerts": 134,
+            "tp": 38,
+            "fp": 96,
+            "tn": 8131,
+            "fn": 28,
+            "accuracy": 0.9850476305317738,
+            "precision": 0.2835820895522388,
+            "recall": 0.5757575757575758,
+            "f1": 0.38,
+            "f2": 0.4773869346733668,
+            "fpr": 0.011668895101495077,
+            "roc_auc": 0.9693746754036046,
+            "pr_auc": 0.2924821215373796,
+            "brier": 0.006550369044072376,
+            "ece_10bin": 0.0018772374506618149,
+            "mean_predicted_prob": 0.0070979023231659754
+          },
+          "test": {
+            "n": 2167,
+            "positives": 150,
+            "threshold": 0.11,
+            "alerts": 94,
+            "tp": 70,
+            "fp": 24,
+            "tn": 1993,
+            "fn": 80,
+            "accuracy": 0.9520073834794647,
+            "precision": 0.7446808510638298,
+            "recall": 0.4666666666666667,
+            "f1": 0.5737704918032787,
+            "f2": 0.5043227665706052,
+            "fpr": 0.011898859692612791,
+            "roc_auc": 0.956651793092051,
+            "pr_auc": 0.6633016572982633,
+            "brier": 0.05146546227580525,
+            "ece_10bin": 0.05242099909861721,
+            "mean_predicted_prob": 0.01735374058975086
+          }
+        }
+      },
+      "xgboost_equal_alerts_vs_rule": {
+        "alerts": 178,
+        "tp": 114,
+        "fp": 64,
+        "fn": 36,
+        "precision": 0.6404494382022472,
+        "recall": 0.76,
+        "f2": 0.7326478149100258,
+        "f2_diff_vs_rule_95ci": [
+          -0.057760370292033555,
+          0.03843579159574773
+        ]
+      }
+    },
+    "regression_final_log10_pc": {
+      "Persistence_LatestRisk": {
+        "test": {
+          "n": 2167,
+          "mae_all": 5.2086762272646325,
+          "rmse_all": 9.637672334670974,
+          "r2_all": -0.31928278278735633,
+          "spearman": 0.5561892893794482,
+          "mae_non_floor": 4.287453632349664,
+          "rmse_non_floor": 7.770227855952347,
+          "mse_high_risk_ge_m6": 26.642984057574076
+        }
+      },
+      "Ridge": {
+        "test": {
+          "n": 2167,
+          "mae_all": 4.2460620268642435,
+          "rmse_all": 6.672122156703889,
+          "r2_all": 0.36770236280192836,
+          "spearman": 0.5866604133242432,
+          "mae_non_floor": 11.100798006384393,
+          "rmse_non_floor": 12.218144621576414,
+          "mse_high_risk_ge_m6": 263.95170723576655
+        }
+      },
+      "RandomForestRegressor": {
+        "test": {
+          "n": 2167,
+          "mae_all": 3.4596977519206917,
+          "rmse_all": 6.058916539072363,
+          "r2_all": 0.4785849993377602,
+          "spearman": 0.6373133593784076,
+          "mae_non_floor": 9.69093487287394,
+          "rmse_non_floor": 11.141934629066846,
+          "mse_high_risk_ge_m6": 208.7728854484988
+        }
+      },
+      "GradientBoostingRegressor": {
+        "test": {
+          "n": 2167,
+          "mae_all": 3.526449211631557,
+          "rmse_all": 6.045764854615731,
+          "r2_all": 0.4808461438751076,
+          "spearman": 0.6234418595559272,
+          "mae_non_floor": 9.722142186517878,
+          "rmse_non_floor": 11.04352678923927,
+          "mse_high_risk_ge_m6": 201.08636173562644
+        }
+      },
+      "XGBRegressor": {
+        "test": {
+          "n": 2167,
+          "mae_all": 3.4877956987174277,
+          "rmse_all": 6.041934747121875,
+          "r2_all": 0.4815037232792515,
+          "spearman": 0.6236407791901595,
+          "mae_non_floor": 9.662829835805296,
+          "rmse_non_floor": 11.05518419956431,
+          "mse_high_risk_ge_m6": 201.2926652219229
+        }
+      }
+    },
+    "legacy_person4_reference": {
+      "source": "Person4_ESA/esa_results/results.json (preserved untouched)",
+      "n_features": 42,
+      "ranking_ap": {
+        "model": 0.6876361535143722,
+        "latest_risk": 0.6650765911180723
+      },
+      "brier": 0.049229297786951065,
+      "f2_gain_95ci": [
+        -0.0580975462885235,
+        0.03375092693020111
+      ]
+    },
+    "top_10_shap_features": [
+      {
+        "feature": "risk",
+        "label": "Latest log10(Pc) (>=2 d out)",
+        "mean_abs_shap": 0.5793239605910887,
+        "xgb_gain_importance": 0.17186005413532257
+      },
+      {
+        "feature": "risk_mean",
+        "label": "Mean log10(Pc) so far",
+        "mean_abs_shap": 0.39353428600118745,
+        "xgb_gain_importance": 0.11046012490987778
+      },
+      {
+        "feature": "miss_distance",
+        "label": "Miss distance (m)",
+        "mean_abs_shap": 0.3341870744100006,
+        "xgb_gain_importance": 0.013755063526332378
+      },
+      {
+        "feature": "c_sigma_ndot",
+        "label": "c_sigma_ndot",
+        "mean_abs_shap": 0.3092865263005305,
+        "xgb_gain_importance": 0.014467727392911911
+      },
+      {
+        "feature": "c_j2k_ecc",
+        "label": "c_j2k_ecc",
+        "mean_abs_shap": 0.2973327663546384,
+        "xgb_gain_importance": 0.018101990222930908
+      },
+      {
+        "feature": "max_risk_scaling",
+        "label": "Max risk scaling factor",
+        "mean_abs_shap": 0.2888969498232865,
+        "xgb_gain_importance": 0.04243937507271767
+      },
+      {
+        "feature": "risk_min",
+        "label": "Min log10(Pc) so far",
+        "mean_abs_shap": 0.20258592124482558,
+        "xgb_gain_importance": 0.04057180881500244
+      },
+      {
+        "feature": "mahalanobis_distance",
+        "label": "Mahalanobis distance (\u03c3)",
+        "mean_abs_shap": 0.1769669577132319,
+        "xgb_gain_importance": 0.011920418590307236
+      },
+      {
+        "feature": "risk_trend",
+        "label": "Risk change (last - first)",
+        "mean_abs_shap": 0.14655448803996188,
+        "xgb_gain_importance": 0.01598222926259041
+      },
+      {
+        "feature": "max_risk_estimate",
+        "label": "Max risk estimate (scaled Pc)",
+        "mean_abs_shap": 0.12759673936954596,
+        "xgb_gain_importance": 0.012630258686840534
+      }
+    ]
+  },
+  "synthetic_anomaly": {
+    "rows": [
+      {
+        "dv": 0.1,
+        "direction": "along",
+        "burns": 18,
+        "detected": 18,
+        "median_delay_h": 5.7125
+      },
+      {
+        "dv": 0.1,
+        "direction": "cross",
+        "burns": 18,
+        "detected": 0,
+        "median_delay_h": null
+      },
+      {
+        "dv": 0.1,
+        "direction": "radial",
+        "burns": 18,
+        "detected": 4,
+        "median_delay_h": 3.0833333333333335
+      },
+      {
+        "dv": 0.5,
+        "direction": "along",
+        "burns": 18,
+        "detected": 18,
+        "median_delay_h": 3.0708333333333333
+      },
+      {
+        "dv": 0.5,
+        "direction": "cross",
+        "burns": 18,
+        "detected": 16,
+        "median_delay_h": 2.1833333333333336
+      },
+      {
+        "dv": 0.5,
+        "direction": "radial",
+        "burns": 18,
+        "detected": 16,
+        "median_delay_h": 4.204166666666667
+      },
+      {
+        "dv": 1.0,
+        "direction": "along",
+        "burns": 18,
+        "detected": 18,
+        "median_delay_h": 1.8458333333333332
+      },
+      {
+        "dv": 1.0,
+        "direction": "cross",
+        "burns": 18,
+        "detected": 17,
+        "median_delay_h": 5.116666666666666
+      },
+      {
+        "dv": 1.0,
+        "direction": "radial",
+        "burns": 18,
+        "detected": 18,
+        "median_delay_h": 4.416666666666666
+      }
+    ],
+    "false_flags": 1,
+    "object_days": 1200,
+    "seeds": [
+      201,
+      202,
+      203
+    ],
+    "window": 8,
+    "threshold": 4.0
+  },
+  "assets": [
+    "/assets/ai_validation/madleo_confusion_matrix.png",
+    "/assets/ai_validation/madleo_roc_curve.png",
+    "/assets/ai_validation/madleo_pr_curve.png",
+    "/assets/ai_validation/madleo_baseline_comparison.png",
+    "/assets/ai_validation/madleo_shap_summary.png",
+    "/assets/ai_validation/madleo_shap_bar.png",
+    "/assets/ai_validation/madleo_shap_waterfall.png",
+    "/assets/ai_validation/esa_confusion_matrix.png",
+    "/assets/ai_validation/esa_roc_curve.png",
+    "/assets/ai_validation/esa_pr_curve.png",
+    "/assets/ai_validation/esa_calibration_curve.png",
+    "/assets/ai_validation/esa_prediction_error.png",
+    "/assets/ai_validation/esa_shap_summary.png"
+  ],
+  "data_origin_note": "Offline historical real-world benchmarks + separate synthetic simulation benchmarks. Not live satellite telemetry."
+}

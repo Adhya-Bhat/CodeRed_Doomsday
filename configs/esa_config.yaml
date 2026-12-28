@@ -1,0 +1,28 @@
+dataset:
+  name: "ESA Collision Avoidance Challenge"
+  doi: "10.5281/zenodo.4463683"
+  license: "CC BY 4.0"
+  root_dir: "E:/Collision Avoidance Challenge - Dataset/kelvins_competition_data"
+  train_file: "train_data.zip"
+  test_file: "test_data.csv"
+  test_private_file: "test_data_private.csv"
+  raw_docs_file: "E:/Collision Avoidance Challenge - Dataset/raw_data/raw_data_2015-2019.txt"
+  legacy_person4_dir: "Person4_ESA"
+
+task:
+  horizon_min_days: 2.0
+  train_final_max_days: 1.0
+  high_risk_log10_pc_threshold: -6.0
+  risk_floor: -30.0
+  # Official challenge target is continuous final `risk` (log10 Pc),
+  # and operational binary alert target is `final log10(Pc) >= -6.0`.
+  semantic_note: "Final CDM log10(Pc) — NOT a confirmed physical collision outcome."
+
+training:
+  seed: 42
+  cv_folds: 5
+  val_event_fraction: 0.20
+
+outputs:
+  results_dir: "results/esa_results"
+  artifacts_dir: "results/esa_results/model_artifacts"
