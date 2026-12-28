@@ -62,7 +62,42 @@ export default function ExperiencePage() {
       },
     });
 
+    // Smooth Lenis anchor scrolling for header/hero hash links
+    const onAnchorClick = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!target) return;
+      const hash = target.getAttribute("href");
+      if (!hash || hash.length < 2) return;
+      const el = document.querySelector(hash) as HTMLElement | null;
+      if (!el) return;
+      e.preventDefault();
+      lenis.scrollTo(el, { offset: -72, duration: 1.05 });
+    };
+    document.addEventListener("click", onAnchorClick);
+
+    // Subtle GPU-only slide-in reveals for story cards (never stuck hidden — runs once on enter)
+    const reveals = gsap.utils.toArray<HTMLElement>(".scroll-reveal");
+    const revealTriggers = reveals.map((el) =>
+      gsap.fromTo(
+        el,
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.52,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: el, start: "top 94%", once: true },
+        }
+      )
+    );
+
     return () => {
+      document.removeEventListener("click", onAnchorClick);
+      revealTriggers.forEach((t) => {
+        t.scrollTrigger?.kill();
+        t.kill();
+      });
       st.kill();
       gsap.ticker.remove(tick);
       lenis.destroy();
@@ -109,9 +144,10 @@ export default function ExperiencePage() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
                 href="/mission-control"
-                className="inline-flex items-center gap-2 rounded bg-[#C8F36B] px-5 py-2.5 text-sm font-semibold text-[#070A0F] transition-opacity hover:opacity-90"
+                className="btn-cta-lift group inline-flex items-center gap-2 rounded bg-[#C8F36B] px-5 py-2.5 text-sm font-semibold text-[#070A0F] hover:opacity-95"
               >
-                Enter the Experience <ArrowRight className="h-4 w-4" />
+                Enter the Experience{" "}
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
               <a
                 href="#sensors"
@@ -127,14 +163,14 @@ export default function ExperiencePage() {
               <span>Startup Track · Sahasranshu Technologies · Team Doomsday · Air-Gapped</span>
             </div>
             <a href="#overview" className="hidden items-center gap-1.5 hover:text-[#F2F5F7] sm:inline-flex">
-              Scroll to orbit <ChevronDown className="h-3.5 w-3.5" />
+              Scroll to orbit <ChevronDown className="motion-chevron-bob h-3.5 w-3.5" />
             </a>
           </div>
         </section>
 
         {/* SECTION 2 — THE ORBITAL ENVIRONMENT */}
         <section id="overview" className="flex items-center px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
-          <div className="panel-glass w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[440px] xl:max-w-[480px] xl:p-7">
+          <div className="panel-glass scroll-reveal w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[440px] xl:max-w-[480px] xl:p-7">
             <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#69D8EA]">01 · THE ORBITAL ENVIRONMENT</div>
             <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] lg:text-[28px]">
               Low Earth Orbit is no longer empty sky.
@@ -169,7 +205,7 @@ export default function ExperiencePage() {
 
         {/* SECTION 3 — SATELLITE POPULATION & REAL NASA 3D ASSET REGISTRY */}
         <section className="flex items-center justify-end px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
-          <div className="panel-glass w-full max-w-lg rounded-xl p-5 sm:p-6 lg:max-w-[540px] xl:max-w-[600px] xl:p-7">
+          <div className="panel-glass scroll-reveal w-full max-w-lg rounded-xl p-5 sm:p-6 lg:max-w-[540px] xl:max-w-[600px] xl:p-7">
             <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#C8F36B]">02 · SPACECRAFT FLEET</div>
             <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] lg:text-[26px]">
               {SATELLITE_MODELS.length} real NASA GLB models, normalized for the browser.
@@ -197,7 +233,7 @@ export default function ExperiencePage() {
 
         {/* SECTION 4 — DEBRIS VS NATURAL MICROMETEOROIDS */}
         <section id="debris" className="flex items-center px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
-          <div className="panel-glass w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[460px] xl:max-w-[500px] xl:p-7">
+          <div className="panel-glass scroll-reveal w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[460px] xl:max-w-[500px] xl:p-7">
             <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#FF626A]">03 · THE DEBRIS PROBLEM</div>
             <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] lg:text-[26px]">
               Distinct artificial debris — separate from natural meteoroids.
@@ -233,7 +269,7 @@ export default function ExperiencePage() {
 
         {/* SECTION 5 — COLLISION DETECTION */}
         <section className="flex items-end justify-end px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
-          <div className="panel-glass w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[440px] xl:max-w-[480px] xl:p-7">
+          <div className="panel-glass scroll-reveal w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[440px] xl:max-w-[480px] xl:p-7">
             <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#FF626A]">04 · CONJUNCTION SCREENING</div>
             <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] lg:text-[26px]">
               Miss distance alone lies. Covariance tells the truth.
@@ -258,7 +294,7 @@ export default function ExperiencePage() {
 
         {/* SECTION 6 & 7 — MULTI-SENSOR NETWORK + CLOSED-LOOP LIDAR RETASKING */}
         <section id="sensors" className="flex items-center px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
-          <div className="panel-glass w-full max-w-2xl rounded-xl p-5 sm:p-6 lg:max-w-3xl xl:p-8">
+          <div className="panel-glass scroll-reveal w-full max-w-2xl rounded-xl p-5 sm:p-6 lg:max-w-3xl xl:p-8">
             <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#69D8EA]">
               05–06 · MULTI-SENSOR FUSION & CLOSED-LOOP LIDAR
             </div>
@@ -302,7 +338,7 @@ export default function ExperiencePage() {
 
         {/* SECTION 8 — EXPLAINABLE AI */}
         <section className="flex items-center justify-end px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
-          <div className="panel-glass w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[440px] xl:max-w-[480px] xl:p-7">
+          <div className="panel-glass scroll-reveal w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[440px] xl:max-w-[480px] xl:p-7">
             <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#C8F36B]">
               07 · AI & EXPLAINABILITY
             </div>
@@ -389,7 +425,7 @@ export default function ExperiencePage() {
 
         {/* SECTION 9B — SEPARATE DUAL REAL-WORLD AI VALIDATION SECTION (ASTRA-SDA) */}
         <section id="dual-ai" className="bg-[#06090F]/72 px-5 py-10 backdrop-blur-sm sm:px-8 lg:px-12 lg:py-12 xl:px-16">
-          <div className="panel-glass mx-auto max-w-6xl rounded-2xl border-[#69D8EA]/25 p-5 sm:p-6 lg:p-8">
+          <div className="panel-glass scroll-reveal mx-auto max-w-6xl rounded-2xl border-[#69D8EA]/25 p-5 sm:p-6 lg:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-2xl">
                 <div className="font-mono-tech inline-flex items-center gap-2 rounded border border-[#69D8EA]/35 bg-[#69D8EA]/10 px-2.5 py-0.5 text-[10px] tracking-[0.12em] text-[#69D8EA]">
@@ -408,9 +444,10 @@ export default function ExperiencePage() {
               </div>
               <Link
                 href="/ai-validation"
-                className="inline-flex shrink-0 items-center gap-2 rounded bg-[#69D8EA] px-4 py-2.5 text-xs font-semibold text-[#070A0F] transition-opacity hover:opacity-90"
+                className="btn-cyan-lift group inline-flex shrink-0 items-center gap-2 rounded bg-[#69D8EA] px-4 py-2.5 text-xs font-semibold text-[#070A0F] hover:opacity-95"
               >
-                Open Beginner AI Guide <ArrowRight className="h-3.5 w-3.5" />
+                Open Beginner AI Guide{" "}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
             </div>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -521,9 +558,10 @@ export default function ExperiencePage() {
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
                 href="/mission-control"
-                className="inline-flex items-center gap-2 rounded bg-[#C8F36B] px-6 py-3 text-sm font-semibold text-[#070A0F] transition-opacity hover:opacity-90"
+                className="btn-cta-lift group inline-flex items-center gap-2 rounded bg-[#C8F36B] px-6 py-3 text-sm font-semibold text-[#070A0F] hover:opacity-95"
               >
-                Enter Mission Control <ArrowRight className="h-4 w-4" />
+                Enter Mission Control{" "}
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
             </div>
           </div>

@@ -26,25 +26,26 @@ export function SiteHeader() {
 
       {!isDashboard && (
         <nav className="hidden items-center gap-6 text-xs text-[#93A2B1] md:flex">
-          <a href={isAiGuide ? "/#overview" : "#overview"} className="transition-colors hover:text-[#F2F5F7]">
+          <a href={isAiGuide ? "/#overview" : "#overview"} className="nav-link-slide hover:text-[#F2F5F7]">
             Overview
           </a>
-          <a href={isAiGuide ? "/#debris" : "#debris"} className="transition-colors hover:text-[#F2F5F7]">
+          <a href={isAiGuide ? "/#debris" : "#debris"} className="nav-link-slide hover:text-[#F2F5F7]">
             Debris
           </a>
-          <a href={isAiGuide ? "/#sensors" : "#sensors"} className="transition-colors hover:text-[#F2F5F7]">
+          <a href={isAiGuide ? "/#sensors" : "#sensors"} className="nav-link-slide hover:text-[#F2F5F7]">
             Methodology
           </a>
-          <a href={isAiGuide ? "/#benchmarks" : "#benchmarks"} className="transition-colors hover:text-[#F2F5F7]">
+          <a href={isAiGuide ? "/#benchmarks" : "#benchmarks"} className="nav-link-slide hover:text-[#F2F5F7]">
             Benchmarks
           </a>
           <Link
             href="/ai-validation"
-            className={`transition-colors ${isAiGuide ? "font-semibold text-[#C8F36B]" : "text-[#69D8EA] hover:text-[#F2F5F7]"}`}
+            data-active={isAiGuide ? "true" : undefined}
+            className={`nav-link-slide ${isAiGuide ? "font-semibold text-[#C8F36B]" : "text-[#69D8EA] hover:text-[#F2F5F7]"}`}
           >
             Dual AI
           </Link>
-          <a href={isAiGuide ? "/#achievements" : "#achievements"} className="transition-colors hover:text-[#F2F5F7]">
+          <a href={isAiGuide ? "/#achievements" : "#achievements"} className="nav-link-slide hover:text-[#F2F5F7]">
             Built
           </a>
         </nav>
@@ -69,7 +70,7 @@ export function SiteHeader() {
         ) : (
           <Link
             href="/mission-control"
-            className="whitespace-nowrap rounded bg-[#C8F36B] px-3.5 py-1.5 text-xs font-semibold text-[#070A0F] transition-opacity hover:opacity-90"
+            className="btn-cta-lift whitespace-nowrap rounded bg-[#C8F36B] px-3.5 py-1.5 text-xs font-semibold text-[#070A0F] hover:opacity-95"
           >
             Mission Control
           </Link>

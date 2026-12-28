@@ -815,13 +815,15 @@ export function DualAiValidationView() {
                     <HelpCircle className="h-4 w-4 shrink-0 text-[#69D8EA]" />
                     {item.q}
                   </span>
-                  <ChevronDown className={`h-4 w-4 shrink-0 text-[#93A2B1] transition-transform ${open ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-[#93A2B1] transition-transform duration-200 ${open ? "rotate-180 text-[#C8F36B]" : ""}`} />
                 </button>
-                {open && (
-                  <div className="border-t border-white/5 bg-[#070A0F]/60 px-5 py-4 pl-11 text-xs leading-relaxed text-[#CBD5E1]">
-                    {item.a}
+                <div className="motion-accordion" data-open={open ? "true" : "false"}>
+                  <div className="motion-accordion-inner">
+                    <div className="border-t border-white/5 bg-[#070A0F]/60 px-5 py-4 pl-11 text-xs leading-relaxed text-[#CBD5E1]">
+                      {item.a}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
@@ -855,7 +857,7 @@ export function DualAiValidationView() {
           aria-modal="true"
           aria-label={lightbox.title}
         >
-          <div className="relative max-h-[92vh] w-full max-w-4xl overflow-auto rounded-xl border border-white/15 bg-[#0D131B] p-5" onClick={(e) => e.stopPropagation()}>
+          <div className="motion-modal-enter relative max-h-[92vh] w-full max-w-4xl overflow-auto rounded-xl border border-white/15 bg-[#0D131B] p-5" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               onClick={() => setLightbox(null)}

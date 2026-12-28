@@ -258,7 +258,16 @@ export default function MissionControlPage() {
             title="Drag to resize panel"
             className="hidden cursor-col-resize bg-transparent transition-colors hover:bg-[#C8F36B]/50 lg:absolute lg:top-0 lg:bottom-0 lg:left-0 lg:z-20 lg:block lg:w-1.5"
           />
-          <nav className="hairline-b grid grid-cols-5 text-[11px]" role="tablist">
+          <nav className="hairline-b relative grid grid-cols-5 text-[11px]" role="tablist">
+            {/* Sliding active underline indicator */}
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translateX(${["alerts", "baseline", "anomaly", "bench", "scenario"].indexOf(tab) * 100}%)`,
+                transitionTimingFunction: "var(--ease-smooth-out)",
+              }}
+              className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-1/5 bg-[#C8F36B] transition-transform duration-[250ms]"
+            />
             {(
               [
                 ["alerts", "Alerts", ShieldAlert],
@@ -273,10 +282,8 @@ export default function MissionControlPage() {
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={`flex flex-col items-center gap-1 border-b-2 px-1 py-2.5 transition-colors ${
-                  tab === id
-                    ? "border-[#C8F36B] text-[#C8F36B]"
-                    : "border-transparent text-[#93A2B1] hover:text-[#F2F5F7]"
+                className={`flex flex-col items-center gap-1 px-1 py-2.5 ${
+                  tab === id ? "text-[#C8F36B]" : "text-[#93A2B1] hover:text-[#F2F5F7]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -297,7 +304,7 @@ export default function MissionControlPage() {
 
             {/* TAB: ALERTS */}
             {bundle && tab === "alerts" && (
-              <div className="space-y-3">
+              <div key="tab-alerts" className="motion-tab-panel space-y-3">
                 <div className="relative">
                   <Search className="absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#5C6B7A]" />
                   <input
@@ -348,10 +355,10 @@ export default function MissionControlPage() {
                       <button
                         key={e.id}
                         onClick={() => setSelected(e)}
-                        className={`w-full rounded-lg border p-3 text-left transition-colors ${
+                        className={`motion-card-lift w-full rounded-lg border p-3 text-left ${
                           isSel
                             ? "border-[#C8F36B]/60 bg-[#141D27]"
-                            : "border-white/10 bg-[#0D131B]/80 hover:border-white/25"
+                            : "border-white/10 bg-[#0D131B]/80 hover:border-white/25 hover:bg-[#111923]"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -398,7 +405,7 @@ export default function MissionControlPage() {
 
             {/* TAB: BASELINE */}
             {bundle && tab === "baseline" && (
-              <div className="space-y-2.5">
+              <div key="tab-baseline" className="motion-tab-panel space-y-2.5">
                 <p className="text-xs leading-relaxed text-[#93A2B1]">
                   Catalogue-only rule (TLE propagated with no new observations, alert if miss &lt; 5 km):{" "}
                   <strong className="text-[#FF626A]">{bundle.meta.scores.baseline.alerts}</strong> alerts
@@ -429,7 +436,7 @@ export default function MissionControlPage() {
 
             {/* TAB: ANOMALIES */}
             {bundle && tab === "anomaly" && (
-              <div className="space-y-4">
+              <div key="tab-anomaly" className="motion-tab-panel space-y-4">
                 <p className="text-xs leading-relaxed text-[#93A2B1]">
                   Detects unannounced engine burns using EKF Normalized Innovation Squared (NIS &gt; 4.0).
                 </p>
@@ -463,7 +470,7 @@ export default function MissionControlPage() {
                 <button
                   onClick={handleRunAnomaly}
                   disabled={anBusy}
-                  className="w-full rounded bg-[#C8F36B] py-2 text-xs font-semibold text-[#070A0F] transition-opacity hover:opacity-90 disabled:opacity-50"
+                  className="btn-cta-lift w-full rounded bg-[#C8F36B] py-2 text-xs font-semibold text-[#070A0F] hover:opacity-95 disabled:opacity-50"
                 >
                   {anBusy ? "Simulating 60 objects…" : "Inject manoeuvre"}
                 </button>
@@ -597,14 +604,14 @@ export default function MissionControlPage() {
 
             {/* TAB: BENCHMARKS */}
             {bundle && tab === "bench" && (
-              <div className="space-y-4">
+              <div key="tab-bench" className="motion-tab-panel space-y-4">
                 <BenchmarkCharts compact benchmark={bundle.benchmark} esa={bundle.esa} anomaly={bundle.anomaly} />
               </div>
             )}
 
             {/* TAB: SCENARIO */}
             {bundle && tab === "scenario" && fullScore && (
-              <div className="space-y-4 text-xs">
+              <div key="tab-scenario" className="motion-tab-panel space-y-4 text-xs">
                 {/* Explanation card for top-strip "99% False alerts cut" KPI */}
                 <div className="rounded-lg border border-[#C8F36B]/30 bg-[#0D131B] p-3.5">
                   <div className="flex items-baseline justify-between gap-2">

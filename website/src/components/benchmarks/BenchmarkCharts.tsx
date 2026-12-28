@@ -98,7 +98,7 @@ function InfoTip({ text }: { text: string }) {
       {open && (
         <span
           role="tooltip"
-          className="pointer-events-none absolute right-0 bottom-full z-40 mb-1.5 w-60 rounded-md border border-[#334155] bg-[#0F172A] px-2.5 py-1.5 text-[10.5px] leading-snug font-normal text-[#F8FAFC] shadow-xl"
+          className="motion-tooltip-enter pointer-events-none absolute right-0 bottom-full z-40 mb-1.5 w-60 rounded-md border border-[#334155] bg-[#0F172A] px-2.5 py-1.5 text-[10.5px] leading-snug font-normal text-[#F8FAFC] shadow-xl"
         >
           {text}
         </span>
@@ -532,9 +532,10 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
               ))}
             </div>
           </div>
-          <p className="mb-2.5 text-[10.5px] text-[#93A2B1]">{activeCm.subtitle}</p>
+          <div key={cmKey} className="motion-tab-panel">
+            <p className="mb-2.5 text-[10.5px] text-[#93A2B1]">{activeCm.subtitle}</p>
 
-          {/* Crisp matplotlib-style 2x2 Blues square heatmap */}
+            {/* Crisp matplotlib-style 2x2 Blues square heatmap */}
           <div className="rounded-lg border border-white/15 bg-[#FAFBFD] px-2.5 py-3">
             <div className="mb-2 text-center text-[11px] font-bold text-[#0F172A]">
               {activeCm.title}
@@ -604,7 +605,8 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
             <span>Recall <strong className="text-[#CBD5E1]">{(cmScores.rec * 100).toFixed(1)}%</strong></span>
             <span>FPR <strong className="text-[#FFB454]">{(cmScores.fpr * 100).toFixed(1)}%</strong></span>
           </div>
-          <p className="mt-2 text-[10px] leading-relaxed text-[#93A2B1]">{activeCm.note}</p>
+            <p className="mt-2 text-[10px] leading-relaxed text-[#93A2B1]">{activeCm.note}</p>
+          </div>
         </div>
       )}
 

@@ -164,7 +164,7 @@ export function EncounterDrawer({
         width: size.w,
         height: minimized ? "auto" : size.h,
       }}
-      className="fixed z-50 flex flex-col overflow-hidden rounded-xl border border-white/15 bg-[#090E16]/80 shadow-2xl backdrop-blur-md"
+      className="motion-modal-enter fixed z-50 flex flex-col overflow-hidden rounded-xl border border-white/15 bg-[#090E16]/80 shadow-2xl backdrop-blur-md"
     >
       {/* Draggable Title Bar */}
       <div
