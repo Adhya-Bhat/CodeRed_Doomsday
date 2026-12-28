@@ -5,11 +5,11 @@
 | System | Alerts / day | False alerts / day | Collisions caught | Dangerous passes caught | Precision |
 |---|---:|---:|---:|---:|---:|
 | Baseline: catalogue TLE + 5 km rule | 242.2 | 226.5 | 31/32 | 63/66 | 7% |
-| Sensor fusion + Pc | 16.8 | 2.5 | 32/32 | 57/66 | 85% |
-| Fusion + Pc + LiDAR tasking | 12.8 | 0.5 | 32/32 | 49/66 | 96% |
-| Full system (+ AI triage) | 21.8 | 5.2 | 32/32 | 66/66 | 76% |
+| Sensor fusion + Pc | 17.0 | 2.8 | 32/32 | 57/66 | 84% |
+| Fusion + Pc + LiDAR tasking | 13.0 | 0.8 | 32/32 | 49/66 | 94% |
+| Full system (+ AI triage) | 21.5 | 5.0 | 32/32 | 66/66 | 77% |
 
-**Headline:** false alerts cut by 98% (226 -> 5.2 per day) while catching 32/32 collisions (baseline: 31/32).
+**Headline:** false alerts cut by 98% (226 -> 5.0 per day) while catching 32/32 collisions (baseline: 31/32).
 
 ## Definitions
 - **Collision**: true miss distance under 20 m (the combined hard-body radius). Must be alerted.
@@ -22,8 +22,8 @@
 
 ## Orbit accuracy (demo scenario)
 - Position error at t_now: fused 109 m vs catalogue 1308 m (median)
-- Position error 24 h ahead: fused 440 m vs catalogue 2451 m (median)
+- Position error 24 h ahead: fused 446 m vs catalogue 2451 m (median)
 - Filter honesty: 99.6% of objects are within their 3-sigma bound
 
 ## Screening speed (demo scenario)
-- Brute force would test 2,332,538,268 object pairs over the window; the KD-tree pre-filter tested 435,980 (0.019%).
+- Brute force would test 2,332,538,268 object pairs over the window; the KD-tree pre-filter tested 435,979 (0.019%).
