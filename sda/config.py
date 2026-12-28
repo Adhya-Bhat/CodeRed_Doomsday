@@ -19,7 +19,7 @@ class Config:
     n_far_decoys: int = 45         # true miss 1 - 8 km      (classic TLE false alarms)
 
     # --- time ------------------------------------------------------------
-    epoch: str = "2026-12-14T00:00:00"   # scenario start (UTC)
+    epoch: str = "2026-12-28T00:00:00"   # scenario start (UTC)
     dt: float = 30.0                      # integration / screening step [s]
     track_hours: float = 12.0             # sensors observe, filter fuses
     window_hours: float = 24.0            # then we predict this far ahead
