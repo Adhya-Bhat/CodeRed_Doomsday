@@ -429,7 +429,62 @@ export default function ExperiencePage() {
               <span className="font-mono-tech text-[#CBD5E1]">32/32</span> collisions, and ~109 m median error.
               Charts above read the active <span className="font-mono-tech text-[#CBD5E1]">main</span> (3552530,
               2026-12-28, XGBoost 3.5.0) export unmodified. Real ESA checks (doi:10.5281/zenodo.4463683,
-              2015–2019, n=2,167) have no raw CDMs on disk and are shown strictly as a separate domain.
+              2015–2019, n=2,167) are shown strictly as a separate domain.
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 9B — SEPARATE DUAL REAL-WORLD AI VALIDATION SECTION (ASTRA-SDA) */}
+        <section id="dual-ai" className="bg-[#06090F]/95 px-6 py-20 lg:px-14">
+          <div className="mx-auto max-w-6xl rounded-2xl border border-[#69D8EA]/25 bg-[#0D131B]/95 p-7 lg:p-10">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="max-w-2xl">
+                <div className="font-mono-tech inline-flex items-center gap-2 rounded border border-[#69D8EA]/35 bg-[#69D8EA]/10 px-2.5 py-0.5 text-[10px] tracking-[0.12em] text-[#69D8EA]">
+                  NEW · ASTRA-SDA DUAL REAL-WORLD AI VALIDATION
+                </div>
+                <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] lg:text-3xl">
+                  Two independent real-data AI models — explained from first principles.
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#93A2B1]">
+                  Separate from the synthetic simulator above, we independently trained and audited a real
+                  maneuver detector (<strong className="text-[#C8F36B]">MAD-LEO</strong>, 11 satellites, 2,273
+                  windows) and a real conjunction-risk predictor (<strong className="text-[#69D8EA]">ESA
+                  Collision Avoidance Challenge</strong>, 2,167 held-out events), wired through a fail-safe
+                  Orbital Intelligence coordination layer.
+                </p>
+              </div>
+              <Link
+                href="/ai-validation"
+                className="inline-flex shrink-0 items-center gap-2 rounded bg-[#69D8EA] px-4 py-2.5 text-xs font-semibold text-[#070A0F] transition-opacity hover:opacity-90"
+              >
+                Open Beginner AI Guide <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              <div className="rounded-lg border border-white/10 bg-[#070A0F]/80 p-4">
+                <div className="font-mono-tech text-[10px] text-[#C8F36B]">MODEL 1 · MAD-LEO</div>
+                <div className="mt-1 text-sm font-medium text-[#F2F5F7]">Real Maneuver Detection</div>
+                <div className="mt-1.5 text-xs text-[#93A2B1]">
+                  Chronological overlap-purged test + 11-satellite Leave-One-Out check, physics jump baseline,
+                  and SHAP explanations.
+                </div>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-[#070A0F]/80 p-4">
+                <div className="font-mono-tech text-[10px] text-[#69D8EA]">MODEL 2 · ESA CDM</div>
+                <div className="mt-1 text-sm font-medium text-[#F2F5F7]">Conjunction Risk (Dual-Task)</div>
+                <div className="mt-1.5 text-xs text-[#93A2B1]">
+                  Both final <code className="text-[#F2F5F7]">log10(Pc) ≥ −6</code> classification &amp; continuous
+                  regression, calibration curve, and 8.7× prior-shift audit.
+                </div>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-[#070A0F]/80 p-4">
+                <div className="font-mono-tech text-[10px] text-[#FFB454]">BEGINNER Q&amp;A + WORKFLOW</div>
+                <div className="mt-1 text-sm font-medium text-[#F2F5F7]">No Black-Box Jargon</div>
+                <div className="mt-1.5 text-xs text-[#93A2B1]">
+                  Interactive schema walkthrough, plain-English metric glossary, real plots lightbox, leakage
+                  checklist, and 10 Q&amp;As.
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -466,9 +521,9 @@ export default function ExperiencePage() {
                   color: "#FFB454",
                   icon: Database,
                   items: [
-                    "Source-separated ESA 2015–2019 CDM adapter",
-                    "Oracle Bayes prior-shift calibration (8.70× shift)",
-                    "ESP32 / ESP32-S3 radio + on-board Pc analogue",
+                    "Dual-task ESA 2015–2019 CDM model (Zenodo 4463683)",
+                    "MAD-LEO real maneuver detector (11 sats, 2,273 windows)",
+                    "Shared Orbital Intelligence fail-safe layer",
                     "Optional Supabase RLS operator workspace schema",
                   ],
                 },

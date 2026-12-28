@@ -40,6 +40,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.aphelion-shell {
+  font-family: var(--font-aphelion-sans), var(--font-display), system-ui, sans-serif;
+}
+
+.aphelion-mono {
+  font-family: var(--font-aphelion-mono), var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
 .panel-glass {
   background: rgba(11, 16, 24, 0.78);
   backdrop-filter: blur(18px);
