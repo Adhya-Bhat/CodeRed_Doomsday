@@ -7,9 +7,9 @@
 | Baseline: catalogue TLE + 5 km rule | 242.2 | 226.5 | 31/32 | 63/66 | 7% |
 | Sensor fusion + Pc | 16.8 | 2.5 | 32/32 | 57/66 | 85% |
 | Fusion + Pc + LiDAR tasking | 12.8 | 0.5 | 32/32 | 49/66 | 96% |
-| Full system (+ AI triage) | 21.2 | 4.8 | 32/32 | 66/66 | 78% |
+| Full system (+ AI triage) | 21.8 | 5.2 | 32/32 | 66/66 | 76% |
 
-**Headline:** false alerts cut by 98% (226 -> 4.8 per day) while catching 32/32 collisions (baseline: 31/32).
+**Headline:** false alerts cut by 98% (226 -> 5.2 per day) while catching 32/32 collisions (baseline: 31/32).
 
 ## Definitions
 - **Collision**: true miss distance under 20 m (the combined hard-body radius). Must be alerted.

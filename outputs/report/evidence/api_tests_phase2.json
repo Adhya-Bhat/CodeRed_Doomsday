@@ -1,0 +1,135 @@
+{
+  "base": "http://127.0.0.1:8001",
+  "expect_table": false,
+  "tests": {
+    "health": {
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200,
+      "elapsed_s": 0.173,
+      "body": {
+        "ok": true,
+        "data_ready": true,
+        "pipeline_running": false
+      }
+    },
+    "anomaly_0p5_along": {
+      "method": "POST",
+      "path": "/api/anomaly?dv=0.5&direction=along",
+      "status": 200,
+      "elapsed_s": 8.661,
+      "keys_ok": true,
+      "missing_keys": [],
+      "summary": {
+        "burn_h": 12.0,
+        "delay_h": 1.74,
+        "detected": true,
+        "direction": "along",
+        "dv": 0.5,
+        "err_before_m": 106.78329048915936,
+        "err_end_m": 408.7591972220469,
+        "false_flags": 0,
+        "flag_h": 13.74,
+        "n_objects": 60,
+        "name": "PAYLOAD-0052",
+        "seed": 488548,
+        "settle_h": 3.0,
+        "threshold": 4.0
+      },
+      "series_len": 98
+    },
+    "anomaly_0p5_cross": {
+      "method": "POST",
+      "path": "/api/anomaly?dv=0.5&direction=cross",
+      "status": 200,
+      "elapsed_s": 8.155,
+      "keys_ok": true,
+      "missing_keys": [],
+      "summary": {
+        "burn_h": 12.0,
+        "delay_h": 0.15,
+        "detected": true,
+        "direction": "cross",
+        "dv": 0.5,
+        "err_before_m": 198.99738908696514,
+        "err_end_m": 336.6991793988015,
+        "false_flags": 0,
+        "flag_h": 12.15,
+        "n_objects": 60,
+        "name": "IND-EO-06",
+        "seed": 584914,
+        "settle_h": 3.0,
+        "threshold": 4.0
+      },
+      "series_len": 44
+    },
+    "anomaly_0p5_radial": {
+      "method": "POST",
+      "path": "/api/anomaly?dv=0.5&direction=radial",
+      "status": 200,
+      "elapsed_s": 8.364,
+      "keys_ok": true,
+      "missing_keys": [],
+      "summary": {
+        "burn_h": 12.0,
+        "delay_h": 2.65,
+        "detected": true,
+        "direction": "radial",
+        "dv": 0.5,
+        "err_before_m": 166.84577456692355,
+        "err_end_m": 179.75919804878512,
+        "false_flags": 0,
+        "flag_h": 14.65,
+        "n_objects": 60,
+        "name": "PAYLOAD-0016",
+        "seed": 814065,
+        "settle_h": 3.0,
+        "threshold": 4.0
+      },
+      "series_len": 162
+    },
+    "anomaly_control_0": {
+      "method": "POST",
+      "path": "/api/anomaly?dv=0&direction=along",
+      "status": 200,
+      "elapsed_s": 8.217,
+      "keys_ok": true,
+      "missing_keys": [],
+      "summary": {
+        "burn_h": 12.0,
+        "delay_h": null,
+        "detected": false,
+        "direction": "along",
+        "dv": 0.0,
+        "err_before_m": 19.189906758111814,
+        "err_end_m": 19.946649648091785,
+        "false_flags": 0,
+        "flag_h": null,
+        "n_objects": 60,
+        "name": "PAYLOAD-0042",
+        "seed": 711283,
+        "settle_h": 3.0,
+        "threshold": 4.0
+      },
+      "series_len": 88
+    },
+    "anomaly_invalid_400": {
+      "method": "POST",
+      "path": "/api/anomaly?dv=99&direction=invalid",
+      "status": 400,
+      "elapsed_s": 0.017,
+      "body": {
+        "error": "direction must be along, cross or radial; dv 0 to 20 m/s"
+      }
+    },
+    "anomaly_table": {
+      "method": "GET",
+      "path": "/api/anomaly/table",
+      "status": 404,
+      "elapsed_s": 0.017,
+      "body": {
+        "error": "run: python -m sda.anomaly"
+      }
+    }
+  }
+}
