@@ -1,0 +1,76 @@
+{
+  "url": "http://127.0.0.1:8001",
+  "phase": "phase3",
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "console_warnings": [],
+  "page_errors": [],
+  "http_4xx_5xx": [],
+  "cesium_source": "offline bundle",
+  "globe_msg": "Loading 3-D globe\u2026",
+  "tabs": [
+    {
+      "tab": "alerts",
+      "text": "Our system"
+    },
+    {
+      "tab": "baseline",
+      "text": "Baseline (TLE)"
+    },
+    {
+      "tab": "anomaly",
+      "text": "Anomalies"
+    },
+    {
+      "tab": "bench",
+      "text": "Benchmark"
+    },
+    {
+      "tab": "about",
+      "text": "Scenario"
+    }
+  ],
+  "helpers_defined": {
+    "dollar": "function",
+    "esc": "function"
+  },
+  "data_ready_kpis": "1,273Objects tracked240Baseline alerts / 24 h23Our alerts / 24 h97%False alerts cut8/8Collisions caught",
+  "controls_present": {
+    "dv": true,
+    "dir": true,
+    "go": true,
+    "out": true,
+    "table": true,
+    "table_html_len": 829,
+    "table_text": "Measured over 162 simulated burns\nBurn\tDirection\tDetected\tMedian delay\n0.1 m/s\talong\t17/18\t4.3 h\n0.1 m/s\tcross\t1/18\t10.9 h\n0.1 m/s\tradial\t6/18\t1.3 h\n0.5 m/s\talong\t18/18\t2.2 h\n0.5 m/s\tcross\t16/18\t3.0 h\n0.5 m/s\tradial\t16/18\t5.4 h\n1 m/s\talong\t18/18\t1.9 h\n1 m/s\tcross\t17/18\t5.2 h\n1 m/s\tradial\t18/18\t3.6 h\nFalse flags: 0 in 1200 objects tracked for 24 h each."
+  },
+  "overflow_anomaly_initial": {
+    "scrollWidth": 439,
+    "clientWidth": 439,
+    "pageScrollW": 1440,
+    "pageClientW": 1440
+  },
+  "an_table_rows": 10,
+  "burn_0p5_along": {
+    "res_text": "IND-EO-02 flagged 6.7 h after the burn.\nFalse flags on the other 59 objects: 0",
+    "summary_text": "Blue: how badly measurements disagree with predictions (about 1 is normal, points at the top edge are off the scale). Gaps are times when no Indian sensor could see it. Position error of the old orbit grew from 631 m to 21.9 km, so its collision predictions can no longer be trusted. Seed 918298.",
+    "viewBox": "0 0 420 210",
+    "yellow_threshold_line": true,
+    "burn_line": true,
+    "blue_dots": 71,
+    "red_flag_dot": true
+  },
+  "control_no_burn": {
+    "res_text": "No burn, no flag. Correct.\nFalse flags on the other 59 objects: 0",
+    "summary_text": "Blue: how badly measurements disagree with predictions (about 1 is normal, points at the top edge are off the scale). Gaps are times when no Indian sensor could see it. Seed 882355.",
+    "yellow_threshold_line": true,
+    "burn_line": false,
+    "blue_dots": 58,
+    "red_flag_dot": false
+  },
+  "overflow_after": {
+    "scrollWidth": 439,
+    "clientWidth": 439
+  }
+}
