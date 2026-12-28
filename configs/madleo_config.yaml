@@ -1,0 +1,40 @@
+dataset:
+  name: "MAD-LEO"
+  doi: "10.6084/m9.figshare.33446503.v1"
+  paper: "https://arxiv.org/abs/2609.08556"
+  github: "https://github.com/sjtugzx/madLEODataset"
+  license: "CC BY 4.0"
+  root_dir: "E:/33446503"
+  event_windows_csv: "mission_reported__annotations__event_windows.csv"
+  stable_windows_csv: "mission_reported__annotations__stable_windows.csv"
+  stable_windows_matched_csv: "mission_reported__annotations__stable_windows_matched.csv"
+  maneuver_annotations_csv: "mission_reported__annotations__maneuver_annotations.csv"
+  tle_glob: "mission_reported__evidence__tle__*.parquet"
+
+physics:
+  mu_m3_s2: 3.986004418e14
+  earth_radius_eq_m: 6378137.0
+  earth_radius_mean_m: 6371000.0
+  # Pre/post history context windows (hours before window_start and after window_end)
+  # Strictly zero future leakage in causal mode (uses only epochs <= window_end)
+  pre_context_days: 7.0
+  robust_mad_scale: 1.4826
+  min_pre_obs_for_z: 3
+
+training:
+  seed: 42
+  test_fraction_chronological: 0.20
+  cv_folds: 5
+  primary_feature_set: "orbital_physics_only"
+  include_cadence_ablation: true
+  xgb_param_grid:
+    max_depth: [3, 4]
+    learning_rate: [0.03, 0.06]
+    n_estimators: [180, 320]
+    min_child_weight: [2, 5]
+    subsample: [0.8]
+    colsample_bytree: [0.8]
+
+outputs:
+  results_dir: "results/madleo_results"
+  artifacts_dir: "results/madleo_results/model_artifacts"

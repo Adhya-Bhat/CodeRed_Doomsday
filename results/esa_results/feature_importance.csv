@@ -1,0 +1,81 @@
+feature,label,mean_abs_shap,xgb_gain_importance
+risk,Latest log10(Pc) (>=2 d out),0.5793239605910887,0.17186005
+risk_mean,Mean log10(Pc) so far,0.39353428600118745,0.110460125
+miss_distance,Miss distance (m),0.3341870744100006,0.0137550635
+c_sigma_ndot,c_sigma_ndot,0.3092865263005305,0.014467727
+c_j2k_ecc,c_j2k_ecc,0.2973327663546384,0.01810199
+max_risk_scaling,Max risk scaling factor,0.2888969498232865,0.042439375
+risk_min,Min log10(Pc) so far,0.20258592124482558,0.04057181
+mahalanobis_distance,Mahalanobis distance (σ),0.1769669577132319,0.011920419
+risk_trend,Risk change (last - first),0.14655448803996188,0.01598223
+max_risk_estimate,Max risk estimate (scaled Pc),0.12759673936954596,0.012630259
+relative_velocity_t,relative_velocity_t,0.11881451331908258,0.011565974
+risk_max,Max log10(Pc) so far,0.11473213701780127,0.009116602
+c_sigma_n,Debris cross-track σ (m),0.11166247162825235,0.02142007
+c_rcs_estimate,Debris RCS estimate (m²),0.10895755758808164,0.0075663263
+c_residuals_accepted,c_residuals_accepted,0.1047755352408489,0.0098576555
+c_actual_od_span,Debris OD span (days),0.10103310828736885,0.010218111
+t_sigma_n,t_sigma_n,0.0945868175880778,0.0094283465
+time_to_tca,Days to TCA (latest CDM),0.08702052389052373,0.0072165816
+elevation,elevation,0.08583346788350701,0.008926571
+c_j2k_inc,c_j2k_inc,0.08539656514289433,0.006987446
+c_obs_frac,Debris obs acceptance ratio,0.08166101644349417,0.011907391
+t_j2k_inc,t_j2k_inc,0.08096891703206274,0.006477041
+t_obs_used,t_obs_used,0.0795593848606691,0.0077395975
+relative_position_n,relative_position_n,0.079130405084536,0.0074022105
+t_h_per,Target perigee alt (km),0.07803862972876309,0.015016408
+log10_c_cov_det,log10_c_cov_det,0.07781034059578447,0.015618086
+c_cr_area_over_mass,c_cr_area_over_mass,0.07455631691801745,0.0075720223
+log10_t_cov_det,log10_t_cov_det,0.06658277802820863,0.009730184
+c_obs_used,Debris obs used,0.05698785710418842,0.016858319
+c_sigma_t,Debris along-track σ (m),0.05347408594215056,0.00883572
+t_weighted_rms,t_weighted_rms,0.05256649554523596,0.010332393
+c_cd_area_over_mass,c_cd_area_over_mass,0.04638573814232468,0.007948832
+miss_trend,Miss distance change (m),0.04441540847798052,0.009285656
+miss_min,Min miss distance so far (m),0.04145484680317842,0.009273282
+c_pos_sigma_norm,Combined debris pos σ (m),0.040791265586654114,0.0090249665
+relative_velocity_r,relative_velocity_r,0.04040192265797795,0.0074159913
+risk_std,Std of log10(Pc) so far,0.03892641713933862,0.015457725
+sigma_ratio_c_t,Chaser/target σ ratio,0.03714406628144048,0.008004427
+c_sigma_r,Debris radial σ (m),0.03522840413464991,0.009726877
+relative_speed,Relative speed (m/s),0.03371565888025963,0.0068374355
+risk_rate_per_day,Risk change rate (/day),0.03224279729234262,0.0054776287
+c_sigma_tdot,c_sigma_tdot,0.03207306951022461,0.009479935
+c_h_apo,c_h_apo,0.03190409971304826,0.008268611
+t_j2k_sma,t_j2k_sma,0.030927458353996892,0.00891063
+t_j2k_ecc,t_j2k_ecc,0.030251424938896314,0.0065825507
+n_cdm,CDM count (>=2 d out),0.0295808572022577,0.007128446
+t_sigma_rdot,t_sigma_rdot,0.02954447174545362,0.0070440723
+c_j2k_sma,c_j2k_sma,0.0278056003315027,0.0067556654
+mahal_min,Min Mahalanobis distance (σ),0.027740334864543775,0.007885181
+c_sigma_trend,Log10 change in debris σ_t,0.02576677003672521,0.009502571
+c_sedr,c_sedr,0.021706985145653408,0.0072667203
+F10,Solar flux F10.7,0.021393974042288273,0.0068415687
+relative_position_r,relative_position_r,0.021122897300829686,0.009562388
+c_h_per,Debris perigee alt (km),0.01970554234571308,0.0061806245
+AP,AP,0.01900430088313739,0.00731601
+F3M,F3M,0.018721948875736208,0.0063548572
+c_weighted_rms,c_weighted_rms,0.017761473646228442,0.0056602755
+SSN,SSN,0.015787166200881633,0.0054691504
+t_sigma_tdot,t_sigma_tdot,0.015144529541198853,0.006073356
+geocentric_latitude,geocentric_latitude,0.013527048604487023,0.0060168565
+t_sigma_r,t_sigma_r,0.01352349138398791,0.0053143534
+t_h_apo,t_h_apo,0.013382254620299712,0.02282778
+t_pos_sigma_norm,Target pos σ (m),0.012845852914368145,0.011685087
+c_obs_available,c_obs_available,0.012012697611859151,0.010775398
+t_sigma_ndot,t_sigma_ndot,0.011773120142914007,0.0044099493
+relative_velocity_n,relative_velocity_n,0.010427995074815863,0.005771605
+c_sigma_rdot,c_sigma_rdot,0.010405214306409331,0.007868834
+t_sigma_t,t_sigma_t,0.010365555200686685,0.009402072
+relative_position_t,relative_position_t,0.01015553139006168,0.0060568955
+azimuth,azimuth,0.0075663494343844034,0.005697991
+cdm_span_days,CDM history span (days),0.006913826130165099,0.0069958735
+c_time_lastob_end,c_time_lastob_end,0.003469384884233765,0.004459766
+c_span,c_span,0.0,0.0
+c_time_lastob_start,c_time_lastob_start,0.0,0.0
+risk_was_ever_high,risk_was_ever_high,0.0,0.0
+type_debris,type_debris,0.0,0.0
+type_payload,type_payload,0.0,0.0
+type_rocket_body,type_rocket_body,0.0,0.0
+type_unknown,type_unknown,0.0,0.0
+type_tba,type_tba,0.0,0.0

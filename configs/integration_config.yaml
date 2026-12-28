@@ -1,0 +1,12 @@
+integration:
+  name: "ASTRA-SDA Shared Orbital Intelligence Layer"
+  version: "1.0.0"
+  madleo_artifacts: "results/madleo_results/model_artifacts"
+  esa_artifacts: "results/esa_results/model_artifacts"
+  results_dir: "results/integrated_results"
+  reports_dir: "reports"
+  strict_scientific_rules:
+    - "Never feed MAD-LEO maneuver probability directly into ESA model features."
+    - "A maneuver alert triggers trajectory reassessment, never an automatic collision warning."
+    - "Never merge MAD-LEO and ESA rows or swap labels across tasks."
+    - "Preserve synthetic 162-burn sda/anomaly.py benchmarks separately."

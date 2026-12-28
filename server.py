@@ -7,7 +7,7 @@ import subprocess
 import sys
 import threading
 
-from fastapi import FastAPI
+from fastapi import Body, FastAPI
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -64,6 +64,93 @@ def anomaly_table():
     if not os.path.exists(path):
         return JSONResponse({"error": "run: python -m sda.anomaly"}, status_code=404)
     return FileResponse(path)
+
+
+# ---------------------------------------------------------------------------
+# ASTRA-SDA Dual Real-World AI Endpoints (MAD-LEO + ESA + Orbital Intelligence)
+# ---------------------------------------------------------------------------
+
+def _oi_layer():
+    from models.orbital_intelligence import OrbitalIntelligenceLayer
+    return OrbitalIntelligenceLayer()
+
+
+@app.get("/api/models/madleo/status")
+def madleo_status():
+    return _oi_layer().status()["models"]["madleo"]
+
+
+@app.get("/api/models/madleo/metrics")
+def madleo_metrics():
+    path = os.path.join(ROOT, "results", "madleo_results", "metrics.json")
+    if not os.path.exists(path):
+        return JSONResponse({"error": "run: python models/madleo_model.py"}, status_code=404)
+    return FileResponse(path)
+
+
+@app.post("/api/models/madleo/predict")
+def madleo_predict(payload: dict = Body(...)):
+    from models.madleo_model import predict_madleo
+    art = os.path.join(ROOT, "results", "madleo_results", "model_artifacts")
+    if not os.path.exists(os.path.join(art, "madleo_xgboost.json")):
+        return JSONResponse({"error": "MAD-LEO model artifacts missing"}, status_code=503)
+    feats = payload.get("features", payload)
+    if not isinstance(feats, dict):
+        return JSONResponse({"error": "features must be a JSON object"}, status_code=400)
+    try:
+        return predict_madleo(feats, art)
+    except Exception as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+
+@app.get("/api/models/esa/status")
+def esa_status():
+    return _oi_layer().status()["models"]["esa"]
+
+
+@app.get("/api/models/esa/metrics")
+def esa_metrics():
+    path = os.path.join(ROOT, "results", "esa_results", "metrics.json")
+    if not os.path.exists(path):
+        return JSONResponse({"error": "run: python models/esa_model.py"}, status_code=404)
+    return FileResponse(path)
+
+
+@app.post("/api/models/esa/predict")
+def esa_predict(payload: dict = Body(...)):
+    from models.esa_model import predict_esa
+    art = os.path.join(ROOT, "results", "esa_results", "model_artifacts")
+    if not os.path.exists(os.path.join(art, "esa_model.json")):
+        return JSONResponse({"error": "ESA model artifacts missing"}, status_code=503)
+    feats = payload.get("features", payload)
+    if not isinstance(feats, dict):
+        return JSONResponse({"error": "features must be a JSON object"}, status_code=400)
+    try:
+        return predict_esa(feats, art)
+    except Exception as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+
+@app.get("/api/orbital-intelligence/status")
+def oi_status():
+    return _oi_layer().status()
+
+
+@app.post("/api/orbital-intelligence/assess")
+def oi_assess(payload: dict = Body(...)):
+    try:
+        sat_id = payload.get("satellite_id")
+        return _oi_layer().assess(
+            satellite_id=sat_id,
+            tle_features=payload.get("tle_features"),
+            cdm_features=payload.get("cdm_features"),
+            post_maneuver_state_available=bool(payload.get("post_maneuver_state_available", False)),
+            observation_window=payload.get("observation_window"),
+        )
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    except Exception as exc:
+        return JSONResponse({"error": str(exc)}, status_code=500)
 
 
 os.makedirs(DATA, exist_ok=True)

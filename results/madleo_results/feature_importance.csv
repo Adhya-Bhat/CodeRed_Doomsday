@@ -1,0 +1,33 @@
+feature,label,mean_abs_shap,xgb_gain_importance
+max_step_abs_da_m,Max single-step |Δa| (m),0.8946502649836603,0.068273954
+da_resid_robust_z,Δa residual robust Z-score,0.6985316643427795,0.015835607
+da_robust_z,Δa robust Z-score,0.4518991442784946,0.03236884
+dn_robust_z,Δn robust Z-score,0.4138517438299187,0.026151117
+max_step_abs_dn_rel,Max single-step |Δn/n|,0.29234033363916406,0.06408429
+dn_rel,Δn relative change,0.2912171327033068,0.07187546
+dn_signed,Δn mean motion (rad/min),0.2660065959597474,0.044367842
+da_slope_m_per_day,da/dt slope (m/day),0.2331376286307637,0.07289249
+max_step_abs_di_deg,Max single-step |Δi| (deg),0.20693317986704257,0.014599731
+de_robust_z,Δe robust Z-score,0.1929434207986039,0.008103965
+da_abs_m,|Δa| semi-major axis jump (m),0.14565622079132806,0.11225196
+dbstar_abs,|ΔB*| drag jump,0.13011724184860068,0.015640864
+da_signed_m,Δa semi-major axis (m),0.11416807981199761,0.122298725
+da_resid_m,Δa drag-detrended residual (m),0.09792758454773821,0.009339682
+de_slope_per_day,de/dt slope (/day),0.08849556793434143,0.006619057
+di_robust_z,Δi robust Z-score,0.08367807997081897,0.009547725
+dn_resid,Δn detrended residual,0.08112623864676627,0.007319783
+dbstar_pre_std,B* pre-window std,0.07152734176970665,0.0102055445
+dn_abs_resid,|Δn| detrended residual,0.07020389216917153,0.019058319
+da_abs_resid_m,|Δa| drag-detrended residual (m),0.06992375820769138,0.01550396
+de_resid,Δe detrended residual,0.06881313589975926,0.0073315646
+dn_slope_per_day,dn/dt slope (rad/min/day),0.06759477913582755,0.015571663
+dbstar_robust_z,ΔB* robust Z-score,0.06242375168846797,0.005688641
+de_signed,Δe eccentricity change,0.060796940873586267,0.007598499
+de_abs,|Δe| eccentricity jump,0.05838615250299861,0.0063187643
+da_rel_pct,Δa relative change (%),0.053322609064747714,0.15301381
+di_abs_deg,|Δi| inclination jump (deg),0.04501914904395935,0.0062882756
+dbstar_signed,ΔB* drag change,0.04324828548854861,0.0096172225
+di_slope_deg_per_day,di/dt slope (deg/day),0.04284731367534223,0.006538521
+dn_abs,|Δn| mean motion jump (rad/min),0.0359354458202091,0.023112958
+di_signed_deg,Δi inclination (deg),0.021812733743759794,0.0060794153
+dbstar_rel,ΔB* relative change,0.018502622561622616,0.0065017915
