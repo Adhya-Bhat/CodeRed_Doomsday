@@ -5,17 +5,24 @@ import { useState } from "react";
 type MatrixKey = "sim" | "esa" | "madleo";
 type ShapKey = "esa" | "madleo";
 
+interface ConfusionCounts {
+  tp: number;
+  fn: number;
+  fp: number;
+  tn: number;
+}
+
 export interface ProofProps {
   simAgg?: {
     baseline: { false_alerts: number; collisions: number; collisions_caught: number; dangerous: number; dangerous_caught: number };
     full: { false_alerts: number; collisions: number; collisions_caught: number; dangerous: number; dangerous_caught: number };
   };
-  esaLegacyPrAuc?: { model: number; rule: number; escalationCount: number; initLowCount: number } | null;
-  esaRfTest?: { tp: number; fp: number; tn: number; fn: number; pr_auc: number | null; n: number } | null;
+  esaRuleTest?: ConfusionCounts | null;
+  esaRfTest?: (ConfusionCounts & { pr_auc: number | null; n: number; threshold?: number }) | null;
+  esaXgbTest?: (ConfusionCounts & { threshold?: number }) | null;
   esaTopShap: { feature: string; label: string; mean_abs_shap: number }[];
-  madPhysFp?: number;
-  madXgbTest: { tp: number; fp: number; tn: number; fn: number; n: number; positives?: number; recall: number };
-  madLosoF1: number;
+  madPhysTest?: ConfusionCounts | null;
+  madXgbTest: ConfusionCounts & { n: number; positives?: number; recall: number };
   madTopShap: { feature: string; label: string; mean_abs_shap: number }[];
 }
 
@@ -33,17 +40,126 @@ const PLAIN_SHAP_LABELS: Record<string, string> = {
   max_step_abs_dn_rel: "Single-Step Speed Jump (|Δn/n|)",
 };
 
+/* Matplotlib plt.cm.Blues RGB stops for crisp scientific heatmap cells */
+const BLUES_STOPS: [number, [number, number, number]][] = [
+  [0.0, [247, 251, 255]],
+  [0.25, [198, 219, 239]],
+  [0.5, [107, 174, 214]],
+  [0.75, [33, 113, 181]],
+  [1.0, [8, 48, 107]],
+];
+
+function bluesColor(t: number): { bg: string; fg: string } {
+  const x = Math.max(0, Math.min(1, t));
+  let lo = BLUES_STOPS[0];
+  let hi = BLUES_STOPS[BLUES_STOPS.length - 1];
+  for (let i = 0; i < BLUES_STOPS.length - 1; i++) {
+    if (x >= BLUES_STOPS[i][0] && x <= BLUES_STOPS[i + 1][0]) {
+      lo = BLUES_STOPS[i];
+      hi = BLUES_STOPS[i + 1];
+      break;
+    }
+  }
+  const f = hi[0] === lo[0] ? 0 : (x - lo[0]) / (hi[0] - lo[0]);
+  const r = Math.round(lo[1][0] + (hi[1][0] - lo[1][0]) * f);
+  const g = Math.round(lo[1][1] + (hi[1][1] - lo[1][1]) * f);
+  const b = Math.round(lo[1][2] + (hi[1][2] - lo[1][2]) * f);
+  return {
+    bg: `rgb(${r}, ${g}, ${b})`,
+    fg: x > 0.48 ? "#FFFFFF" : "#111827",
+  };
+}
+
+function ConfusionHeatmap({
+  subtitle,
+  counts,
+  trueLowLabel,
+  trueHighLabel,
+  predLowLabel,
+  predHighLabel,
+}: {
+  subtitle: string;
+  counts: ConfusionCounts;
+  trueLowLabel: string;
+  trueHighLabel: string;
+  predLowLabel: string;
+  predHighLabel: string;
+}) {
+  const maxVal = Math.max(counts.tn, counts.fp, counts.fn, counts.tp, 1);
+  const cells = [
+    { key: "TN", val: counts.tn },
+    { key: "FP", val: counts.fp },
+    { key: "FN", val: counts.fn },
+    { key: "TP", val: counts.tp },
+  ];
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="mb-2.5 text-center text-[13px] font-bold tracking-[-0.01em] text-[#0F172A]">
+        {subtitle}
+      </div>
+      <div className="grid w-full max-w-[380px] grid-cols-[auto_1fr] items-stretch gap-x-0">
+        {/* Y-axis labels with short ticks */}
+        <div className="flex flex-col justify-around pr-0 text-right text-[11px] font-medium text-[#334155]">
+          <div className="flex items-center justify-end gap-1.5">
+            <span className="whitespace-nowrap">{trueLowLabel}</span>
+            <span className="inline-block h-px w-1.5 bg-[#475569]" />
+          </div>
+          <div className="flex items-center justify-end gap-1.5">
+            <span className="whitespace-nowrap">{trueHighLabel}</span>
+            <span className="inline-block h-px w-1.5 bg-[#475569]" />
+          </div>
+        </div>
+
+        {/* Flush 2x2 Blues square heatmap */}
+        <div className="grid aspect-square w-full grid-cols-2 grid-rows-2 gap-0 border border-[#CBD5E1] bg-[#F7FBFF]">
+          {cells.map((cell) => {
+            const { bg, fg } = bluesColor(cell.val / maxVal);
+            return (
+              <div
+                key={cell.key}
+                style={{ backgroundColor: bg, color: fg }}
+                className="flex flex-col items-center justify-center p-2 text-center select-none"
+              >
+                <span className="text-[13px] font-bold leading-tight tracking-[0.02em] sm:text-[15px]">
+                  {cell.key}
+                </span>
+                <span className="mt-0.5 text-[15px] font-bold leading-tight tabular-nums sm:text-[18px]">
+                  {cell.val.toLocaleString()}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Spacer + X-axis labels with short vertical ticks */}
+        <div />
+        <div className="grid grid-cols-2 pt-0 text-center text-[11px] font-medium text-[#334155]">
+          <div className="flex flex-col items-center">
+            <span className="inline-block h-1.5 w-px bg-[#475569]" />
+            <span className="mt-1 whitespace-nowrap">{predLowLabel}</span>
+          </div>
+          <div className="flex flex-col items-center">
+            <span className="inline-block h-1.5 w-px bg-[#475569]" />
+            <span className="mt-1 whitespace-nowrap">{predHighLabel}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ProofSummaryPanels({
   simAgg,
-  esaLegacyPrAuc,
+  esaRuleTest,
   esaRfTest,
+  esaXgbTest,
   esaTopShap,
-  madPhysFp = 135,
+  madPhysTest,
   madXgbTest,
-  madLosoF1,
   madTopShap,
 }: ProofProps) {
-  const [matrixKey, setMatrixKey] = useState<MatrixKey>("sim");
+  const [matrixKey, setMatrixKey] = useState<MatrixKey>("esa");
   const [shapKey, setShapKey] = useState<ShapKey>("esa");
 
   // Exact verified numbers from disk (never fabricated)
@@ -54,50 +170,95 @@ export function ProofSummaryPanels({
   const colTotal = simAgg?.full.collisions ?? 32;
   const dangCaught = simAgg?.full.dangerous_caught ?? 64;
   const dangTotal = simAgg?.full.dangerous ?? 66;
+  const baseDangCaught = simAgg?.baseline.dangerous_caught ?? 63;
 
-  // Confusion matrix datasets (exact counts from outputs/esa_hybrid/processed_synthetic + summary.json)
-  const simTp = dangCaught;
-  const simFn = dangTotal - dangCaught;
-  const simFp = ourFa;
-  const simTn = 3419 - dangTotal - ourFa; // 3,419 screened events in cached 4-seed test set -> TN = 3,345
+  const simTotal = 3419; // cached 4-seed screened events (seeds 42-45)
+  const simBase: ConfusionCounts = {
+    tp: baseDangCaught,
+    fn: dangTotal - baseDangCaught,
+    fp: baseFa,
+    tn: simTotal - dangTotal - baseFa,
+  };
+  const simFull: ConfusionCounts = {
+    tp: dangCaught,
+    fn: dangTotal - dangCaught,
+    fp: ourFa,
+    tn: simTotal - dangTotal - ourFa,
+  };
+
+  const esaRule: ConfusionCounts = esaRuleTest ?? { tn: 1954, fp: 63, fn: 35, tp: 115 };
+  const esaAi: ConfusionCounts = esaRfTest ?? { tn: 1967, fp: 50, fn: 48, tp: 102 };
+  const madRule: ConfusionCounts = madPhysTest ?? { tn: 92, fp: 135, fn: 3, tp: 224 };
+  const madAi: ConfusionCounts = { tn: madXgbTest.tn, fp: madXgbTest.fp, fn: madXgbTest.fn, tp: madXgbTest.tp };
 
   const matrices: Record<
     MatrixKey,
-    { label: string; subtitle: string; tp: number; fn: number; fp: number; tn: number; note: string }
+    {
+      label: string;
+      subtitle: string;
+      figureTitle: string;
+      leftTitle: string;
+      rightTitle: string;
+      left: ConfusionCounts;
+      right: ConfusionCounts;
+      trueLowLabel: string;
+      trueHighLabel: string;
+      predLowLabel: string;
+      predHighLabel: string;
+      note: string;
+    }
   > = {
     sim: {
       label: "Simulated 4-Day",
       subtitle: "3,419 screened simulated passes (seeds 42–45 · miss < 200 m = dangerous)",
-      tp: simTp,
-      fn: simFn,
-      fp: simFp,
-      tn: simTn,
-      note: "All 32/32 physical collisions (<20 m) are inside the 64 caught.",
+      figureTitle: "Simulated 4-Day Screened Passes (n=3,419, 66 dangerous < 200 m)",
+      leftTitle: "Baseline: TLE + 5 km rule",
+      rightTitle: "Full System (EKF + LiDAR + AI)",
+      left: simBase,
+      right: simFull,
+      trueLowLabel: "True: Safe",
+      trueHighLabel: "True: Dangerous",
+      predLowLabel: "Pred: Safe",
+      predHighLabel: "Pred: Alert",
+      note: "All 32/32 physical collisions (<20 m) are inside the 64 caught by the full system.",
     },
     esa: {
       label: "Real ESA (2,167)",
-      subtitle: "Held-out 2015–2019 events · RandomForest (CV leader) · final log10(Pc) ≥ −6",
-      tp: esaRfTest?.tp ?? 102,
-      fn: esaRfTest?.fn ?? 48,
-      fp: esaRfTest?.fp ?? 50,
-      tn: esaRfTest?.tn ?? 1967,
-      note: "Not confirmed collisions — final CDM risk ≥ 1e-6. Rule baseline: TP 115, FP 63, FN 35, TN 1,954.",
+      subtitle: "Held-out 2015–2019 events · final CDM log10(Pc) ≥ −6 (not confirmed crashes)",
+      figureTitle: "ESA Held-Out Conjunction Events (n=2,167, 150 final Pc ≥ 1e-6)",
+      leftTitle: "Rule: Latest risk ≥ 1e-6",
+      rightTitle: `RandomForest (thr = ${(esaRfTest?.threshold ?? 0.08).toFixed(2)}, CV leader)`,
+      left: esaRule,
+      right: esaAi,
+      trueLowLabel: "True: Low",
+      trueHighLabel: "True: High (≥1e-6)",
+      predLowLabel: "Pred: Low",
+      predHighLabel: "Pred: High (≥1e-6)",
+      note: esaXgbTest
+        ? `XGBoost (thr = ${(esaXgbTest.threshold ?? 0.11).toFixed(2)}, own cut-off): TN ${esaXgbTest.tn.toLocaleString()}, FP ${esaXgbTest.fp}, FN ${esaXgbTest.fn}, TP ${esaXgbTest.tp}.`
+        : "Separate real-world evaluation — never pooled with simulation.",
     },
     madleo: {
       label: "Real Maneuvers (454)",
-      subtitle: "Untouched chronological test · MAD-LEO XGBoost (32 physics features, zero metadata)",
-      tp: madXgbTest.tp,
-      fn: madXgbTest.fn,
-      fp: madXgbTest.fp,
-      tn: madXgbTest.tn,
-      note: `Tuned physics baseline had FP = ${madPhysFp}; XGBoost cut false alarms to ${madXgbTest.fp}.`,
+      subtitle: "Untouched chronological test · 32 pure orbital-physics features (zero metadata)",
+      figureTitle: "MAD-LEO Chronological Test Windows (n=454, 227 real burns)",
+      leftTitle: "Physics rule (|Δa resid| tuned)",
+      rightTitle: "XGBoost (32 physics features)",
+      left: madRule,
+      right: madAi,
+      trueLowLabel: "True: Stable",
+      trueHighLabel: "True: Burn",
+      predLowLabel: "Pred: Stable",
+      predHighLabel: "Pred: Burn",
+      note: `Tuned physics rule cut misses to ${madRule.fn} at the cost of ${madRule.fp} false alarms; XGBoost reduced false alarms to ${madAi.fp}.`,
     },
   };
 
   const cm = matrices[matrixKey];
-  const prec = (cm.tp / Math.max(cm.tp + cm.fp, 1)) * 100;
-  const rec = (cm.tp / Math.max(cm.tp + cm.fn, 1)) * 100;
-  const fpr = (cm.fp / Math.max(cm.fp + cm.tn, 1)) * 100;
+  const ai = cm.right;
+  const prec = (ai.tp / Math.max(ai.tp + ai.fp, 1)) * 100;
+  const rec = (ai.tp / Math.max(ai.tp + ai.fn, 1)) * 100;
+  const fpr = (ai.fp / Math.max(ai.fp + ai.tn, 1)) * 100;
 
   const shapItems = (shapKey === "esa" ? esaTopShap.slice(0, 6) : madTopShap.slice(0, 5)).map((item) => ({
     label: PLAIN_SHAP_LABELS[item.feature] ?? item.label,
@@ -146,7 +307,7 @@ export function ProofSummaryPanels({
         </div>
       </div>
 
-      {/* 2. CONFUSION MATRIX — "WHAT WE CAUGHT VS. MISSED" */}
+      {/* 2. CONFUSION MATRIX — MATPLOTLIB-STYLE 2x2 BLUES HEATMAPS */}
       <div className="rounded-2xl border border-white/10 bg-[#0D131B] p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -173,45 +334,35 @@ export function ProofSummaryPanels({
           </div>
         </div>
 
-        <div className="mt-5 overflow-x-auto">
-          <div className="grid min-w-[420px] grid-cols-[150px_1fr_1fr] gap-2.5 text-xs">
-            <div />
-            <div className="font-mono-tech pb-1 text-center text-[11px] uppercase tracking-[0.08em] text-[#CBD5E1]">
-              AI Said: ALERT
-            </div>
-            <div className="font-mono-tech pb-1 text-center text-[11px] uppercase tracking-[0.08em] text-[#CBD5E1]">
-              AI Said: SAFE
-            </div>
-
-            <div className="flex items-center pr-2 font-medium text-[#CBD5E1]">
-              Actually Dangerous
-            </div>
-            <div className="rounded-xl border border-[#C8F36B]/40 bg-[#C8F36B]/10 p-4 text-center">
-              <div className="font-mono-tech text-[10px] tracking-[0.08em] text-[#C8F36B]">[TP] CAUGHT</div>
-              <div className="font-mono-tech mt-1 text-2xl font-semibold text-[#F2F5F7]">{cm.tp.toLocaleString()}</div>
-            </div>
-            <div className="rounded-xl border border-[#FF626A]/40 bg-[#FF626A]/10 p-4 text-center">
-              <div className="font-mono-tech text-[10px] tracking-[0.08em] text-[#FF626A]">[FN] MISSED</div>
-              <div className="font-mono-tech mt-1 text-2xl font-semibold text-[#F2F5F7]">{cm.fn.toLocaleString()}</div>
-            </div>
-
-            <div className="flex items-center pr-2 font-medium text-[#CBD5E1]">
-              Actually Safe
-            </div>
-            <div className="rounded-xl border border-[#FFB454]/40 bg-[#FFB454]/10 p-4 text-center">
-              <div className="font-mono-tech text-[10px] tracking-[0.08em] text-[#FFB454]">[FP] FALSE</div>
-              <div className="font-mono-tech mt-1 text-2xl font-semibold text-[#F2F5F7]">{cm.fp.toLocaleString()}</div>
-            </div>
-            <div className="rounded-xl border border-white/15 bg-[#141D27]/75 p-4 text-center">
-              <div className="font-mono-tech text-[10px] tracking-[0.08em] text-[#93A2B1]">[TN] IGNORED</div>
-              <div className="font-mono-tech mt-1 text-2xl font-semibold text-[#F2F5F7]">{cm.tn.toLocaleString()}</div>
-            </div>
+        {/* Crisp scientific off-white figure card matching uploaded matplotlib Blues heatmap */}
+        <div className="mt-5 rounded-xl border border-white/15 bg-[#FAFBFD] px-4 py-6 sm:px-8 sm:py-7">
+          <div className="mb-6 text-center text-[15px] font-bold tracking-[-0.015em] text-[#0F172A] sm:text-[17px]">
+            {cm.figureTitle}
+          </div>
+          <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2 md:gap-10">
+            <ConfusionHeatmap
+              subtitle={cm.leftTitle}
+              counts={cm.left}
+              trueLowLabel={cm.trueLowLabel}
+              trueHighLabel={cm.trueHighLabel}
+              predLowLabel={cm.predLowLabel}
+              predHighLabel={cm.predHighLabel}
+            />
+            <ConfusionHeatmap
+              subtitle={cm.rightTitle}
+              counts={cm.right}
+              trueLowLabel={cm.trueLowLabel}
+              trueHighLabel={cm.trueHighLabel}
+              predLowLabel={cm.predLowLabel}
+              predHighLabel={cm.predHighLabel}
+            />
           </div>
         </div>
 
         <div className="font-mono-tech mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#070A0F]/80 px-3.5 py-2.5 text-[11px] text-[#CBD5E1]">
           <span>
-            Precision = TP/(TP+FP) = <strong className="text-[#C8F36B]">{prec.toFixed(1)}%</strong>
+            Precision ({cm.rightTitle.split(" (")[0]}) = TP/(TP+FP) ={" "}
+            <strong className="text-[#C8F36B]">{prec.toFixed(1)}%</strong>
           </span>
           <span>
             Recall = TP/(TP+FN) = <strong className="text-[#69D8EA]">{rec.toFixed(1)}%</strong>
@@ -223,83 +374,12 @@ export function ProofSummaryPanels({
         <p className="mt-2 text-[11px] text-[#93A2B1]">{cm.note}</p>
       </div>
 
-      {/* 3. SEPARATE REAL-WORLD CHECKS (Never mixed with simulation) */}
-      <div className="rounded-2xl border border-white/10 bg-[#0D131B] p-6">
-        <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#FFB454]">
-          3 · SEPARATE REAL-WORLD CHECKS (NEVER MIXED WITH SIMULATION)
-        </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-[#69D8EA]/30 bg-[#070A0F]/80 p-5">
-            <div className="font-mono-tech text-[10.5px] text-[#69D8EA]">CARD A · REAL ESA HIGH-RISK WARNINGS</div>
-            <div className="mt-1 text-base font-semibold text-[#F2F5F7]">
-              2,167 real events <span className="text-xs font-normal text-[#93A2B1]">(2+ days early)</span>
-            </div>
-            <ul className="mt-3 space-y-2 text-xs text-[#CBD5E1]">
-              <li>
-                <span className="mr-1.5 text-[#69D8EA]">•</span>
-                <strong className="text-[#F2F5F7]">AI vs ESA rule:</strong> Statistical tie (95% CI crosses 0)
-              </li>
-              <li>
-                <span className="mr-1.5 text-[#69D8EA]">•</span>
-                <strong className="text-[#F2F5F7]">Ranking (PR-AUC):</strong>{" "}
-                <span className="font-mono-tech text-[#C8F36B]">
-                  {(esaLegacyPrAuc?.model ?? 0.688).toFixed(3)}
-                </span>{" "}
-                vs{" "}
-                <span className="font-mono-tech">{(esaLegacyPrAuc?.rule ?? 0.665).toFixed(3)}</span> rule
-                <span className="text-[#93A2B1]"> (new 80-feat RF: {(esaRfTest?.pr_auc ?? 0.684).toFixed(3)})</span>
-              </li>
-              <li>
-                <span className="mr-1.5 text-[#FFB454]">•</span>
-                <strong className="text-[#F2F5F7]">Honest gap:</strong>{" "}
-                <span className="font-mono-tech text-[#FFB454]">1.76%</span> late spikes (
-                {esaLegacyPrAuc?.escalationCount ?? 35} / {(esaLegacyPrAuc?.initLowCount ?? 1989).toLocaleString()} escalated)
-              </li>
-            </ul>
-            <p className="mt-3 border-t border-white/10 pt-2 text-[10.5px] text-[#93A2B1]">
-              Target is final CDM <code className="text-[#CBD5E1]">log10(Pc) ≥ −6</code>, not confirmed physical crashes.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-[#C8F36B]/30 bg-[#070A0F]/80 p-5">
-            <div className="font-mono-tech text-[10.5px] text-[#C8F36B]">CARD B · REAL MANEUVER DETECTION</div>
-            <div className="mt-1 text-base font-semibold text-[#F2F5F7]">
-              {madXgbTest.n} real satellite windows <span className="text-xs font-normal text-[#93A2B1]">(chron. test)</span>
-            </div>
-            <ul className="mt-3 space-y-2 text-xs text-[#CBD5E1]">
-              <li>
-                <span className="mr-1.5 text-[#C8F36B]">•</span>
-                <strong className="text-[#F2F5F7]">Burns caught:</strong>{" "}
-                <span className="font-mono-tech text-[#C8F36B]">
-                  {madXgbTest.tp} / {madXgbTest.tp + madXgbTest.fn} ({Math.round(madXgbTest.recall * 100)}%)
-                </span>
-              </li>
-              <li>
-                <span className="mr-1.5 text-[#C8F36B]">•</span>
-                <strong className="text-[#F2F5F7]">False alarms:</strong>{" "}
-                <span className="font-mono-tech text-[#FF626A]">{madPhysFp}</span> →{" "}
-                <span className="font-mono-tech font-semibold text-[#C8F36B]">{madXgbTest.fp}</span>
-                <span className="text-[#93A2B1]"> (vs tuned physics rule)</span>
-              </li>
-              <li>
-                <span className="mr-1.5 text-[#69D8EA]">•</span>
-                <strong className="text-[#F2F5F7]">Unseen satellites:</strong>{" "}
-                <span className="font-mono-tech text-[#69D8EA]">{madLosoF1.toFixed(2)} F1</span> (11-fold LOSO)
-              </li>
-            </ul>
-            <p className="mt-3 border-t border-white/10 pt-2 text-[10.5px] text-[#93A2B1]">
-              32 pure orbital-physics features — zero satellite ID or coverage metadata.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* 4. EXPLAINABLE AI (SHAP) — PLAIN-ENGLISH HORIZONTAL BARS */}
+      {/* 3. EXPLAINABLE AI (SHAP) — PLAIN-ENGLISH HORIZONTAL BARS */}
       <div className="rounded-2xl border border-white/10 bg-[#0D131B] p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#C8F36B]">
-              4 · EXPLAINABLE AI (SHAP) — &ldquo;WHY THE AI DECIDES, NOT A BLACK BOX&rdquo;
+              3 · EXPLAINABLE AI (SHAP) — &ldquo;WHY THE AI DECIDES, NOT A BLACK BOX&rdquo;
             </div>
             <p className="mt-1 text-xs text-[#93A2B1]">
               Longer bar = stronger average push on the model&apos;s risk/maneuver decision (mean |SHAP|).

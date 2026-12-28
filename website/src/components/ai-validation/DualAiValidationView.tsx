@@ -6,10 +6,8 @@ import {
   AlertTriangle,
   ArrowRight,
   ChevronDown,
-  GitBranch,
   HelpCircle,
   Info,
-  Lock,
   X,
 } from "lucide-react";
 import {
@@ -434,20 +432,15 @@ export function DualAiValidationView() {
         </div>
       </section>
 
-      {/* 1B. EXECUTIVE 4-PART PROOF SUMMARY (FALSE ALERTS, CONFUSION MATRIX, REAL CHECKS, SHAP) */}
+      {/* 1B. EXECUTIVE 3-PART PROOF SUMMARY (FALSE ALERTS, CONFUSION MATRIX, SHAP) */}
       <ProofSummaryPanels
         simAgg={simBench?.aggregate}
-        esaLegacyPrAuc={
-          legacyEsa
-            ? {
-                model: legacyEsa.pr_auc_model,
-                rule: legacyEsa.pr_auc_rule,
-                escalationCount: legacyEsa.transitions_esa.escalated_low_to_high,
-                initLowCount:
-                  legacyEsa.transitions_esa.escalated_low_to_high + legacyEsa.transitions_esa.stayed_low,
-              }
-            : null
-        }
+        esaRuleTest={{
+          tp: esaClf.rule_latest_risk_1e6.tp,
+          fp: esaClf.rule_latest_risk_1e6.fp,
+          tn: esaClf.rule_latest_risk_1e6.tn,
+          fn: esaClf.rule_latest_risk_1e6.fn,
+        }}
         esaRfTest={
           esaClf.models.RandomForest
             ? {
@@ -457,83 +450,38 @@ export function DualAiValidationView() {
                 fn: esaClf.models.RandomForest.test.fn,
                 pr_auc: esaClf.models.RandomForest.test.pr_auc,
                 n: esaClf.models.RandomForest.test.n,
+                threshold: esaClf.models.RandomForest.test.threshold,
+              }
+            : null
+        }
+        esaXgbTest={
+          esaClf.models.XGBoost
+            ? {
+                tp: esaClf.models.XGBoost.test.tp,
+                fp: esaClf.models.XGBoost.test.fp,
+                tn: esaClf.models.XGBoost.test.tn,
+                fn: esaClf.models.XGBoost.test.fn,
+                threshold: esaClf.models.XGBoost.test.threshold,
               }
             : null
         }
         esaTopShap={data.esa.top_10_shap_features}
-        madPhysFp={mPhys.fp}
+        madPhysTest={{
+          tp: mPhys.tp,
+          fp: mPhys.fp,
+          tn: mPhys.tn,
+          fn: mPhys.fn,
+        }}
         madXgbTest={mXgb}
-        madLosoF1={mLoso.f1}
         madTopShap={data.madleo.shap.top_5_features}
       />
 
-      {/* 2. HOW WE PREVENT LEAKAGE & BUILD CLEAN FEATURES (BEGINNER VISUAL) */}
-      <section className="rounded-2xl border border-white/10 bg-[#0D131B]/90 p-6 lg:p-8">
-        <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#C8F36B]">
-          01 · FEATURES &amp; DATA LEAKAGE PREVENTION
-        </div>
-        <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
-          How a beginner can verify our AI isn&apos;t cheating
-        </h2>
-        <div className="mt-6 grid gap-5 lg:grid-cols-2">
-          <div className="rounded-xl border border-white/10 bg-[#070A0F]/80 p-5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#C8F36B]">
-              <Lock className="h-4 w-4" /> MAD-LEO Safeguards
-            </div>
-            <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#CBD5E1]">
-              <li>
-                <strong className="text-[#F2F5F7]">132 overlapping windows caught:</strong> Maneuver windows can overlap on the same satellite. We grouped overlapping windows into connected components so{" "}
-                <span className="font-mono-tech text-[#C8F36B]">overlap intersection = {data.madleo.split.overlap_groups_train_test_intersection}</span>{" "}
-                (straddling windows purged: <span className="font-mono-tech">{data.madleo.split.purged_straddling_windows}</span>).
-              </li>
-              <li>
-                <strong className="text-[#F2F5F7]">Chronological 80/20 split:</strong> Train ends{" "}
-                <span className="font-mono-tech">{data.madleo.split.train_end_max_utc.slice(0, 10)}</span>; untouched test starts{" "}
-                <span className="font-mono-tech">{data.madleo.split.test_start_min_utc.slice(0, 10)}</span>. Plus a separate{" "}
-                <strong className="text-[#F2F5F7]">11-fold Leave-One-Satellite-Out</strong> check on unseen spacecraft!
-              </li>
-              <li>
-                <strong className="text-[#F2F5F7]">No metadata shortcut:</strong> Event windows are{" "}
-                {Math.round(((data.madleo.dataset.tier_counts_event.A ?? 0) / data.madleo.dataset.event_windows) * 100)}% Tier A while stable controls are{" "}
-                {Math.round(((data.madleo.dataset.tier_counts_stable.C ?? 0) / data.madleo.dataset.stable_windows) * 100)}% Tier C. All tier, SLR, orbit-coverage, and satellite-ID columns are excluded — only{" "}
-                <span className="font-mono-tech">{data.madleo.primary_orbital_physics_only.features.length}</span> pure orbital-physics features enter the primary model.
-              </li>
-              <li>
-                <strong className="text-[#F2F5F7]">Missing ≠ zero &amp; angle wrapping:</strong> Missing TLE baselines stay <code className="text-[#69D8EA]">NaN</code> (imputed via train-only median). Circular angles wrap via <code className="text-[#69D8EA]">((a − b + 180) % 360) − 180</code> (359° → 1° = +2°).
-              </li>
-            </ul>
-          </div>
-
-          <div className="rounded-xl border border-white/10 bg-[#070A0F]/80 p-5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#69D8EA]">
-              <GitBranch className="h-4 w-4" /> ESA CDM Safeguards (Situation A Audited)
-            </div>
-            <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#CBD5E1]">
-              <li>
-                <strong className="text-[#F2F5F7]">Original code preserved:</strong> <code className="text-[#69D8EA]">Person4_ESA/esa_model.py</code> and its outputs stay 100% untouched. Our upgraded dual-task pipeline lives in <code className="text-[#69D8EA]">models/esa_model.py</code>.
-              </li>
-              <li>
-                <strong className="text-[#F2F5F7]">False alarm ID audit:</strong> Both train and test files restart <code className="text-[#69D8EA]">event_id</code> from <code>0</code>! Exact row fingerprinting proved{" "}
-                <span className="font-mono-tech text-[#C8F36B]">{data.esa.dataset.exact_row_fingerprint_overlap} / 24,351</span> overlapping rows — completely distinct real encounters.
-              </li>
-              <li>
-                <strong className="text-[#F2F5F7]">Event-level &amp; time-horizon lock:</strong> Never splits individual CDMs from the same event. Inputs use ONLY messages received <strong className="text-[#F2F5F7]">≥ 2.0 days before closest approach</strong> ({data.esa.dataset.n_features_engineered} engineered features; raw huge covariance determinants converted to <code>log10</code>).
-              </li>
-              <li>
-                <strong className="text-[#F2F5F7]">Honest calibration:</strong> Flags the{" "}
-                <span className="font-mono-tech text-[#FFB454]">{data.esa.dataset.prior_shift_ratio_test_over_train.toFixed(2)}×</span> base-rate shift ({(100 * data.esa.dataset.train_eligible_high_rate).toFixed(2)}% train → {(100 * data.esa.dataset.test_high_rate).toFixed(2)}% test) instead of secretly tuning thresholds on the test set!
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. INTERACTIVE QUANTITATIVE BENCHMARKS (4 SEPARATE TABS — NEVER POOLED) */}
+      {/* 2. INTERACTIVE QUANTITATIVE BENCHMARKS (4 SEPARATE TABS — NEVER POOLED) */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#69D8EA]">
-              02 · REAL MEASURED RESULTS (NEVER POOLED ACROSS TARGETS)
+              01 · REAL MEASURED RESULTS (NEVER POOLED ACROSS TARGETS)
             </div>
             <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
               Compare baselines, ML models &amp; ablations
@@ -790,7 +738,7 @@ export function DualAiValidationView() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#C8F36B]">
-              03 · REAL PLOTS &amp; SHAP EXPLAINABILITY
+              02 · REAL PLOTS &amp; SHAP EXPLAINABILITY
             </div>
             <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
               Inspect every diagnostic plot (click to enlarge)
@@ -834,7 +782,7 @@ export function DualAiValidationView() {
       {/* 5. METRIC GLOSSARY FOR BEGINNERS */}
       <section>
         <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#69D8EA]">
-          04 · BEGINNER AI METRIC CHEAT-SHEET
+          03 · BEGINNER AI METRIC CHEAT-SHEET
         </div>
         <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
           What every metric means in plain English
@@ -859,7 +807,7 @@ export function DualAiValidationView() {
       {/* 7. BEGINNER AI Q&A ACCORDION */}
       <section>
         <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#C8F36B]">
-          05 · FREQUENTLY ASKED QUESTIONS (BEGINNER TO JUDGE-LEVEL)
+          04 · FREQUENTLY ASKED QUESTIONS (BEGINNER TO JUDGE-LEVEL)
         </div>
         <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
           Questions anyone learning AI will ask about this system
