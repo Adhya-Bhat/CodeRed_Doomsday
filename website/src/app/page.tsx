@@ -284,9 +284,8 @@ export default function ExperiencePage() {
                 &ldquo;We are not trying to build a project for this problem statement we are trying to build an
                 engineering solution for which people can access with trust more than doubt.&rdquo;
               </blockquote>
-              <div className="mt-5 grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-5 grid gap-3 text-xs sm:grid-cols-3">
                 {[
-                  ["ID-blind fusion", "Removed oracle IDs — 100.00% correct across 583,716 measurements (0 swaps)."],
                   ["99% fewer false alerts", "Cut baseline noise from 226.5 to 2.0 false alerts/day while catching 32/32 collisions."],
                   ["Real-data audited", "Tested separately on MAD-LEO (2,273 windows) & ESA Kelvins (2,167 events), reporting limits openly."],
                   ["Explainable & fail-safe", "SHAP drivers on every alert, graceful missing-model guards, and fully offline execution."],
@@ -384,17 +383,6 @@ export default function ExperiencePage() {
                   Loading verified benchmark snapshots…
                 </div>
               )}
-            </div>
-
-            {/* Provenance footnote distinguishing README vs active epoch */}
-            <div className="mt-6 rounded-lg border border-white/10 bg-[#0D131B]/60 p-4 text-xs leading-relaxed text-[#93A2B1]">
-              <strong className="text-[#F2F5F7]">Provenance note:</strong> The public README snapshot
-              (XGBoost 3.4.1, 2026-12-14) reported <span className="font-mono-tech text-[#CBD5E1]">21</span> alerts/day,{" "}
-              <span className="font-mono-tech text-[#CBD5E1]">4.8</span> false alerts/day,{" "}
-              <span className="font-mono-tech text-[#CBD5E1]">32/32</span> collisions, and ~109 m median error.
-              Charts above read the active <span className="font-mono-tech text-[#CBD5E1]">main</span> (3552530,
-              2026-12-28, XGBoost 3.5.0) export unmodified. Real ESA checks (doi:10.5281/zenodo.4463683,
-              2015–2019, n=2,167) are shown strictly as a separate domain.
             </div>
           </div>
         </section>
