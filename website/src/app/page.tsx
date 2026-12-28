@@ -8,7 +8,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
   ChevronDown,
-  Crosshair,
   Database,
   Layers,
   Radar,
@@ -465,7 +464,7 @@ export default function ExperiencePage() {
               What we have built — honestly categorized.
             </h2>
 
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <div className="mt-8 grid gap-5 md:grid-cols-2">
               {[
                 {
                   badge: "COMPLETED",
@@ -491,18 +490,6 @@ export default function ExperiencePage() {
                     "MAD-LEO real maneuver detector (11 sats, 2,273 windows)",
                     "Shared Orbital Intelligence fail-safe layer",
                     "Optional Supabase RLS operator workspace schema",
-                  ],
-                },
-                {
-                  badge: "PLANNED",
-                  color: "#69D8EA",
-                  icon: Crosshair,
-                  items: [
-                    "Raw Kelvins / NETRA CDM ingestion feeds",
-                    "Fuel-optimal Δv avoidance burn planner",
-                    "EKF auto-restart & IMM after manoeuvre flag",
-                    "Physics-informed residual drag models (PINNs)",
-                    "TimescaleDB archival & Kessler digital twin",
                   ],
                 },
               ].map((col) => {

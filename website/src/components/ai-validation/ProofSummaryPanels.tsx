@@ -19,7 +19,6 @@ export interface ProofProps {
   };
   esaRuleTest?: ConfusionCounts | null;
   esaRfTest?: (ConfusionCounts & { pr_auc: number | null; n: number; threshold?: number }) | null;
-  esaXgbTest?: (ConfusionCounts & { threshold?: number }) | null;
   esaTopShap: { feature: string; label: string; mean_abs_shap: number }[];
   madPhysTest?: ConfusionCounts | null;
   madXgbTest: ConfusionCounts & { n: number; positives?: number; recall: number };
@@ -153,7 +152,6 @@ export function ProofSummaryPanels({
   simAgg,
   esaRuleTest,
   esaRfTest,
-  esaXgbTest,
   esaTopShap,
   madPhysTest,
   madXgbTest,
@@ -234,9 +232,7 @@ export function ProofSummaryPanels({
       trueHighLabel: "True: High (≥1e-6)",
       predLowLabel: "Pred: Low",
       predHighLabel: "Pred: High (≥1e-6)",
-      note: esaXgbTest
-        ? `XGBoost (thr = ${(esaXgbTest.threshold ?? 0.11).toFixed(2)}, own cut-off): TN ${esaXgbTest.tn.toLocaleString()}, FP ${esaXgbTest.fp}, FN ${esaXgbTest.fn}, TP ${esaXgbTest.tp}.`
-        : "Separate real-world evaluation — never pooled with simulation.",
+      note: "Separate real-world evaluation — never pooled with simulation.",
     },
     madleo: {
       label: "Real Maneuvers (454)",

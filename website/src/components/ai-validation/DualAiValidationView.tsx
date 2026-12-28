@@ -454,17 +454,6 @@ export function DualAiValidationView() {
               }
             : null
         }
-        esaXgbTest={
-          esaClf.models.XGBoost
-            ? {
-                tp: esaClf.models.XGBoost.test.tp,
-                fp: esaClf.models.XGBoost.test.fp,
-                tn: esaClf.models.XGBoost.test.tn,
-                fn: esaClf.models.XGBoost.test.fn,
-                threshold: esaClf.models.XGBoost.test.threshold,
-              }
-            : null
-        }
         esaTopShap={data.esa.top_10_shap_features}
         madPhysTest={{
           tp: mPhys.tp,
