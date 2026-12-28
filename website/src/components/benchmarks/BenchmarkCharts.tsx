@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Bar,
   BarChart,
@@ -12,6 +13,44 @@ import {
 } from "recharts";
 import type { AnomalyTableData, BenchmarkData, EsaSummaryData } from "@/types/sda";
 
+type BenchCmKey = "sim" | "esa_xgb" | "esa_rule";
+
+const BLUES_STOPS: [number, [number, number, number]][] = [
+  [0.0, [247, 251, 255]],
+  [0.25, [198, 219, 239]],
+  [0.5, [107, 174, 214]],
+  [0.75, [33, 113, 181]],
+  [1.0, [8, 48, 107]],
+];
+
+function bluesColor(t: number): { bg: string; fg: string } {
+  const x = Math.max(0, Math.min(1, t));
+  let lo = BLUES_STOPS[0];
+  let hi = BLUES_STOPS[BLUES_STOPS.length - 1];
+  for (let i = 0; i < BLUES_STOPS.length - 1; i++) {
+    if (x >= BLUES_STOPS[i][0] && x <= BLUES_STOPS[i + 1][0]) {
+      lo = BLUES_STOPS[i];
+      hi = BLUES_STOPS[i + 1];
+      break;
+    }
+  }
+  const f = hi[0] === lo[0] ? 0 : (x - lo[0]) / (hi[0] - lo[0]);
+  const r = Math.round(lo[1][0] + (hi[1][0] - lo[1][0]) * f);
+  const g = Math.round(lo[1][1] + (hi[1][1] - lo[1][1]) * f);
+  const b = Math.round(lo[1][2] + (hi[1][2] - lo[1][2]) * f);
+  return { bg: `rgb(${r}, ${g}, ${b})`, fg: x > 0.48 ? "#FFFFFF" : "#111827" };
+}
+
+function calcScores(tp: number, fp: number, tn: number, fn: number) {
+  const total = Math.max(tp + fp + tn + fn, 1);
+  const prec = tp / Math.max(tp + fp, 1);
+  const rec = tp / Math.max(tp + fn, 1);
+  const f1 = (2 * tp) / Math.max(2 * tp + fp + fn, 1);
+  const f2 = (5 * tp) / Math.max(5 * tp + 4 * fn + fp, 1);
+  const acc = (tp + tn) / total;
+  return { prec, rec, f1, f2, acc };
+}
+
 interface Props {
   benchmark: BenchmarkData;
   esa: EsaSummaryData | null;
@@ -20,8 +59,92 @@ interface Props {
 }
 
 export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Props) {
+  const [cmKey, setCmKey] = useState<BenchCmKey>("sim");
   const agg = benchmark.aggregate;
   const full = agg.full ?? agg.fusion_pc_lidar;
+
+  const simTotal = esa?.transitions_syn
+    ? esa.transitions_syn.stayed_high +
+      esa.transitions_syn.cleared_high_to_low +
+      esa.transitions_syn.escalated_low_to_high +
+      esa.transitions_syn.stayed_low
+    : 3419;
+
+  const cmOptions: Record<
+    BenchCmKey,
+    {
+      tab: string;
+      title: string;
+      subtitle: string;
+      tp: number;
+      fp: number;
+      tn: number;
+      fn: number;
+      trueLow: string;
+      trueHigh: string;
+      predLow: string;
+      predHigh: string;
+      note: string;
+    }
+  > = {
+    sim: {
+      tab: "Sim",
+      title: "Full System (4-Day Sim)",
+      subtitle: `n=${simTotal.toLocaleString()} screened passes · miss < 200 m = dangerous`,
+      tp: full.dangerous_caught,
+      fn: full.dangerous - full.dangerous_caught,
+      fp: full.false_alerts,
+      tn: Math.max(0, simTotal - full.dangerous - full.false_alerts),
+      trueLow: "True: Safe",
+      trueHigh: "True: Dang.",
+      predLow: "Pred: Safe",
+      predHigh: "Pred: Alert",
+      note: `All ${full.collisions_caught}/${full.collisions} collisions (<20 m) caught. Baseline F1: ${calcScores(
+        agg.baseline.dangerous_caught,
+        agg.baseline.false_alerts,
+        Math.max(0, simTotal - agg.baseline.dangerous - agg.baseline.false_alerts),
+        agg.baseline.dangerous - agg.baseline.dangerous_caught
+      ).f1.toFixed(3)}.`,
+    },
+    esa_xgb: {
+      tab: "ESA XGB",
+      title: "XGBoost (top-178 alerts)",
+      subtitle: `Held-out ESA n=${(esa?.test_events ?? 2167).toLocaleString()} · final log10(Pc) ≥ −6`,
+      tp: esa?.model_top_178.caught ?? 113,
+      fn: esa?.model_top_178.missed ?? 37,
+      fp: esa?.model_top_178.false_alerts ?? 65,
+      tn: esa?.model_top_178.true_negatives ?? 1952,
+      trueLow: "True: Low",
+      trueHigh: "True: High",
+      predLow: "Pred: Low",
+      predHigh: "Pred: High",
+      note: "Separate real ESA domain — never pooled with simulation.",
+    },
+    esa_rule: {
+      tab: "ESA Rule",
+      title: "Rule: Latest Pc ≥ 1e-6",
+      subtitle: `Held-out ESA n=${(esa?.test_events ?? 2167).toLocaleString()} · final log10(Pc) ≥ −6`,
+      tp: esa?.rule_1e6.caught ?? 115,
+      fn: esa?.rule_1e6.missed ?? 35,
+      fp: esa?.rule_1e6.false_alerts ?? 63,
+      tn: esa?.rule_1e6.true_negatives ?? 1954,
+      trueLow: "True: Low",
+      trueHigh: "True: High",
+      predLow: "Pred: Low",
+      predHigh: "Pred: High",
+      note: "Simple threshold rule on latest CDM ≥ 2 days before TCA.",
+    },
+  };
+
+  const activeCm = cmOptions[esa ? cmKey : "sim"];
+  const cmScores = calcScores(activeCm.tp, activeCm.fp, activeCm.tn, activeCm.fn);
+  const cmMax = Math.max(activeCm.tn, activeCm.fp, activeCm.fn, activeCm.tp, 1);
+  const cmCells = [
+    { key: "TN", val: activeCm.tn },
+    { key: "FP", val: activeCm.fp },
+    { key: "FN", val: activeCm.fn },
+    { key: "TP", val: activeCm.tp },
+  ];
 
   const faData = [
     { name: "TLE + 5 km", falsePerDay: Number(agg.baseline.false_alerts_per_day.toFixed(1)), fill: "#FF626A" },
@@ -131,6 +254,106 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
           </div>
         )}
       </div>
+
+      {/* Compact Confusion Matrix + F1/F2/Precision/Accuracy (Bench tab) */}
+      {compact && (
+        <div className="rounded-lg border border-white/10 bg-[#0D131B]/90 p-3.5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-medium text-[#F2F5F7]">Confusion Matrix &amp; Scores</h3>
+            {esa && (
+              <div className="flex gap-1 rounded border border-white/10 bg-[#070A0F] p-0.5 text-[10px]">
+                {(["sim", "esa_xgb", "esa_rule"] as BenchCmKey[]).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setCmKey(k)}
+                    className={`rounded px-1.5 py-0.5 transition-colors ${
+                      cmKey === k
+                        ? "bg-[#69D8EA] font-semibold text-[#070A0F]"
+                        : "text-[#93A2B1] hover:text-[#F2F5F7]"
+                    }`}
+                  >
+                    {cmOptions[k].tab}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <p className="mb-2.5 text-[10.5px] text-[#93A2B1]">{activeCm.subtitle}</p>
+
+          {/* Crisp matplotlib-style 2x2 Blues square heatmap */}
+          <div className="rounded-lg border border-white/15 bg-[#FAFBFD] px-2.5 py-3">
+            <div className="mb-2 text-center text-[11px] font-bold text-[#0F172A]">
+              {activeCm.title}
+            </div>
+            <div className="mx-auto grid w-full max-w-[270px] grid-cols-[auto_1fr] items-stretch">
+              <div className="flex flex-col justify-around text-right text-[9.5px] font-medium text-[#334155]">
+                <div className="flex items-center justify-end gap-1">
+                  <span className="whitespace-nowrap">{activeCm.trueLow}</span>
+                  <span className="inline-block h-px w-1 bg-[#475569]" />
+                </div>
+                <div className="flex items-center justify-end gap-1">
+                  <span className="whitespace-nowrap">{activeCm.trueHigh}</span>
+                  <span className="inline-block h-px w-1 bg-[#475569]" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 grid-rows-2 gap-0 border border-[#CBD5E1] bg-[#F7FBFF]">
+                {cmCells.map((cell) => {
+                  const { bg, fg } = bluesColor(cell.val / cmMax);
+                  return (
+                    <div
+                      key={cell.key}
+                      style={{ backgroundColor: bg, color: fg }}
+                      className="flex h-[68px] flex-col items-center justify-center p-1 text-center select-none"
+                    >
+                      <span className="text-[10.5px] font-bold leading-tight">{cell.key}</span>
+                      <span className="mt-0.5 text-[13px] font-bold leading-tight tabular-nums">
+                        {cell.val.toLocaleString()}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div />
+              <div className="grid grid-cols-2 text-center text-[9.5px] font-medium text-[#334155]">
+                <div className="flex flex-col items-center">
+                  <span className="inline-block h-1 w-px bg-[#475569]" />
+                  <span className="mt-0.5 whitespace-nowrap">{activeCm.predLow}</span>
+                </div>
+                <div className="flex flex-col items-center">
+                  <span className="inline-block h-1 w-px bg-[#475569]" />
+                  <span className="mt-0.5 whitespace-nowrap">{activeCm.predHigh}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Metrics: F1, F2, Precision, Accuracy (+ Recall) */}
+          <div className="mt-2.5 grid grid-cols-2 gap-1.5 font-mono-tech">
+            <div className="rounded border border-white/10 bg-[#070A0F]/80 px-2.5 py-2">
+              <div className="text-[9.5px] uppercase tracking-[0.08em] text-[#93A2B1]">F1 Score</div>
+              <div className="mt-0.5 text-sm font-semibold text-[#C8F36B]">{cmScores.f1.toFixed(3)}</div>
+            </div>
+            <div className="rounded border border-white/10 bg-[#070A0F]/80 px-2.5 py-2">
+              <div className="text-[9.5px] uppercase tracking-[0.08em] text-[#93A2B1]">F2 Score</div>
+              <div className="mt-0.5 text-sm font-semibold text-[#69D8EA]">{cmScores.f2.toFixed(3)}</div>
+            </div>
+            <div className="rounded border border-white/10 bg-[#070A0F]/80 px-2.5 py-2">
+              <div className="text-[9.5px] uppercase tracking-[0.08em] text-[#93A2B1]">Precision</div>
+              <div className="mt-0.5 text-sm font-semibold text-[#F2F5F7]">{(cmScores.prec * 100).toFixed(1)}%</div>
+            </div>
+            <div className="rounded border border-white/10 bg-[#070A0F]/80 px-2.5 py-2">
+              <div className="text-[9.5px] uppercase tracking-[0.08em] text-[#93A2B1]">Accuracy</div>
+              <div className="mt-0.5 text-sm font-semibold text-[#F2F5F7]">{(cmScores.acc * 100).toFixed(1)}%</div>
+            </div>
+          </div>
+          <div className="font-mono-tech mt-1.5 flex items-center justify-between rounded border border-white/10 bg-[#070A0F]/60 px-2.5 py-1.5 text-[10.5px] text-[#93A2B1]">
+            <span>Recall (TP / (TP+FN))</span>
+            <span className="font-semibold text-[#CBD5E1]">{(cmScores.rec * 100).toFixed(1)}%</span>
+          </div>
+          <p className="mt-2 text-[10px] leading-relaxed text-[#93A2B1]">{activeCm.note}</p>
+        </div>
+      )}
 
       {/* Anomaly matrix */}
       {!compact && anomaly && (
