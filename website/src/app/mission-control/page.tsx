@@ -524,8 +524,90 @@ export default function MissionControlPage() {
             )}
 
             {/* TAB: SCENARIO */}
-            {bundle && tab === "scenario" && (
+            {bundle && tab === "scenario" && fullScore && (
               <div className="space-y-4 text-xs">
+                {/* Explanation card for top-strip "99% False alerts cut" KPI */}
+                <div className="rounded-lg border border-[#C8F36B]/30 bg-[#0D131B] p-3.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="font-mono-tech text-[10px] tracking-[0.1em] text-[#C8F36B]">
+                      HOW &ldquo;{faCut}% FALSE ALERTS CUT&rdquo; IS CALCULATED
+                    </div>
+                    <span className="font-mono-tech text-sm font-semibold text-[#C8F36B]">{faCut}%</span>
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-[#CBD5E1]">
+                    In this 24 h scenario (seed {bundle.meta.seed}), a <strong className="text-[#F2F5F7]">false alert</strong>{" "}
+                    is a warning whose true miss distance is <span className="font-mono-tech">≥ 200 m</span> (safe pass).
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-2 gap-2 font-mono-tech text-[10.5px]">
+                    <div className="rounded border border-[#FF626A]/25 bg-[#070A0F]/80 p-2">
+                      <div className="whitespace-nowrap text-[10px] text-[#93A2B1]">Baseline (TLE)</div>
+                      <div className="mt-0.5 text-sm font-semibold text-[#FF626A]">
+                        {bundle.meta.scores.baseline.false_alerts} false
+                      </div>
+                      <div className="whitespace-nowrap text-[9.5px] text-[#5C6B7A]">
+                        {bundle.meta.scores.baseline.alerts} alerts · {bundle.meta.scores.baseline.collisions_caught}/
+                        {bundle.meta.scores.baseline.collisions} col.
+                      </div>
+                    </div>
+                    <div className="rounded border border-[#C8F36B]/25 bg-[#070A0F]/80 p-2">
+                      <div className="whitespace-nowrap text-[10px] text-[#93A2B1]">Our Full System</div>
+                      <div className="mt-0.5 text-sm font-semibold text-[#C8F36B]">
+                        {fullScore.false_alerts} false
+                      </div>
+                      <div className="whitespace-nowrap text-[9.5px] text-[#5C6B7A]">
+                        {fullScore.alerts} alerts · {fullScore.collisions_caught}/{fullScore.collisions} col.
+                      </div>
+                    </div>
+                  </div>
+                  <div className="font-mono-tech mt-2 rounded border border-white/10 bg-[#070A0F]/80 px-2.5 py-1.5 text-[10.5px] text-[#CBD5E1]">
+                    ({bundle.meta.scores.baseline.false_alerts} − {fullScore.false_alerts}) /{" "}
+                    {bundle.meta.scores.baseline.false_alerts} ={" "}
+                    <span className="font-semibold text-[#C8F36B]">
+                      {(
+                        ((bundle.meta.scores.baseline.false_alerts - fullScore.false_alerts) /
+                          Math.max(bundle.meta.scores.baseline.false_alerts, 1)) *
+                        100
+                      ).toFixed(1)}
+                      %
+                    </span>{" "}
+                    <span className="text-[#5C6B7A]">(rounded to {faCut}%)</span>
+                  </div>
+                  <ul className="mt-2.5 space-y-1 text-[10.5px] leading-relaxed text-[#93A2B1]">
+                    <li>
+                      <span className="text-[#C8F36B]">1.</span> EKF fusion shrinks km-scale TLE errors down to tens of metres.
+                    </li>
+                    <li>
+                      <span className="text-[#C8F36B]">2.</span> 2-D Foster <span className="font-mono-tech">Pc</span> + LiDAR retasking replaces the blunt &lt; 5 km rule.
+                    </li>
+                    <li>
+                      <span className="text-[#C8F36B]">3.</span> XGBoost triage clears safe passes while catching{" "}
+                      <span className="font-mono-tech text-[#F2F5F7]">
+                        {fullScore.collisions_caught}/{fullScore.collisions}
+                      </span>{" "}
+                      collisions.
+                    </li>
+                  </ul>
+                  {bundle.benchmark?.aggregate && (
+                    <div className="mt-2 border-t border-white/10 pt-2 font-mono-tech text-[10px] text-[#93A2B1]">
+                      4-day held-out test (seeds {bundle.benchmark.test_seeds.join(",")}):{" "}
+                      <span className="text-[#FF626A]">{bundle.benchmark.aggregate.baseline.false_alerts}</span> →{" "}
+                      <span className="text-[#C8F36B]">
+                        {(bundle.benchmark.aggregate.full ?? bundle.benchmark.aggregate.fusion_pc_lidar).false_alerts}
+                      </span>{" "}
+                      false alerts (
+                      {(
+                        ((bundle.benchmark.aggregate.baseline.false_alerts -
+                          (bundle.benchmark.aggregate.full ?? bundle.benchmark.aggregate.fusion_pc_lidar).false_alerts) /
+                          Math.max(bundle.benchmark.aggregate.baseline.false_alerts, 1)) *
+                        100
+                      ).toFixed(1)}
+                      % cut,{" "}
+                      {(bundle.benchmark.aggregate.full ?? bundle.benchmark.aggregate.fusion_pc_lidar).collisions_caught}/
+                      {(bundle.benchmark.aggregate.full ?? bundle.benchmark.aggregate.fusion_pc_lidar).collisions} col.).
+                    </div>
+                  )}
+                </div>
+
                 <div className="rounded border border-white/10 bg-[#0D131B] p-3 text-[#93A2B1]">
                   Seed <span className="font-mono-tech text-[#F2F5F7]">{bundle.meta.seed}</span> · Observing{" "}
                   <span className="font-mono-tech text-[#F2F5F7]">{fmtTimeUTC(bundle.meta.epoch)}</span> →{" "}
