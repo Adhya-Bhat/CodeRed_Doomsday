@@ -480,7 +480,7 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
 
     // Collision encounter pair + 3-sigma covariance ellipsoid
     const encounterGroup = new THREE.Group();
-    const encPos = new THREE.Vector3(1.15, 0.92, 1.98);
+    const encPos = new THREE.Vector3(1.12, 1.18, 1.96);
     encounterGroup.position.copy(encPos);
     const covMat = new THREE.MeshBasicMaterial({
       color: 0xff626a,
@@ -609,44 +609,59 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
       const shrink = 1 - lidarVis * 0.72;
       covEllipsoid.scale.set(1.65 * shrink, 0.65 * shrink, 0.8 * shrink);
 
-      // Camera choreography — fit FULL Earth cleanly on desktop AND narrow mobile aspect!
+      // Camera choreography — aspect-aware scaling keeps full Earth, ISS & covariance ellipse cleanly visible
+      // across phone (0.46), tablet (0.75), split-screen (1.37), laptop (1.6), desktop (1.78) & ultrawide (2.37)
       const aspect = camera.aspect || 1.6;
       const isNarrow = aspect < 0.85;
-      const heroZ = isNarrow ? 10.6 : 6.95;
-      const endZ = isNarrow ? 11.2 : 7.35;
+      const isSplit = aspect < 1.48;
+      const aspectZoom =
+        aspect < 0.6 ? 1.92 : aspect < 0.9 ? 1.42 : aspect < 1.45 ? 1.24 : aspect > 2.1 ? 0.96 : 1.0;
+      const heroZ = 6.75 * aspectZoom;
+      const midZ = 5.95 * aspectZoom;
+      const encZ = 5.45 * aspectZoom;
+      const endZ = 6.95 * aspectZoom;
+      const xShift = isNarrow ? 0.0 : isSplit ? 0.55 : 1.0;
 
       if (p < 0.22) {
         const t = smoothstep(0, 0.22, p);
         targetCamPos.set(
-          THREE.MathUtils.lerp(isNarrow ? 0.0 : 0.4, isNarrow ? 0.0 : 1.4, t),
-          THREE.MathUtils.lerp(0.25, 0.7, t),
-          THREE.MathUtils.lerp(heroZ, isNarrow ? 9.4 : 5.4, t)
+          THREE.MathUtils.lerp(0.35 * xShift, 1.15 * xShift, t),
+          THREE.MathUtils.lerp(0.25, 0.55, t),
+          THREE.MathUtils.lerp(heroZ, midZ, t)
         );
-        targetLook.set(THREE.MathUtils.lerp(isNarrow ? 0 : -0.45, isNarrow ? 0 : -0.35, t), 0, 0);
+        targetLook.set(THREE.MathUtils.lerp(-0.4 * xShift, -0.25 * xShift, t), 0, 0);
       } else if (p < 0.42) {
         const t = smoothstep(0.22, 0.42, p);
         targetCamPos.set(
-          THREE.MathUtils.lerp(isNarrow ? 0.0 : 1.4, isNarrow ? 0.0 : 2.1, t),
-          THREE.MathUtils.lerp(0.7, 1.05, t),
-          THREE.MathUtils.lerp(isNarrow ? 9.4 : 5.4, isNarrow ? 9.0 : 4.7, t)
+          THREE.MathUtils.lerp(1.15 * xShift, 1.65 * xShift, t),
+          THREE.MathUtils.lerp(0.55, 0.9, t),
+          THREE.MathUtils.lerp(midZ, encZ, t)
         );
-        targetLook.set(THREE.MathUtils.lerp(isNarrow ? 0 : -0.35, isNarrow ? 0 : 0.45, t), THREE.MathUtils.lerp(0, 0.25, t), THREE.MathUtils.lerp(0, 0.5, t));
+        targetLook.set(
+          THREE.MathUtils.lerp(-0.25 * xShift, 0.35 * xShift, t),
+          THREE.MathUtils.lerp(0, 0.2, t),
+          THREE.MathUtils.lerp(0, 0.4, t)
+        );
       } else if (p < 0.64) {
         const t = smoothstep(0.42, 0.64, p);
         targetCamPos.set(
-          THREE.MathUtils.lerp(isNarrow ? 0.0 : 2.1, isNarrow ? 0.0 : -1.5, t),
-          THREE.MathUtils.lerp(1.05, 0.85, t),
-          THREE.MathUtils.lerp(isNarrow ? 9.0 : 4.7, isNarrow ? 9.4 : 5.1, t)
+          THREE.MathUtils.lerp(1.65 * xShift, -1.2 * xShift, t),
+          THREE.MathUtils.lerp(0.9, 0.72, t),
+          THREE.MathUtils.lerp(encZ, midZ * 0.98, t)
         );
-        targetLook.set(THREE.MathUtils.lerp(isNarrow ? 0 : 0.45, isNarrow ? 0 : 0.15, t), THREE.MathUtils.lerp(0.25, 0.1, t), THREE.MathUtils.lerp(0.5, 0.15, t));
+        targetLook.set(
+          THREE.MathUtils.lerp(0.35 * xShift, 0.1 * xShift, t),
+          THREE.MathUtils.lerp(0.2, 0.08, t),
+          THREE.MathUtils.lerp(0.4, 0.12, t)
+        );
       } else {
         const t = smoothstep(0.64, 1.0, p);
         targetCamPos.set(
-          THREE.MathUtils.lerp(isNarrow ? 0.0 : -1.5, 0.0, t),
-          THREE.MathUtils.lerp(0.85, 0.55, t),
-          THREE.MathUtils.lerp(isNarrow ? 9.4 : 5.1, endZ, t)
+          THREE.MathUtils.lerp(-1.2 * xShift, 0.0, t),
+          THREE.MathUtils.lerp(0.72, 0.48, t),
+          THREE.MathUtils.lerp(midZ * 0.98, endZ, t)
         );
-        targetLook.set(THREE.MathUtils.lerp(isNarrow ? 0 : 0.15, 0, t), THREE.MathUtils.lerp(0.1, 0, t), 0);
+        targetLook.set(THREE.MathUtils.lerp(0.1 * xShift, 0, t), THREE.MathUtils.lerp(0.08, 0, t), 0);
       }
 
       camera.position.lerp(targetCamPos, 0.065);

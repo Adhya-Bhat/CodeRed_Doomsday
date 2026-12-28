@@ -50,10 +50,10 @@ body {
 }
 
 .panel-glass {
-  background: rgba(11, 16, 24, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--border-hair);
+  background: rgba(9, 14, 22, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(210, 224, 240, 0.16);
 }
 
 .hairline-t {

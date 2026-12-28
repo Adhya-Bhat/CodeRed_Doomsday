@@ -90,39 +90,39 @@ export default function ExperiencePage() {
 
       <main className="relative z-10">
         {/* SECTION 1 — CINEMATIC EARTH HERO */}
-        <section className="relative flex min-h-screen flex-col justify-end px-6 pt-28 pb-16 lg:px-14 lg:pb-20">
+        <section className="relative flex min-h-[100svh] flex-col justify-end px-5 pt-20 pb-8 sm:px-8 lg:px-12 lg:pb-12 xl:px-16">
           {/* Subtle contrast scrim for text legibility over bright planetary imagery (especially mobile) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(to_top,rgba(5,7,11,0.88)_0%,rgba(5,7,11,0.48)_44%,transparent_76%),linear-gradient(to_right,rgba(5,7,11,0.74)_0%,transparent_58%)]"
+            className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(to_top,rgba(5,7,11,0.82)_0%,rgba(5,7,11,0.38)_40%,transparent_72%),linear-gradient(to_right,rgba(5,7,11,0.68)_0%,transparent_54%)]"
           />
-          <div className="relative z-10 max-w-3xl">
-            <h1 className="text-[clamp(2.6rem,6vw,5.1rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[#F2F5F7]">
+          <div className="relative z-10 max-w-2xl xl:max-w-3xl">
+            <h1 className="text-[clamp(2.35rem,5.6vw,4.9rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[#F2F5F7]">
               Protecting the
               <br />
               Orbital Domain
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#CBD5E1] lg:text-lg">
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#CBD5E1] sm:text-base lg:text-[17px]">
               An intelligent indigenous Space Domain Awareness platform for detecting orbital threats,
               eliminating alert fatigue, and tracking genuine collision risks in Low Earth Orbit.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
                 href="/mission-control"
-                className="inline-flex items-center gap-2 rounded bg-[#C8F36B] px-5 py-3 text-sm font-semibold text-[#070A0F] transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-2 rounded bg-[#C8F36B] px-5 py-2.5 text-sm font-semibold text-[#070A0F] transition-opacity hover:opacity-90"
               >
                 Enter the Experience <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#sensors"
-                className="inline-flex items-center gap-2 rounded border border-white/20 bg-[#070A0F]/55 px-5 py-3 text-sm text-[#F2F5F7] backdrop-blur-md transition-colors hover:border-[#69D8EA]/50 hover:text-[#69D8EA]"
+                className="inline-flex items-center gap-2 rounded border border-white/20 bg-[#070A0F]/55 px-5 py-2.5 text-sm text-[#F2F5F7] backdrop-blur-md transition-colors hover:border-[#69D8EA]/50 hover:text-[#69D8EA]"
               >
                 Explore the Methodology
               </a>
             </div>
           </div>
 
-          <div className="relative z-10 mt-12 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-[#93A2B1]">
+          <div className="relative z-10 mt-8 flex items-center justify-between border-t border-white/10 pt-3.5 text-xs text-[#93A2B1]">
             <div className="font-mono-tech flex flex-wrap gap-6">
               <span>Startup Track · Sahasranshu Technologies · Team Doomsday · Air-Gapped</span>
             </div>
@@ -133,18 +133,18 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 2 — THE ORBITAL ENVIRONMENT */}
-        <section id="overview" className="flex min-h-[90vh] items-center px-6 py-24 lg:px-14">
-          <div className="panel-glass max-w-xl rounded-xl p-7 lg:p-9">
-            <div className="font-mono-tech text-[11px] tracking-[0.14em] text-[#69D8EA]">01 · THE ORBITAL ENVIRONMENT</div>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.025em] lg:text-4xl">
+        <section id="overview" className="flex items-center px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
+          <div className="panel-glass w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[440px] xl:max-w-[480px] xl:p-7">
+            <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#69D8EA]">01 · THE ORBITAL ENVIRONMENT</div>
+            <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] lg:text-[28px]">
               Low Earth Orbit is no longer empty sky.
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-[#93A2B1]">
+            <p className="mt-3 text-xs leading-relaxed text-[#CBD5E1] sm:text-[13px]">
               Shells between 450 km and 1,100 km now carry operational payloads, spent rocket stages, and
               hundreds of thousands of lethal fragments travelling at ~7.5 km/s. Legacy TLE catalogues
               drift by kilometres between passes, flooding operators with false conjunction warnings.
             </p>
-            <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
+            <div className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
               <div>
                 <div className="font-mono-tech text-xl font-semibold text-[#F2F5F7]">
                   {bundle?.meta.n_by_type.PAYLOAD ?? 478}
@@ -168,27 +168,27 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 3 — SATELLITE POPULATION & REAL NASA 3D ASSET REGISTRY */}
-        <section className="flex min-h-[95vh] items-center justify-end px-6 py-24 lg:px-14">
-          <div className="panel-glass w-full max-w-2xl rounded-xl p-7 lg:p-9">
-            <div className="font-mono-tech text-[11px] tracking-[0.14em] text-[#C8F36B]">02 · SPACECRAFT FLEET</div>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.025em]">
-              18 real NASA GLB models, normalized for the browser.
+        <section className="flex items-center justify-end px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
+          <div className="panel-glass w-full max-w-lg rounded-xl p-5 sm:p-6 lg:max-w-[540px] xl:max-w-[600px] xl:p-7">
+            <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#C8F36B]">02 · SPACECRAFT FLEET</div>
+            <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] lg:text-[26px]">
+              {SATELLITE_MODELS.length} real NASA GLB models, normalized for the browser.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#93A2B1]">
-              Selected spacecraft render directly in the 3-D scene from your local library (12.64 MB web-fast
-              subset; full 32-file archive preserved untouched). Visual scale is exaggerated for clarity.
+            <p className="mt-2.5 text-xs leading-relaxed text-[#CBD5E1] sm:text-[13px]">
+              Selected spacecraft including the Draco-compressed ISS render directly in the 3-D scene from
+              your local library (15.53 MB web-fast subset; full 32-file archive preserved untouched).
             </p>
-            <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {SATELLITE_MODELS.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded border border-white/10 bg-[#070A0F]/70 px-3 py-2 transition-colors hover:border-[#C8F36B]/40"
+                  className="rounded border border-white/10 bg-[#070A0F]/65 px-2.5 py-1.5 transition-colors hover:border-[#C8F36B]/40"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[11.5px] font-medium text-[#F2F5F7]">{m.name}</span>
-                    <span className="font-mono-tech shrink-0 text-[9.5px] text-[#5C6B7A]">{m.sizeMB.toFixed(2)}M</span>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="truncate text-[11px] font-medium text-[#F2F5F7]">{m.name}</span>
+                    <span className="font-mono-tech shrink-0 text-[9px] text-[#5C6B7A]">{m.sizeMB.toFixed(2)}M</span>
                   </div>
-                  <div className="mt-0.5 truncate text-[10px] text-[#93A2B1]">{m.orbitClass}</div>
+                  <div className="truncate text-[9.5px] text-[#93A2B1]">{m.orbitClass}</div>
                 </div>
               ))}
             </div>
@@ -196,17 +196,17 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 4 — DEBRIS VS NATURAL MICROMETEOROIDS */}
-        <section id="debris" className="flex min-h-[90vh] items-center px-6 py-24 lg:px-14">
-          <div className="panel-glass max-w-xl rounded-xl p-7 lg:p-9">
-            <div className="font-mono-tech text-[11px] tracking-[0.14em] text-[#FF626A]">03 · THE DEBRIS PROBLEM</div>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.025em]">
+        <section id="debris" className="flex items-center px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
+          <div className="panel-glass w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[460px] xl:max-w-[500px] xl:p-7">
+            <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#FF626A]">03 · THE DEBRIS PROBLEM</div>
+            <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] lg:text-[26px]">
               Distinct artificial debris — separate from natural meteoroids.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#93A2B1]">
+            <p className="mt-2.5 text-xs leading-relaxed text-[#CBD5E1] sm:text-[13px]">
               The 3-D orbital shell renders 540 procedurally generated, tumbling instanced meshes across six
               distinct silhouettes (illustrative appearance, not to physical scale):
             </p>
-            <div className="mt-5 grid grid-cols-2 gap-2.5 text-xs">
+            <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
               {[
                 ["Aluminum shards", "Irregular tapered plates", "Artificial debris"],
                 ["Solar-panel fragments", "Extruded cell sections", "Artificial debris"],
@@ -215,11 +215,11 @@ export default function ExperiencePage() {
                 ["MLI thermal foil", "Crinkled gold kapton", "Artificial debris"],
                 ["Micrometeoroids", "Rough silicate rock", "Natural origin (separate)"],
               ].map(([name, desc, cls]) => (
-                <div key={name} className="rounded border border-white/10 bg-[#070A0F]/60 p-3">
-                  <div className="font-medium text-[#F2F5F7]">{name}</div>
-                  <div className="mt-0.5 text-[11px] text-[#93A2B1]">{desc}</div>
+                <div key={name} className="rounded border border-white/10 bg-[#070A0F]/60 p-2.5">
+                  <div className="text-[11.5px] font-medium text-[#F2F5F7]">{name}</div>
+                  <div className="mt-0.5 text-[10.5px] text-[#93A2B1]">{desc}</div>
                   <div
-                    className={`font-mono-tech mt-1 text-[10px] ${
+                    className={`font-mono-tech mt-0.5 text-[9.5px] ${
                       cls.startsWith("Natural") ? "text-[#FFB454]" : "text-[#69D8EA]"
                     }`}
                   >
@@ -232,13 +232,13 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 5 — COLLISION DETECTION */}
-        <section className="flex min-h-[85vh] items-center justify-end px-6 py-24 lg:px-14">
-          <div className="panel-glass max-w-xl rounded-xl p-7 lg:p-9">
-            <div className="font-mono-tech text-[11px] tracking-[0.14em] text-[#FF626A]">04 · CONJUNCTION SCREENING</div>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.025em]">
+        <section className="flex items-end justify-end px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
+          <div className="panel-glass w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[440px] xl:max-w-[480px] xl:p-7">
+            <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#FF626A]">04 · CONJUNCTION SCREENING</div>
+            <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] lg:text-[26px]">
               Miss distance alone lies. Covariance tells the truth.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#93A2B1]">
+            <p className="mt-2.5 text-xs leading-relaxed text-[#CBD5E1] sm:text-[13px]">
               Two trajectories passing within 5 km are harmless if their uncertainty ellipses are tight —
               yet catastrophic if a wide error bubble swallows the 20 m combined hard-body radius. Our
               KD-tree filters out{" "}
@@ -246,8 +246,8 @@ export default function ExperiencePage() {
               (<span className="font-mono-tech">435,955 / 2,332,538,268</span>) before computing 2-D
               Foster collision probability.
             </p>
-            <div className="mt-5 flex items-start gap-3 rounded border border-[#FF626A]/30 bg-[#FF626A]/10 p-3 text-xs leading-relaxed text-[#F2F5F7]">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#FF626A]" />
+            <div className="mt-4 flex items-start gap-2.5 rounded border border-[#FF626A]/30 bg-[#FF626A]/10 p-2.5 text-[11.5px] leading-relaxed text-[#F2F5F7]">
+              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF626A]" />
               <span>
                 Alert rule: <span className="font-mono-tech">Pc ≥ 1e-4</span> (1 in 10,000) OR AI triage
                 probability ≥ threshold (<span className="font-mono-tech">{bundle ? bundle.meta.threshold.toFixed(2) : "0.19"}</span>).
@@ -257,15 +257,15 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 6 & 7 — MULTI-SENSOR NETWORK + CLOSED-LOOP LIDAR RETASKING */}
-        <section id="sensors" className="flex min-h-[100vh] items-center px-6 py-24 lg:px-14">
-          <div className="panel-glass w-full max-w-4xl rounded-xl p-7 lg:p-10">
-            <div className="font-mono-tech text-[11px] tracking-[0.14em] text-[#69D8EA]">
+        <section id="sensors" className="flex items-center px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
+          <div className="panel-glass w-full max-w-2xl rounded-xl p-5 sm:p-6 lg:max-w-3xl xl:p-8">
+            <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#69D8EA]">
               05–06 · MULTI-SENSOR FUSION & CLOSED-LOOP LIDAR
             </div>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.025em]">
+            <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] lg:text-[28px]">
               Radar, optical & laser ranging — automatically retasked when unsure.
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#93A2B1]">
+            <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-[#CBD5E1] sm:text-[13px]">
               Indian ground sites observe LEO for 12 hours, fused by an Extended Kalman Filter with{" "}
               <strong className="text-[#F2F5F7]">ID-blind Mahalanobis + Hungarian track association</strong>{" "}
               (<span className="font-mono-tech text-[#C8F36B]">100.00%</span> correct across 583,716
@@ -273,26 +273,26 @@ export default function ExperiencePage() {
               automatically before closest approach.
             </p>
 
-            <div className="mt-6 border-t border-white/10 pt-6">
-              <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#C8F36B]">
+            <div className="mt-5 border-t border-white/10 pt-5">
+              <div className="font-mono-tech text-[10px] tracking-[0.14em] text-[#C8F36B]">
                 OUR ENGINEERING STANDARD · TRUST OVER HYPE
               </div>
-              <h3 className="mt-2 text-xl font-semibold tracking-[-0.02em] text-[#F2F5F7]">
+              <h3 className="mt-1.5 text-lg font-semibold tracking-[-0.02em] text-[#F2F5F7] sm:text-xl">
                 From a hackathon prototype to verifiable orbital engineering.
               </h3>
-              <blockquote className="mt-4 rounded-lg border-l-2 border-[#C8F36B] bg-[#070A0F]/70 px-5 py-4 text-sm italic leading-relaxed text-[#F2F5F7] sm:text-base">
+              <blockquote className="mt-3 rounded-lg border-l-2 border-[#C8F36B] bg-[#070A0F]/65 px-4 py-3 text-xs italic leading-relaxed text-[#F2F5F7] sm:text-sm">
                 &ldquo;We are not trying to build a project for this problem statement we are trying to build an
                 engineering solution for which people can access with trust more than doubt.&rdquo;
               </blockquote>
-              <div className="mt-5 grid gap-3 text-xs sm:grid-cols-3">
+              <div className="mt-4 grid gap-2.5 text-xs sm:grid-cols-3">
                 {[
                   ["99% fewer false alerts", "Cut baseline noise from 226.5 to 2.0 false alerts/day while catching 32/32 collisions."],
                   ["Real-data audited", "Tested separately on MAD-LEO (2,273 windows) & ESA Kelvins (2,167 events), reporting limits openly."],
                   ["Explainable & fail-safe", "SHAP drivers on every alert, graceful missing-model guards, and fully offline execution."],
                 ].map(([title, desc]) => (
-                  <div key={title} className="rounded border border-white/10 bg-[#070A0F]/65 p-3">
-                    <div className="font-medium text-[#F2F5F7]">{title}</div>
-                    <div className="mt-1 leading-relaxed text-[#93A2B1]">{desc}</div>
+                  <div key={title} className="rounded border border-white/10 bg-[#070A0F]/60 p-2.5">
+                    <div className="text-[11.5px] font-medium text-[#F2F5F7]">{title}</div>
+                    <div className="mt-1 text-[11px] leading-relaxed text-[#93A2B1]">{desc}</div>
                   </div>
                 ))}
               </div>
@@ -301,29 +301,29 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 8 — EXPLAINABLE AI */}
-        <section className="flex min-h-[75vh] items-center justify-end px-6 py-20 lg:px-14">
-          <div className="panel-glass max-w-xl rounded-xl p-7 lg:p-9">
-            <div className="font-mono-tech text-[11px] tracking-[0.14em] text-[#C8F36B]">
+        <section className="flex items-center justify-end px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12 xl:px-16 xl:py-14">
+          <div className="panel-glass w-full max-w-md rounded-xl p-5 sm:p-6 lg:max-w-[440px] xl:max-w-[480px] xl:p-7">
+            <div className="font-mono-tech text-[10.5px] tracking-[0.14em] text-[#C8F36B]">
               07 · AI & EXPLAINABILITY
             </div>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.025em]">
+            <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em] lg:text-[26px]">
               AI assists orbital physics — it never replaces it.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#93A2B1]">
+            <p className="mt-2.5 text-xs leading-relaxed text-[#CBD5E1] sm:text-[13px]">
               An XGBoost classifier ranks conjunction encounters using physical features (miss distance,
               Mahalanobis σ, `log10(Pc)`, covariance axes, relative speed, observation count, and data age).
               Every alert attaches SHAP feature attributions so operators always see <em>why</em> an event
               was flagged.
             </p>
-            <div className="mt-5 flex items-center gap-2 text-xs text-[#69D8EA]">
-              <Sparkles className="h-4 w-4" />
+            <div className="mt-4 flex items-center gap-2 text-xs text-[#69D8EA]">
+              <Sparkles className="h-3.5 w-3.5" />
               Inspect live SHAP contribution bars inside Mission Control.
             </div>
           </div>
         </section>
 
         {/* SECTION 9 — SCIENTIFIC COMPARISON & BENCHMARKS */}
-        <section id="benchmarks" className="bg-[#05070B]/92 px-6 py-24 backdrop-blur-md lg:px-14">
+        <section id="benchmarks" className="bg-[#05070B]/74 px-5 py-12 backdrop-blur-md sm:px-8 lg:px-12 lg:py-14 xl:px-16">
           <div className="mx-auto max-w-6xl">
             <div className="font-mono-tech text-[11px] tracking-[0.14em] text-[#C8F36B]">
               08 · SCIENTIFIC BENCHMARKS & PROVENANCE
@@ -388,8 +388,8 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 9B — SEPARATE DUAL REAL-WORLD AI VALIDATION SECTION (ASTRA-SDA) */}
-        <section id="dual-ai" className="bg-[#06090F]/95 px-6 py-20 lg:px-14">
-          <div className="mx-auto max-w-6xl rounded-2xl border border-[#69D8EA]/25 bg-[#0D131B]/95 p-7 lg:p-10">
+        <section id="dual-ai" className="bg-[#06090F]/72 px-5 py-10 backdrop-blur-sm sm:px-8 lg:px-12 lg:py-12 xl:px-16">
+          <div className="panel-glass mx-auto max-w-6xl rounded-2xl border-[#69D8EA]/25 p-5 sm:p-6 lg:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-2xl">
                 <div className="font-mono-tech inline-flex items-center gap-2 rounded border border-[#69D8EA]/35 bg-[#69D8EA]/10 px-2.5 py-0.5 text-[10px] tracking-[0.12em] text-[#69D8EA]">
@@ -443,7 +443,7 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 10 & 11 — METHODOLOGY & WHAT WE HAVE BUILT */}
-        <section id="achievements" className="bg-[#070A0F]/95 px-6 pt-24 pb-28 lg:px-14">
+        <section id="achievements" className="bg-[#070A0F]/74 px-5 py-10 backdrop-blur-sm sm:px-8 lg:px-12 lg:py-12 xl:px-16">
           <div className="mx-auto max-w-6xl">
             <div className="font-mono-tech text-[11px] tracking-[0.14em] text-[#69D8EA]">
               09–10 · ENGINEERING METHODOLOGY & STATUS
@@ -513,8 +513,8 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 12 — MISSION CONTROL CTA */}
-        <section className="flex min-h-[82vh] flex-col items-center justify-center px-6 py-28 text-center">
-          <div className="panel-glass max-w-2xl rounded-2xl px-8 py-12 lg:px-14">
+        <section className="flex flex-col items-center justify-center px-5 py-12 text-center sm:px-8 sm:py-16 lg:py-20">
+          <div className="panel-glass max-w-xl rounded-2xl px-6 py-9 sm:px-10 sm:py-11">
             <div className="font-mono-tech inline-flex items-center gap-2 text-[11px] tracking-[0.16em] text-[#C8F36B]">
               <Radar className="h-3.5 w-3.5" />
               CODERED&apos;26 · TEAM DOOMSDAY
