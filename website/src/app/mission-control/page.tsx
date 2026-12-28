@@ -16,7 +16,7 @@ import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { CesiumMissionGlobe, type LayerState } from "@/components/globe/CesiumMissionGlobe";
 import { EncounterDrawer } from "@/components/alerts/EncounterDrawer";
 import { BenchmarkCharts } from "@/components/benchmarks/BenchmarkCharts";
-import { loadSdaBundle, runLiveAnomalyDemo } from "@/lib/api/sda-data";
+import { loadSdaBundle, runLiveAnomalyDemo, type AnomalySnapshotFallback } from "@/lib/api/sda-data";
 import { fmtM, fmtPc, fmtShortTime, fmtTimeUTC, isProtectedAsset } from "@/lib/utilities/format";
 import type { AnomalyDemoResult, ConjunctionEvent, LoadedSdaBundle } from "@/types/sda";
 
@@ -72,6 +72,7 @@ export default function MissionControlPage() {
   const [anBusy, setAnBusy] = useState(false);
   const [anMsg, setAnMsg] = useState<string | null>(null);
   const [anRes, setAnRes] = useState<AnomalyDemoResult | null>(null);
+  const [anFallback, setAnFallback] = useState<AnomalySnapshotFallback | null>(null);
 
   useEffect(() => {
     loadSdaBundle()
@@ -106,9 +107,13 @@ export default function MissionControlPage() {
   const handleRunAnomaly = async () => {
     setAnBusy(true);
     setAnMsg(null);
+    setAnRes(null);
+    setAnFallback(null);
     const out = await runLiveAnomalyDemo(dv, direction);
     if (out.live) {
       setAnRes(out.result);
+    } else if ("fallback" in out) {
+      setAnFallback(out.fallback);
     } else {
       setAnMsg(out.reason);
     }
@@ -460,7 +465,7 @@ export default function MissionControlPage() {
                   disabled={anBusy}
                   className="w-full rounded bg-[#C8F36B] py-2 text-xs font-semibold text-[#070A0F] transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
-                  {anBusy ? "Simulating 60 objects…" : "Inject manoeuvre (live API)"}
+                  {anBusy ? "Simulating 60 objects…" : "Inject manoeuvre"}
                 </button>
                 {anMsg && (
                   <div className="rounded border border-[#FFB454]/30 bg-[#FFB454]/10 p-3 text-[11px] text-[#FFB454]">
@@ -468,7 +473,10 @@ export default function MissionControlPage() {
                   </div>
                 )}
                 {anRes && (
-                  <div className="rounded border border-[#69D8EA]/30 bg-[#0D131B] p-3 text-xs">
+                  <div className="rounded-lg border border-[#C8F36B]/35 bg-[#0D131B] p-3 text-xs">
+                    <div className="font-mono-tech mb-1 text-[9.5px] tracking-[0.1em] text-[#C8F36B]">
+                      LIVE PYTHON EKF · SEED {anRes.seed}
+                    </div>
                     <div className="font-semibold text-[#F2F5F7]">
                       {anRes.detected
                         ? `${anRes.name} flagged ${anRes.delay_h?.toFixed(1)} h after burn`
@@ -476,8 +484,69 @@ export default function MissionControlPage() {
                         ? "No burn, no flag (control passed)"
                         : `${anRes.name} not flagged within 12 h`}
                     </div>
-                    <div className="font-mono-tech mt-1 text-[11px] text-[#93A2B1]">
-                      False flags: {anRes.false_flags} · Seed {anRes.seed}
+                    <div className="font-mono-tech mt-1 text-[10.5px] text-[#93A2B1]">
+                      False flags: {anRes.false_flags} · Error {Math.round(anRes.err_before_m)} m →{" "}
+                      {Math.round(anRes.err_end_m)} m
+                    </div>
+                    {anRes.series?.length > 1 && (() => {
+                      const pairs = anRes.series
+                        .map((pt) => {
+                          if (Array.isArray(pt)) return [Number(pt[0]), Number(pt[1])] as [number, number];
+                          const [a, b] = String(pt).trim().split(/\s+/);
+                          return [Number(a), Number(b)] as [number, number];
+                        })
+                        .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+                      if (pairs.length < 2) return null;
+                      const xs = pairs.map((p) => p[0]);
+                      const ys = pairs.map((p) => p[1]);
+                      const minX = Math.min(...xs);
+                      const maxX = Math.max(...xs, minX + 1);
+                      const maxY = Math.max(anRes.threshold * 1.4, ...ys, 5);
+                      const W = 260;
+                      const H = 64;
+                      const pts = pairs
+                        .map(([x, y]) => {
+                          const px = ((x - minX) / (maxX - minX)) * W;
+                          const py = H - (Math.min(y, maxY) / maxY) * H;
+                          return `${px.toFixed(1)},${py.toFixed(1)}`;
+                        })
+                        .join(" ");
+                      const thrY = H - (anRes.threshold / maxY) * H;
+                      return (
+                        <div className="mt-2.5">
+                          <svg viewBox={`0 0 ${W} ${H}`} className="h-16 w-full rounded bg-[#070A0F]/80 p-1">
+                            <line x1={0} y1={thrY} x2={W} y2={thrY} stroke="#FF626A" strokeDasharray="3 3" strokeWidth={1} />
+                            <polyline points={pts} fill="none" stroke="#69D8EA" strokeWidth={1.6} />
+                          </svg>
+                          <div className="mt-1 flex justify-between font-mono-tech text-[9px] text-[#5C6B7A]">
+                            <span>{minX.toFixed(1)} h</span>
+                            <span className="text-[#FF626A]">thr = {anRes.threshold.toFixed(1)}</span>
+                            <span>{maxX.toFixed(1)} h</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
+                {anFallback && (
+                  <div className="rounded-lg border border-[#69D8EA]/35 bg-[#0D131B] p-3 text-xs">
+                    <div className="font-mono-tech mb-1 text-[9.5px] tracking-[0.1em] text-[#69D8EA]">
+                      VERIFIED 162-BURN BENCHMARK
+                    </div>
+                    <div className="font-semibold text-[#F2F5F7]">
+                      {anFallback.dv === 0
+                        ? `Control: ${anFallback.false_flags} false flags in ${anFallback.object_days.toLocaleString()} object-days`
+                        : anFallback.row
+                        ? `${anFallback.dv} m/s ${anFallback.direction}: ${anFallback.row.detected}/${anFallback.row.burns} caught (${
+                            anFallback.row.median_delay_h == null
+                              ? "missed"
+                              : `median ${anFallback.row.median_delay_h.toFixed(1)} h`
+                          })`
+                        : `No precomputed row for ${anFallback.dv} m/s ${anFallback.direction}`}
+                    </div>
+                    <div className="mt-1 text-[10.5px] leading-relaxed text-[#93A2B1]">
+                      Measured offline with window {anFallback.window}, NIS &gt; {anFallback.threshold.toFixed(1)} (start{" "}
+                      <code className="text-[#CBD5E1]">python server.py</code> for a fresh 60-object EKF run).
                     </div>
                   </div>
                 )}

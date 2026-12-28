@@ -246,7 +246,7 @@ export interface AnomalyDemoResult {
   detected: boolean;
   delay_h: number | null;
   false_flags: number;
-  series: [number, number][];
+  series: ([number, number] | string)[];
   err_before_m: number;
   err_end_m: number;
 }

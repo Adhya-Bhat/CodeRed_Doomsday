@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -13,7 +13,17 @@ import {
 } from "recharts";
 import type { AnomalyTableData, BenchmarkData, EsaSummaryData } from "@/types/sda";
 
-type BenchCmKey = "sim" | "esa_xgb" | "esa_rule";
+type BenchCmKey = "sim" | "esa_xgb" | "esa_rule" | "madleo";
+
+interface MadLeoCm {
+  tp: number;
+  fp: number;
+  tn: number;
+  fn: number;
+  n: number;
+  physFp: number;
+  physF1: number;
+}
 
 const BLUES_STOPS: [number, [number, number, number]][] = [
   [0.0, [247, 251, 255]],
@@ -60,6 +70,38 @@ interface Props {
 
 export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Props) {
   const [cmKey, setCmKey] = useState<BenchCmKey>("sim");
+  const [madCm, setMadCm] = useState<MadLeoCm>({
+    tp: 220,
+    fp: 11,
+    tn: 216,
+    fn: 7,
+    n: 454,
+    physFp: 135,
+    physF1: 0.765,
+  });
+
+  useEffect(() => {
+    if (!compact) return;
+    fetch("/data/ai_validation/summary.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => {
+        const xgb = s?.madleo?.primary_orbital_physics_only?.xgb_test;
+        const phys = s?.madleo?.primary_orbital_physics_only?.physics_baseline_tuned_test;
+        if (xgb && typeof xgb.tp === "number") {
+          setMadCm({
+            tp: xgb.tp,
+            fp: xgb.fp,
+            tn: xgb.tn,
+            fn: xgb.fn,
+            n: xgb.n,
+            physFp: phys?.fp ?? 135,
+            physF1: phys?.f1 ?? 0.765,
+          });
+        }
+      })
+      .catch(() => {});
+  }, [compact]);
+
   const agg = benchmark.aggregate;
   const full = agg.full ?? agg.fusion_pc_lidar;
 
@@ -134,9 +176,23 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
       predHigh: "Pred: High",
       note: "Simple threshold rule on latest CDM ≥ 2 days before TCA.",
     },
+    madleo: {
+      tab: "MAD-LEO",
+      title: "XGBoost (32 physics features)",
+      subtitle: `Real MAD-LEO chron. test n=${madCm.n} · 227 real burns (zero metadata)`,
+      tp: madCm.tp,
+      fn: madCm.fn,
+      fp: madCm.fp,
+      tn: madCm.tn,
+      trueLow: "True: Stable",
+      trueHigh: "True: Burn",
+      predLow: "Pred: Stable",
+      predHigh: "Pred: Burn",
+      note: `Separate real maneuver dataset. Tuned physics rule had FP=${madCm.physFp}, F1=${madCm.physF1.toFixed(3)}.`,
+    },
   };
 
-  const activeCm = cmOptions[esa ? cmKey : "sim"];
+  const activeCm = cmOptions[cmKey === "madleo" || cmKey === "sim" || esa ? cmKey : "sim"];
   const cmScores = calcScores(activeCm.tp, activeCm.fp, activeCm.tn, activeCm.fn);
   const cmMax = Math.max(activeCm.tn, activeCm.fp, activeCm.fn, activeCm.tp, 1);
   const cmCells = [
@@ -260,24 +316,22 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
         <div className="rounded-lg border border-white/10 bg-[#0D131B]/90 p-3.5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-medium text-[#F2F5F7]">Confusion Matrix &amp; Scores</h3>
-            {esa && (
-              <div className="flex gap-1 rounded border border-white/10 bg-[#070A0F] p-0.5 text-[10px]">
-                {(["sim", "esa_xgb", "esa_rule"] as BenchCmKey[]).map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => setCmKey(k)}
-                    className={`rounded px-1.5 py-0.5 transition-colors ${
-                      cmKey === k
-                        ? "bg-[#69D8EA] font-semibold text-[#070A0F]"
-                        : "text-[#93A2B1] hover:text-[#F2F5F7]"
-                    }`}
-                  >
-                    {cmOptions[k].tab}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="flex flex-wrap gap-1 rounded border border-white/10 bg-[#070A0F] p-0.5 text-[10px]">
+              {(esa ? (["sim", "esa_xgb", "esa_rule", "madleo"] as BenchCmKey[]) : (["sim", "madleo"] as BenchCmKey[])).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setCmKey(k)}
+                  className={`rounded px-1.5 py-0.5 transition-colors ${
+                    cmKey === k
+                      ? "bg-[#69D8EA] font-semibold text-[#070A0F]"
+                      : "text-[#93A2B1] hover:text-[#F2F5F7]"
+                  }`}
+                >
+                  {cmOptions[k].tab}
+                </button>
+              ))}
+            </div>
           </div>
           <p className="mb-2.5 text-[10.5px] text-[#93A2B1]">{activeCm.subtitle}</p>
 

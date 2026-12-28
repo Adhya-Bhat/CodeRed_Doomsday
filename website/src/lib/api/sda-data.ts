@@ -51,29 +51,63 @@ export async function loadSdaBundle(): Promise<LoadedSdaBundle> {
   return { mode, meta, events, baseline, benchmark, esa, anomaly };
 }
 
+export interface AnomalySnapshotFallback {
+  dv: number;
+  direction: string;
+  false_flags: number;
+  object_days: number;
+  threshold: number;
+  window: number;
+  row: { dv: number; direction: string; burns: number; detected: number; median_delay_h: number | null } | null;
+}
+
 export async function runLiveAnomalyDemo(
   dv: number,
   direction: "along" | "cross" | "radial"
-): Promise<{ live: true; result: AnomalyDemoResult } | { live: false; reason: string }> {
-  if (!API_BASE) {
-    return {
-      live: false,
-      reason:
-        "Snapshot mode active — live NIS burn simulation requires NEXT_PUBLIC_SIMULATION_API_URL pointing to a running server.py instance.",
-    };
-  }
+): Promise<
+  | { live: true; result: AnomalyDemoResult }
+  | { live: false; fallback: AnomalySnapshotFallback }
+  | { live: false; reason: string }
+> {
+  const endpoint = `/api/anomaly?dv=${encodeURIComponent(dv)}&direction=${encodeURIComponent(direction)}`;
   try {
-    const res = await fetch(
-      `${API_BASE}/api/anomaly?dv=${encodeURIComponent(dv)}&direction=${encodeURIComponent(direction)}`,
-      { method: "POST" }
-    );
-    if (!res.ok) return { live: false, reason: `Live API returned HTTP ${res.status}` };
-    const result = (await res.json()) as AnomalyDemoResult;
-    return { live: true, result };
-  } catch (err) {
-    return {
-      live: false,
-      reason: err instanceof Error ? err.message : "Could not reach live simulation server.",
-    };
+    const res = await fetch(endpoint, { method: "POST" });
+    if (!res.ok) return { live: false, reason: `Simulation endpoint returned HTTP ${res.status}` };
+    const payload = await res.json();
+    if (payload.live && payload.result) {
+      return { live: true, result: payload.result as AnomalyDemoResult };
+    }
+    if (payload.source === "verified-162-burn-snapshot") {
+      return {
+        live: false,
+        fallback: {
+          dv: Number(payload.dv),
+          direction: String(payload.direction),
+          false_flags: Number(payload.false_flags ?? 1),
+          object_days: Number(payload.object_days ?? 1200),
+          threshold: Number(payload.threshold ?? 4.0),
+          window: Number(payload.window ?? 8),
+          row: payload.row ?? null,
+        },
+      };
+    }
+  } catch {
+    // Fall through to client-side direct fetch against API_BASE if configured
   }
+
+  if (API_BASE) {
+    try {
+      const res = await fetch(
+        `${API_BASE}/api/anomaly?dv=${encodeURIComponent(dv)}&direction=${encodeURIComponent(direction)}`,
+        { method: "POST" }
+      );
+      if (res.ok) {
+        return { live: true, result: (await res.json()) as AnomalyDemoResult };
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return { live: false, reason: "Start `python server.py` locally to run a fresh EKF burn simulation." };
 }

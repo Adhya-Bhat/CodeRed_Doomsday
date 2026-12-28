@@ -413,7 +413,7 @@ export default function ExperiencePage() {
                 Open Beginner AI Guide <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div className="rounded-lg border border-white/10 bg-[#070A0F]/80 p-4">
                 <div className="font-mono-tech text-[10px] text-[#C8F36B]">MODEL 1 · MAD-LEO</div>
                 <div className="mt-1 text-sm font-medium text-[#F2F5F7]">Real Maneuver Detection</div>
@@ -428,14 +428,6 @@ export default function ExperiencePage() {
                 <div className="mt-1.5 text-xs text-[#93A2B1]">
                   Both final <code className="text-[#F2F5F7]">log10(Pc) ≥ −6</code> classification &amp; continuous
                   regression, calibration curve, and 8.7× prior-shift audit.
-                </div>
-              </div>
-              <div className="rounded-lg border border-white/10 bg-[#070A0F]/80 p-4">
-                <div className="font-mono-tech text-[10px] text-[#FFB454]">BEGINNER Q&amp;A + WORKFLOW</div>
-                <div className="mt-1 text-sm font-medium text-[#F2F5F7]">No Black-Box Jargon</div>
-                <div className="mt-1.5 text-xs text-[#93A2B1]">
-                  Interactive schema walkthrough, plain-English metric glossary, real plots lightbox, leakage
-                  checklist, and 10 Q&amp;As.
                 </div>
               </div>
             </div>
