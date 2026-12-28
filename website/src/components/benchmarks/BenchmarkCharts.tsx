@@ -133,7 +133,7 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
       </div>
 
       {/* Anomaly matrix */}
-      {anomaly && (
+      {!compact && anomaly && (
         <div className="rounded-lg border border-white/10 bg-[#0D131B]/90 p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
