@@ -161,27 +161,56 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
     renderer.setPixelRatio(dpr);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.06;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x05070b);
 
+    // Procedural orbital IBL environment so gold MLI foil, copper solar wings & metallic hulls gleam richly
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x081326);
+    const envSun = new THREE.Mesh(
+      new THREE.SphereGeometry(2.2, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffdf9e })
+    );
+    envSun.position.set(8, 5, 6);
+    envScene.add(envSun);
+    const envEarthBounce = new THREE.Mesh(
+      new THREE.SphereGeometry(12, 16, 12, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
+      new THREE.MeshBasicMaterial({ color: 0x1e66bd, side: THREE.BackSide })
+    );
+    envScene.add(envEarthBounce);
+    const envRim = new THREE.Mesh(
+      new THREE.SphereGeometry(2.5, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0x56c6ff })
+    );
+    envRim.position.set(-7, 2, -6);
+    envScene.add(envRim);
+    const envRT = pmrem.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    pmrem.dispose();
+
     const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.08, 120);
     camera.position.set(0, 0.55, 6.2);
 
-    // Lighting — crisp directional sun + cool orbital earthshine fill
-    const sun = new THREE.DirectionalLight(0xfff6e8, 2.7);
-    sun.position.set(7.5, 2.4, 5.2);
+    // Lighting — warm key sun + camera-side soft fill (eliminates black silhouettes) + sapphire rim
+    const sun = new THREE.DirectionalLight(0xffe9c2, 2.85);
+    sun.position.set(7.0, 3.4, 6.2);
     scene.add(sun);
 
-    const rimLight = new THREE.DirectionalLight(0x69d8ea, 0.85);
-    rimLight.position.set(-6, 1.2, -5);
+    const frontFill = new THREE.DirectionalLight(0xd9ecff, 1.05);
+    frontFill.position.set(-2.2, 1.2, 7.5);
+    scene.add(frontFill);
+
+    const rimLight = new THREE.DirectionalLight(0x4fc8ff, 1.1);
+    rimLight.position.set(-6, 1.6, -4.5);
     scene.add(rimLight);
 
-    const ambient = new THREE.AmbientLight(0x1f2d42, 0.55);
+    const ambient = new THREE.AmbientLight(0x1f3148, 0.36);
     scene.add(ambient);
-    const hemi = new THREE.HemisphereLight(0xaad8ff, 0x264d7a, 0.9);
+    const hemi = new THREE.HemisphereLight(0x9bd2ff, 0x1a4b8c, 0.42);
     scene.add(hemi);
 
     // Deep starfield
@@ -332,22 +361,36 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
     interface FleetItem {
       pivot: THREE.Group;
       mesh: THREE.Object3D;
+      u: THREE.Vector3;
+      v: THREE.Vector3;
       radius: number;
       speed: number;
-      phase: number;
-      inc: number;
-      raan: number;
     }
     const fleet: FleetItem[] = [];
+    // Exact orthonormal orbital bases so t=0 places ISS & vibrant spacecraft cleanly along Earth's dark-space limb
+    const makeOrbitBasis = (start: [number, number, number], tangentHint: [number, number, number]) => {
+      const u = new THREE.Vector3(...start).normalize();
+      const hint = new THREE.Vector3(...tangentHint);
+      const v = hint.addScaledVector(u, -hint.dot(u)).normalize();
+      return { u, v, radius: new THREE.Vector3(...start).length() };
+    };
     const fleetConfigs = [
-      { radius: 2.38, speed: 0.16, phase: 0.4, inc: 0.45, raan: 0.2 },
-      { radius: 2.52, speed: -0.12, phase: 2.0, inc: -0.55, raan: 1.4 },
-      { radius: 2.66, speed: 0.14, phase: 3.4, inc: 0.85, raan: 2.3 },
-      { radius: 2.8, speed: 0.1, phase: 4.8, inc: 0.25, raan: 3.9 },
-      { radius: 2.48, speed: 0.19, phase: 5.5, inc: -0.35, raan: 5.1 },
+      // ISS — iconic upper-right against deep space & glowing blue limb
+      { ...makeOrbitBasis([2.05, 1.25, 0.85], [0.4, -0.25, -0.9]), speed: 0.06, rot: [0.38, -0.45, -0.22] as [number, number, number] },
+      // Sentinel-6 — vivid orange foil + gold trim, right foreground limb
+      { ...makeOrbitBasis([2.5, -0.15, 0.72], [-0.15, 0.9, -0.35]), speed: 0.11, rot: [0.25, 0.85, 0.18] as [number, number, number] },
+      // ICESat-2 — gleaming gold + amber, top horizon
+      { ...makeOrbitBasis([0.28, 2.08, 0.92], [1.0, -0.1, -0.25]), speed: -0.09, rot: [0.18, 0.45, -0.1] as [number, number, number] },
+      // CALIPSO — electric cobalt-violet wings, upper-left space
+      { ...makeOrbitBasis([-0.92, 1.88, 1.05], [0.9, 0.35, -0.25]), speed: 0.1, rot: [0.42, 0.55, 0.2] as [number, number, number] },
+      // TRMM — burnt-orange microwave body, lower-right limb
+      { ...makeOrbitBasis([1.68, -1.52, 0.95], [0.7, 0.6, -0.4]), speed: 0.085, rot: [-0.25, 0.95, 0.12] as [number, number, number] },
+      // GPM Core — gold + deep sapphire solar, mid-lower right rim
+      { ...makeOrbitBasis([-0.05, -2.02, 1.08], [1.0, 0.12, -0.3]), speed: 0.105, rot: [0.32, 0.3, -0.25] as [number, number, number] },
     ];
 
-    LANDING_FEATURED_MODELS.slice(0, 5).forEach((spec, idx) => {
+    const hslTmp = { h: 0, s: 0, l: 0 };
+    LANDING_FEATURED_MODELS.slice(0, 6).forEach((spec, idx) => {
       gltfLoader.load(
         spec.file,
         (gltf) => {
@@ -366,8 +409,54 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
               const mats = Array.isArray(child.material) ? child.material : [child.material];
               for (const m of mats) {
                 if (m instanceof THREE.MeshStandardMaterial) {
+                  const name = (m.name || "").toLowerCase();
                   m.side = THREE.DoubleSide;
-                  if (m.metalness > 0.7) m.metalness = 0.52;
+                  m.transparent = false;
+                  m.opacity = 1.0;
+
+                  if (spec.id === "iss") {
+                    m.envMapIntensity = 0.85;
+                    if (name.includes("shiny_panel") || name.includes("panel")) {
+                      // Iconic NASA copper-gold Kapton solar array wings
+                      m.color.setHex(0xe89b32);
+                      m.metalness = 0.58;
+                      m.roughness = 0.28;
+                      m.emissive.setHex(0x6b3a06);
+                      m.emissiveIntensity = 0.32;
+                    } else if (name === "white" || name.includes("white") || name.includes("foil_silver")) {
+                      m.color.setHex(0xeaf2ff);
+                      m.metalness = 0.2;
+                      m.roughness = 0.38;
+                    } else if (name.includes("olive") || name.includes("base_metal")) {
+                      m.color.setHex(0xc8a96e);
+                      m.metalness = 0.62;
+                      m.roughness = 0.34;
+                    }
+                  } else {
+                    m.envMapIntensity = m.metalness > 0.4 ? 1.15 : 0.72;
+                    const isSolar = name.includes("solar") || name.includes("array") || name.includes("wing");
+                    const isGold = name.includes("gold") || name.includes("foil") || name.includes("orange") || name.includes("bronze") || name.includes("microwave");
+                    if (isGold) {
+                      m.color.getHSL(hslTmp);
+                      m.color.setHSL(hslTmp.h, Math.max(0.72, Math.min(0.96, hslTmp.s * 1.35)), Math.max(0.46, Math.min(0.62, hslTmp.l)));
+                      m.metalness = 0.68;
+                      m.roughness = 0.28;
+                      m.emissive.copy(m.color);
+                      m.emissiveIntensity = 0.16;
+                    } else if (isSolar && !name.includes("trim")) {
+                      m.color.getHSL(hslTmp);
+                      m.color.setHSL(Math.max(0.58, Math.min(0.72, hslTmp.h || 0.63)), Math.max(0.72, Math.min(0.95, hslTmp.s * 1.35)), Math.max(0.32, Math.min(0.48, hslTmp.l)));
+                      m.metalness = 0.48;
+                      m.roughness = 0.26;
+                      m.emissive.setHex(0x0d3278);
+                      m.emissiveIntensity = 0.28;
+                    } else if (!m.map) {
+                      m.color.getHSL(hslTmp);
+                      if (hslTmp.s > 0.08) {
+                        m.color.setHSL(hslTmp.h, Math.min(0.95, hslTmp.s * 1.35 + 0.08), Math.max(0.28, Math.min(0.66, hslTmp.l)));
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -375,9 +464,10 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
 
           const pivot = new THREE.Group();
           pivot.add(obj);
+          const cfg = fleetConfigs[idx % fleetConfigs.length];
+          obj.rotation.set(...cfg.rot);
           fleetGroup.add(pivot);
-          const cfg = fleetConfigs[idx];
-          fleet.push({ pivot, mesh: obj, ...cfg });
+          fleet.push({ pivot, mesh: obj, u: cfg.u, v: cfg.v, radius: cfg.radius, speed: cfg.speed });
         },
         undefined,
         () => {}
@@ -476,17 +566,17 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
       earthGroup.rotation.y = -Math.PI * 0.94 + elapsed * 0.025 + p * 0.55;
       stars.rotation.y = elapsed * 0.004;
 
-      // Update fleet satellites
+      // Update fleet satellites smoothly along orthonormal tilted orbital arcs
       for (const f of fleet) {
-        const a = f.phase + elapsed * f.speed;
-        const x0 = f.radius * Math.cos(a);
-        const z0 = f.radius * Math.sin(a);
-        const y = z0 * Math.sin(f.inc);
-        const z1 = z0 * Math.cos(f.inc);
-        const x = x0 * Math.cos(f.raan) - z1 * Math.sin(f.raan);
-        const z = x0 * Math.sin(f.raan) + z1 * Math.cos(f.raan);
-        f.pivot.position.set(x, y, z);
-        f.mesh.rotation.y += reducedMotion ? 0 : 0.006;
+        const a = elapsed * f.speed;
+        const ca = Math.cos(a) * f.radius;
+        const sa = Math.sin(a) * f.radius;
+        f.pivot.position.set(
+          f.u.x * ca + f.v.x * sa,
+          f.u.y * ca + f.v.y * sa,
+          f.u.z * ca + f.v.z * sa
+        );
+        f.mesh.rotation.y += reducedMotion ? 0 : 0.005;
       }
 
       // Fade in debris field & fleet smoothly by scroll act (clean hero, rich debris act)
@@ -578,6 +668,8 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
       fallbackNight.dispose();
       atmosMat.dispose();
       limbMat.dispose();
+      envRT.dispose();
+      dracoLoader.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
