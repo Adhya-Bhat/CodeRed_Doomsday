@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { LANDING_FEATURED_MODELS } from "@/data/model-registry/satellites";
 import { buildProceduralDebrisField } from "@/lib/three/debris-geometry";
 
@@ -180,6 +181,8 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
 
     const ambient = new THREE.AmbientLight(0x1f2d42, 0.55);
     scene.add(ambient);
+    const hemi = new THREE.HemisphereLight(0xaad8ff, 0x264d7a, 0.9);
+    scene.add(hemi);
 
     // Deep starfield
     const starCount = 1400;
@@ -322,7 +325,10 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
     // Real NASA GLB satellite fleet (auto-normalized via Box3)
     const fleetGroup = new THREE.Group();
     scene.add(fleetGroup);
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("/draco/");
     const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
     interface FleetItem {
       pivot: THREE.Group;
       mesh: THREE.Object3D;
@@ -355,6 +361,17 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
           const s = spec.targetScale / maxDim;
           obj.scale.setScalar(s);
           obj.position.sub(center.multiplyScalar(s));
+          obj.traverse((child) => {
+            if (child instanceof THREE.Mesh) {
+              const mats = Array.isArray(child.material) ? child.material : [child.material];
+              for (const m of mats) {
+                if (m instanceof THREE.MeshStandardMaterial) {
+                  m.side = THREE.DoubleSide;
+                  if (m.metalness > 0.7) m.metalness = 0.52;
+                }
+              }
+            }
+          });
 
           const pivot = new THREE.Group();
           pivot.add(obj);

@@ -33,8 +33,8 @@ const DEBRIS_GLBS = [
 ];
 
 const ROCKET_GLB = { label: "Rocket Stage", file: "/models/debris/rocket-stage.glb", nativeDiag: 3.18 };
-const DEBRIS_TARGET_M = 4800;
-const ROCKET_TARGET_M = 7800;
+const DEBRIS_TARGET_M = 8500;
+const ROCKET_TARGET_M = 14000;
 
 // Lightweight NASA GLB pool for high-FPS multi-object rendering in Cesium
 const SAT_POOL = SATELLITE_MODELS.filter((m) => m.sizeMB <= 1.6);
@@ -240,8 +240,8 @@ export function CesiumMissionGlobe({
           ent.model = new C.ModelGraphics({
             uri: spec.file,
             scale: spec.cesiumScale,
-            minimumPixelSize: isInd ? 40 : isPriority ? 30 : spec.kind === "sat" ? 24 : spec.kind === "rocket" ? 20 : 16,
-            maximumScale: spec.cesiumScale * 4.5,
+            minimumPixelSize: isInd ? 68 : isPriority ? 52 : spec.kind === "sat" ? 42 : spec.kind === "rocket" ? 34 : 24,
+            maximumScale: spec.cesiumScale * 6.0,
             distanceDisplayCondition: isPriority ? undefined : nearCond,
             colorBlendMode: C.ColorBlendMode.MIX,
             colorBlendAmount: 0.0,
@@ -363,8 +363,8 @@ export function CesiumMissionGlobe({
         ent.model = new C.ModelGraphics({
           uri: spec.file,
           scale: spec.cesiumScale,
-          minimumPixelSize: 64,
-          maximumScale: spec.cesiumScale * 5.0,
+          minimumPixelSize: 96,
+          maximumScale: spec.cesiumScale * 7.0,
           show: layers.models3d,
         });
       }
@@ -378,7 +378,7 @@ export function CesiumMissionGlobe({
       }
       if (ent.model) {
         ent.model.show = layers.models3d;
-        ent.model.minimumPixelSize = 64;
+        ent.model.minimumPixelSize = 96;
         ent.model.distanceDisplayCondition = undefined;
       }
       ent.path = new C.PathGraphics({
