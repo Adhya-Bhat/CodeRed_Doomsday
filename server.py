@@ -8,6 +8,7 @@ import sys
 import threading
 
 from fastapi import Body, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -16,6 +17,18 @@ DATA = os.path.join(ROOT, "outputs", "demo")
 WEB = os.path.join(ROOT, "web")
 
 app = FastAPI(title="Indigenous SDA command server")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
 _job = {"running": False, "log": ""}
 
 
