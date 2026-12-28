@@ -16,9 +16,10 @@ interface Props {
   benchmark: BenchmarkData;
   esa: EsaSummaryData | null;
   anomaly: AnomalyTableData | null;
+  compact?: boolean;
 }
 
-export function BenchmarkCharts({ benchmark, esa, anomaly }: Props) {
+export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Props) {
   const agg = benchmark.aggregate;
   const full = agg.full ?? agg.fusion_pc_lidar;
 
@@ -38,24 +39,26 @@ export function BenchmarkCharts({ benchmark, esa, anomaly }: Props) {
     : [];
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-5 lg:grid-cols-2">
+    <div className={compact ? "space-y-4" : "space-y-6"}>
+      <div className={compact ? "grid grid-cols-1 gap-4" : "grid gap-5 lg:grid-cols-2"}>
         {/* Simulated false alerts comparison */}
-        <div className="rounded-lg border border-white/10 bg-[#0D131B]/90 p-5">
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-medium text-[#F2F5F7]">False Alerts per Day (Lower is Better)</h3>
-            <span className="font-mono-tech rounded border border-[#C8F36B]/30 bg-[#C8F36B]/10 px-2 py-0.5 text-[10px] text-[#C8F36B]">
+        <div className={compact ? "rounded-lg border border-white/10 bg-[#0D131B]/90 p-3.5" : "rounded-lg border border-white/10 bg-[#0D131B]/90 p-5"}>
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+            <h3 className={compact ? "text-xs font-medium text-[#F2F5F7]" : "text-sm font-medium text-[#F2F5F7]"}>
+              {compact ? "False Alerts / Day" : "False Alerts per Day (Lower is Better)"}
+            </h3>
+            <span className="font-mono-tech whitespace-nowrap rounded border border-[#C8F36B]/30 bg-[#C8F36B]/10 px-2 py-0.5 text-[10px] text-[#C8F36B]">
               SIM · SEEDS {benchmark.test_seeds.join(",")}
             </span>
           </div>
-          <p className="mb-4 text-xs text-[#93A2B1]">
-            4 held-out 24 h scenarios (~{benchmark.n_objects.toLocaleString()} objects/day). True miss ≥ 200 m counts as a false alert.
+          <p className="mb-3 text-[11px] text-[#93A2B1]">
+            4 held-out 24 h scenarios (~{benchmark.n_objects.toLocaleString()} obj/d). False alert = miss ≥ 200 m.
           </p>
-          <div className="h-[240px] w-full">
+          <div className={compact ? "h-[190px] w-full" : "h-[240px] w-full"}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={faData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(210,224,240,0.08)" vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: "#93A2B1", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="name" interval={0} tick={{ fill: "#93A2B1", fontSize: compact ? 9.5 : 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fill: "#5C6B7A", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip
                   cursor={{ fill: "rgba(255,255,255,0.04)" }}
@@ -79,21 +82,23 @@ export function BenchmarkCharts({ benchmark, esa, anomaly }: Props) {
 
         {/* Separate real ESA evaluation */}
         {esa && (
-          <div className="rounded-lg border border-white/10 bg-[#0D131B]/90 p-5">
-            <div className="mb-1 flex items-center justify-between gap-2">
-              <h3 className="text-sm font-medium text-[#F2F5F7]">Real-World ESA Check · F2 Score</h3>
-              <span className="font-mono-tech rounded border border-[#69D8EA]/30 bg-[#69D8EA]/10 px-2 py-0.5 text-[10px] text-[#69D8EA]">
+          <div className={compact ? "rounded-lg border border-white/10 bg-[#0D131B]/90 p-3.5" : "rounded-lg border border-white/10 bg-[#0D131B]/90 p-5"}>
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+              <h3 className={compact ? "text-xs font-medium text-[#F2F5F7]" : "text-sm font-medium text-[#F2F5F7]"}>
+                {compact ? "Real ESA Check · F2" : "Real-World ESA Check · F2 Score"}
+              </h3>
+              <span className="font-mono-tech whitespace-nowrap rounded border border-[#69D8EA]/30 bg-[#69D8EA]/10 px-2 py-0.5 text-[10px] text-[#69D8EA]">
                 SEPARATE DOMAIN
               </span>
             </div>
-            <p className="mb-4 text-xs text-[#93A2B1]">
-              Held-out {esa.test_events.toLocaleString()} real events (2015–2019, {esa.test_high} high risk, ≥2 d before TCA). Never pooled with simulation.
+            <p className="mb-3 text-[11px] text-[#93A2B1]">
+              Held-out {esa.test_events.toLocaleString()} real events (2015–2019, {esa.test_high} high risk). Never pooled with simulation.
             </p>
-            <div className="h-[240px] w-full">
+            <div className={compact ? "h-[190px] w-full" : "h-[240px] w-full"}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={esaData} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(210,224,240,0.08)" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fill: "#93A2B1", fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="name" interval={0} tick={{ fill: "#93A2B1", fontSize: compact ? 9.5 : 11 }} axisLine={false} tickLine={false} />
                   <YAxis domain={[0, 1]} tick={{ fill: "#5C6B7A", fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip
                     cursor={{ fill: "rgba(255,255,255,0.04)" }}
@@ -135,7 +140,7 @@ export function BenchmarkCharts({ benchmark, esa, anomaly }: Props) {
               162 SIMULATED BURNS
             </span>
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 lg:grid-cols-9">
+          <div className={compact ? "grid grid-cols-3 gap-1.5" : "grid grid-cols-3 gap-2 sm:grid-cols-3 lg:grid-cols-9"}>
             {anomaly.rows.map((r) => {
               const rate = r.detected / r.burns;
               const tone =

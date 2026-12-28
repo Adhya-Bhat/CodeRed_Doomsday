@@ -243,29 +243,31 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
       () => {}
     );
 
-    // Soft cinema-grade Rayleigh atmospheric Fresnel rim
+    // Soft photographic outer-edge Rayleigh atmosphere (ZERO hard donut ring!)
+    // On a BackSide sphere, vNormal points inward; -dot(vNormal, viewDir) is 0.0 at the outer limb
+    // and peaks near Earth's horizon, so pow() fades invisibly to 0 at the outer silhouette.
     const atmosMat = new THREE.ShaderMaterial({
       uniforms: {
-        uColor: { value: new THREE.Color(0x4ea8ff) },
+        uColor: { value: new THREE.Color(0x63b8ff) },
       },
       vertexShader: `
         varying vec3 vNormal;
-        varying vec3 vViewPos;
+        varying vec3 vViewDir;
         void main() {
           vNormal = normalize(normalMatrix * normal);
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          vViewPos = -mv.xyz;
+          vViewDir = normalize(-mv.xyz);
           gl_Position = projectionMatrix * mv;
         }
       `,
       fragmentShader: `
         uniform vec3 uColor;
         varying vec3 vNormal;
-        varying vec3 vViewPos;
+        varying vec3 vViewDir;
         void main() {
-          float rim = clamp(0.64 - dot(vNormal, normalize(vViewPos)), 0.0, 1.0);
-          float glow = pow(rim, 4.4) * 1.35;
-          gl_FragColor = vec4(uColor, clamp(glow, 0.0, 0.72));
+          float inward = clamp(-dot(vNormal, vViewDir), 0.0, 1.0);
+          float alpha = pow(inward, 5.2) * 0.85;
+          gl_FragColor = vec4(uColor, alpha);
         }
       `,
       blending: THREE.AdditiveBlending,
@@ -273,8 +275,37 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
       transparent: true,
       depthWrite: false,
     });
-    const atmos = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.11, 64, 64), atmosMat);
+    const atmos = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.18, 64, 64), atmosMat);
     earthGroup.add(atmos);
+
+    // Subtle crisp inner horizon haze on FrontSide
+    const limbMat = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(0x7fd4ff) } },
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vViewDir = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          float fres = pow(clamp(1.0 - max(dot(vNormal, vViewDir), 0.0), 0.0, 1.0), 4.0);
+          gl_FragColor = vec4(uColor, fres * 0.48);
+        }
+      `,
+      blending: THREE.AdditiveBlending,
+      side: THREE.FrontSide,
+      transparent: true,
+      depthWrite: false,
+    });
+    earthGroup.add(new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.004, 64, 64), limbMat));
 
     // Orbital shell rings
     const orbitsGroup = new THREE.Group();
@@ -337,7 +368,7 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
     });
 
     // Procedural orbital debris + separately classified natural micrometeoroids
-    const debris = buildProceduralDebrisField(2.62);
+    const debris = buildProceduralDebrisField(2.42);
     scene.add(debris.group);
 
     // Collision encounter pair + 3-sigma covariance ellipsoid
@@ -441,53 +472,74 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
         f.mesh.rotation.y += reducedMotion ? 0 : 0.006;
       }
 
-      // Fade in debris field & fleet smoothly by scroll act
-      const orbitFade = 0.25 + smoothstep(0.04, 0.2, p) * 0.75;
+      // Fade in debris field & fleet smoothly by scroll act (clean hero, rich debris act)
+      const orbitFade = 0.28 + smoothstep(0.05, 0.22, p) * 0.72;
       orbitsGroup.children.forEach((c, idx) => {
         const m = (c as THREE.Line).material as THREE.LineBasicMaterial;
         m.opacity = orbitSpecs[idx][4] * orbitFade;
       });
-      debris.group.visible = p > 0.14;
+      debris.group.visible = p > 0.14 && p < 0.74;
       if (debris.group.visible) debris.update(elapsed);
-      sensorGroup.visible = p > 0.42;
+      sensorGroup.visible = p > 0.44 && p < 0.88;
 
-      // Collision encounter act (0.35 -> 0.58)
-      const encVis = smoothstep(0.32, 0.42, p) * (1 - smoothstep(0.62, 0.72, p));
+      // Collision encounter act STRICTLY during Section 04-05 (0.40 -> 0.64), NOT during Debris!
+      const encVis = smoothstep(0.39, 0.46, p) * (1 - smoothstep(0.63, 0.70, p));
       covMat.opacity = encVis * 0.52;
       hbrMat.opacity = encVis * 0.95;
       satAMat.opacity = encVis * 0.9;
       satBMat.opacity = encVis * 0.9;
 
-      // Sensor beams act (0.48 -> 0.80)
-      const sensVis = smoothstep(0.46, 0.56, p) * (1 - smoothstep(0.84, 0.94, p));
+      // Sensor beams act (0.48 -> 0.82)
+      const sensVis = smoothstep(0.47, 0.54, p) * (1 - smoothstep(0.80, 0.88, p));
       for (const m of beamMats) {
-        (m as THREE.LineBasicMaterial).opacity = sensVis * 0.55;
+        (m as THREE.LineBasicMaterial).opacity = sensVis * 0.62;
       }
       // LiDAR retasking pulse shrinks uncertainty ellipsoid visually
-      const lidarVis = smoothstep(0.56, 0.64, p) * (1 - smoothstep(0.76, 0.84, p));
+      const lidarVis = smoothstep(0.55, 0.62, p) * (1 - smoothstep(0.75, 0.82, p));
       if (lidarBeamMat) {
-        lidarBeamMat.opacity = Math.max(sensVis * 0.5, lidarVis * 0.95);
+        lidarBeamMat.opacity = Math.max(sensVis * 0.55, lidarVis * 0.95);
       }
       const shrink = 1 - lidarVis * 0.72;
       covEllipsoid.scale.set(1.65 * shrink, 0.65 * shrink, 0.8 * shrink);
 
-      // Camera choreography across narrative acts
+      // Camera choreography — fit FULL Earth cleanly on desktop AND narrow mobile aspect!
+      const aspect = camera.aspect || 1.6;
+      const isNarrow = aspect < 0.85;
+      const heroZ = isNarrow ? 10.6 : 6.95;
+      const endZ = isNarrow ? 11.2 : 7.35;
+
       if (p < 0.22) {
         const t = smoothstep(0, 0.22, p);
-        targetCamPos.set(THREE.MathUtils.lerp(0.0, 1.35, t), THREE.MathUtils.lerp(0.4, 0.85, t), THREE.MathUtils.lerp(5.9, 4.45, t));
-        targetLook.set(THREE.MathUtils.lerp(0, -0.35, t), 0, 0);
+        targetCamPos.set(
+          THREE.MathUtils.lerp(isNarrow ? 0.0 : 0.4, isNarrow ? 0.0 : 1.4, t),
+          THREE.MathUtils.lerp(0.25, 0.7, t),
+          THREE.MathUtils.lerp(heroZ, isNarrow ? 9.4 : 5.4, t)
+        );
+        targetLook.set(THREE.MathUtils.lerp(isNarrow ? 0 : -0.45, isNarrow ? 0 : -0.35, t), 0, 0);
       } else if (p < 0.42) {
         const t = smoothstep(0.22, 0.42, p);
-        targetCamPos.set(THREE.MathUtils.lerp(1.35, 2.3, t), THREE.MathUtils.lerp(0.85, 1.25, t), THREE.MathUtils.lerp(4.45, 3.85, t));
-        targetLook.set(THREE.MathUtils.lerp(-0.35, 0.55, t), THREE.MathUtils.lerp(0, 0.35, t), THREE.MathUtils.lerp(0, 0.7, t));
+        targetCamPos.set(
+          THREE.MathUtils.lerp(isNarrow ? 0.0 : 1.4, isNarrow ? 0.0 : 2.1, t),
+          THREE.MathUtils.lerp(0.7, 1.05, t),
+          THREE.MathUtils.lerp(isNarrow ? 9.4 : 5.4, isNarrow ? 9.0 : 4.7, t)
+        );
+        targetLook.set(THREE.MathUtils.lerp(isNarrow ? 0 : -0.35, isNarrow ? 0 : 0.45, t), THREE.MathUtils.lerp(0, 0.25, t), THREE.MathUtils.lerp(0, 0.5, t));
       } else if (p < 0.64) {
         const t = smoothstep(0.42, 0.64, p);
-        targetCamPos.set(THREE.MathUtils.lerp(2.3, -1.65, t), THREE.MathUtils.lerp(1.25, 0.95, t), THREE.MathUtils.lerp(3.85, 4.2, t));
-        targetLook.set(THREE.MathUtils.lerp(0.55, 0.2, t), THREE.MathUtils.lerp(0.35, 0.15, t), THREE.MathUtils.lerp(0.7, 0.2, t));
+        targetCamPos.set(
+          THREE.MathUtils.lerp(isNarrow ? 0.0 : 2.1, isNarrow ? 0.0 : -1.5, t),
+          THREE.MathUtils.lerp(1.05, 0.85, t),
+          THREE.MathUtils.lerp(isNarrow ? 9.0 : 4.7, isNarrow ? 9.4 : 5.1, t)
+        );
+        targetLook.set(THREE.MathUtils.lerp(isNarrow ? 0 : 0.45, isNarrow ? 0 : 0.15, t), THREE.MathUtils.lerp(0.25, 0.1, t), THREE.MathUtils.lerp(0.5, 0.15, t));
       } else {
         const t = smoothstep(0.64, 1.0, p);
-        targetCamPos.set(THREE.MathUtils.lerp(-1.65, 0.0, t), THREE.MathUtils.lerp(0.95, 0.65, t), THREE.MathUtils.lerp(4.2, 6.45, t));
-        targetLook.set(THREE.MathUtils.lerp(0.2, 0, t), THREE.MathUtils.lerp(0.15, 0, t), 0);
+        targetCamPos.set(
+          THREE.MathUtils.lerp(isNarrow ? 0.0 : -1.5, 0.0, t),
+          THREE.MathUtils.lerp(0.85, 0.55, t),
+          THREE.MathUtils.lerp(isNarrow ? 9.4 : 5.1, endZ, t)
+        );
+        targetLook.set(THREE.MathUtils.lerp(isNarrow ? 0 : 0.15, 0, t), THREE.MathUtils.lerp(0.1, 0, t), 0);
       }
 
       camera.position.lerp(targetCamPos, 0.065);
@@ -508,6 +560,7 @@ export function OrbitalScene({ scrollProgressRef, reducedMotion = false }: Props
       fallbackDay.dispose();
       fallbackNight.dispose();
       atmosMat.dispose();
+      limbMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

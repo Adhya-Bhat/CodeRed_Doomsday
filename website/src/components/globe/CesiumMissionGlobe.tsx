@@ -26,25 +26,35 @@ interface Props {
 const CESIUM_CDN = "https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/";
 
 const DEBRIS_GLBS = [
-  { label: "Aluminum Shard", file: "/models/debris/aluminum-shard.glb" },
-  { label: "Solar Fragment", file: "/models/debris/solar-fragment.glb" },
-  { label: "Structural Beam", file: "/models/debris/structural-beam.glb" },
-  { label: "MLI Foil", file: "/models/debris/mli-foil.glb" },
+  { label: "Aluminum Shard", file: "/models/debris/aluminum-shard.glb", nativeDiag: 2.99 },
+  { label: "Solar Fragment", file: "/models/debris/solar-fragment.glb", nativeDiag: 3.34 },
+  { label: "Structural Beam", file: "/models/debris/structural-beam.glb", nativeDiag: 3.76 },
+  { label: "MLI Foil", file: "/models/debris/mli-foil.glb", nativeDiag: 2.05 },
 ];
 
-const ROCKET_GLB = { label: "Rocket Stage", file: "/models/debris/rocket-stage.glb" };
+const ROCKET_GLB = { label: "Rocket Stage", file: "/models/debris/rocket-stage.glb", nativeDiag: 3.18 };
+const DEBRIS_TARGET_M = 4800;
+const ROCKET_TARGET_M = 7800;
 
 // Lightweight NASA GLB pool for high-FPS multi-object rendering in Cesium
 const SAT_POOL = SATELLITE_MODELS.filter((m) => m.sizeMB <= 1.6);
 
-export function assignModelSpec(name: string, idx: number): { label: string; file: string; kind: "sat" | "debris" | "rocket" } {
+export function assignModelSpec(
+  name: string,
+  idx: number
+): { label: string; file: string; kind: "sat" | "debris" | "rocket"; cesiumScale: number } {
   const n = name || "";
   if (n.startsWith("DEB-")) {
     const d = DEBRIS_GLBS[Math.abs(idx) % DEBRIS_GLBS.length];
-    return { ...d, kind: "debris" };
+    return { label: d.label, file: d.file, kind: "debris", cesiumScale: DEBRIS_TARGET_M / d.nativeDiag };
   }
   if (n.startsWith("R/B-")) {
-    return { ...ROCKET_GLB, kind: "rocket" };
+    return {
+      label: ROCKET_GLB.label,
+      file: ROCKET_GLB.file,
+      kind: "rocket",
+      cesiumScale: ROCKET_TARGET_M / ROCKET_GLB.nativeDiag,
+    };
   }
   if (n.startsWith("IND-")) {
     const indPool = [
@@ -55,11 +65,11 @@ export function assignModelSpec(name: string, idx: number): { label: string; fil
       SATELLITE_MODELS.find((m) => m.id === "calipso")!,
     ].filter(Boolean);
     const s = indPool[Math.abs(idx) % indPool.length];
-    return { label: s.name, file: s.file, kind: "sat" };
+    return { label: s.name, file: s.file, kind: "sat", cesiumScale: s.cesiumScale };
   }
   const pool = SAT_POOL.length ? SAT_POOL : SATELLITE_MODELS;
   const s = pool[Math.abs(idx) % pool.length];
-  return { label: s.name, file: s.file, kind: "sat" };
+  return { label: s.name, file: s.file, kind: "sat", cesiumScale: s.cesiumScale };
 }
 
 declare global {
@@ -156,9 +166,10 @@ export function CesiumMissionGlobe({
           sourceLabel = "Cesium ion · World Imagery";
         }
 
-        const baseLayer = C.ImageryLayer.fromProviderAsync(
-          C.TileMapServiceImageryProvider.fromUrl(C.buildModuleUrl("Assets/Textures/NaturalEarthII"))
+        const tmsProvider = await C.TileMapServiceImageryProvider.fromUrl(
+          C.buildModuleUrl("Assets/Textures/NaturalEarthII")
         );
+        const baseLayer = new C.ImageryLayer(tmsProvider);
 
         const viewer = new C.Viewer(el, {
           baseLayer,
@@ -197,30 +208,41 @@ export function CesiumMissionGlobe({
         if (cancelled) return;
         dsRef.current = ds;
 
-        // Attach REAL 3-D GLB models to EVERY satellite, debris piece, and rocket body!
-        // Uses smart distanceDisplayCondition for crisp 60 FPS overview + full 3D meshes up close.
+        // Attach exact-normalized REAL 3-D GLB models selectively for instant globe startup & 60 FPS:
+        //   - ALL IND-* protected assets (always visible 3D GLB)
+        //   - ALL ALERT / WATCH encounter objects (always ready in 3D)
+        //   - Representative LEO background swarm (every 10th object, visible within 1.2e7 m)
+        //   - Any other clicked/selected object dynamically upgrades to its real GLB on focus!
         const entities = ds.entities.values as any[];
-        const debrisCond = new C.DistanceDisplayCondition(0, 1.4e7);
-        const satCond = new C.DistanceDisplayCondition(0, 1.1e7);
+        const nearCond = new C.DistanceDisplayCondition(0, 1.25e7);
+        const priorityIdx = new Set<number>();
+        for (const ev of eventsRef.current) {
+          if (ev.status !== "CLEAR") {
+            priorityIdx.add(ev.i);
+            priorityIdx.add(ev.j);
+          }
+        }
+
         for (const ent of entities) {
           const id = String(ent.id || "");
           if (!id.startsWith("obj-")) continue;
           const idx = Number(id.slice(4)) || 0;
           const name = String(ent.name || "");
-          const spec = assignModelSpec(name, idx);
           const isInd = name.startsWith("IND-");
+          const isPriority = isInd || priorityIdx.has(idx);
+          const isSampled = idx % 10 === 0;
+          if (!isPriority && !isSampled) continue;
 
-          // Subtle physical orientation along velocity vector when available
+          const spec = assignModelSpec(name, idx);
           if (ent.position && !ent.orientation) {
             ent.orientation = new C.VelocityOrientationProperty(ent.position);
           }
-
           ent.model = new C.ModelGraphics({
             uri: spec.file,
-            minimumPixelSize: isInd ? 42 : spec.kind === "sat" ? 26 : spec.kind === "rocket" ? 24 : 18,
-            maximumScale: spec.kind === "debris" ? 6500 : spec.kind === "rocket" ? 9000 : 12000,
-            scale: spec.kind === "debris" ? 450 : spec.kind === "rocket" ? 700 : 900,
-            distanceDisplayCondition: isInd ? undefined : spec.kind === "sat" ? satCond : debrisCond,
+            scale: spec.cesiumScale,
+            minimumPixelSize: isInd ? 40 : isPriority ? 30 : spec.kind === "sat" ? 24 : spec.kind === "rocket" ? 20 : 16,
+            maximumScale: spec.cesiumScale * 4.5,
+            distanceDisplayCondition: isPriority ? undefined : nearCond,
             colorBlendMode: C.ColorBlendMode.MIX,
             colorBlendAmount: 0.0,
             show: true,
@@ -329,21 +351,34 @@ export function CesiumMissionGlobe({
 
     (
       [
-        [a, C.Color.WHITE],
-        [b, col],
-      ] as Array<[any, any]>
-    ).forEach(([ent, c]) => {
+        [a, C.Color.WHITE, selectedEvent.name_i, selectedEvent.i],
+        [b, col, selectedEvent.name_j, selectedEvent.j],
+      ] as Array<[any, any, string, number]>
+    ).forEach(([ent, c, objName, objIdx]) => {
+      const spec = assignModelSpec(objName, objIdx);
+      if (!ent.model) {
+        if (ent.position && !ent.orientation) {
+          ent.orientation = new C.VelocityOrientationProperty(ent.position);
+        }
+        ent.model = new C.ModelGraphics({
+          uri: spec.file,
+          scale: spec.cesiumScale,
+          minimumPixelSize: 64,
+          maximumScale: spec.cesiumScale * 5.0,
+          show: layers.models3d,
+        });
+      }
       const prevModel = ent.model
         ? { minPx: ent.model.minimumPixelSize, ddc: ent.model.distanceDisplayCondition }
         : null;
       if (ent.point) {
         highlightRef.current.push({ ent, px: ent.point.pixelSize, col: ent.point.color, prevModel });
-        ent.point.pixelSize = 7;
+        ent.point.pixelSize = 6;
         ent.point.color = c;
       }
       if (ent.model) {
         ent.model.show = layers.models3d;
-        ent.model.minimumPixelSize = 78;
+        ent.model.minimumPixelSize = 64;
         ent.model.distanceDisplayCondition = undefined;
       }
       ent.path = new C.PathGraphics({

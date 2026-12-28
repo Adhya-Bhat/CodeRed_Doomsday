@@ -240,10 +240,10 @@ export default function MissionControlPage() {
           </div>
         </section>
 
-        {/* RIGHT INTELLIGENCE PANEL (Resizable left border!) */}
+        {/* RIGHT INTELLIGENCE PANEL (Resizable on desktop, full width on mobile!) */}
         <aside
-          style={{ width: rightWidth }}
-          className="hairline-l relative flex max-w-full flex-col overflow-hidden bg-[#070A0F]"
+          style={{ ["--right-w" as string]: `${rightWidth}px` }}
+          className="hairline-l relative flex w-full flex-col overflow-hidden bg-[#070A0F] lg:w-[var(--right-w)]"
         >
           <div
             onPointerDown={(e) => {
@@ -519,7 +519,7 @@ export default function MissionControlPage() {
             {/* TAB: BENCHMARKS */}
             {bundle && tab === "bench" && (
               <div className="space-y-4">
-                <BenchmarkCharts benchmark={bundle.benchmark} esa={bundle.esa} anomaly={bundle.anomaly} />
+                <BenchmarkCharts compact benchmark={bundle.benchmark} esa={bundle.esa} anomaly={bundle.anomaly} />
               </div>
             )}
 

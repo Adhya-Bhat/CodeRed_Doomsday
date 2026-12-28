@@ -78,8 +78,16 @@ export function EncounterPlaneSvg({ state, hbrM = 20, width = 280, height = 220,
       <line x1={cx} y1={cy} x2={mx} y2={my} stroke="#93A2B1" strokeDasharray="3 3" strokeWidth={1} />
 
       {/* 20 m combined hard-body collision zone */}
-      <circle cx={cx} cy={cy} r={Math.max(hbrM * k, 2.6)} fill="rgba(255, 98, 106, 0.32)" stroke="#FF626A" strokeWidth={1.2} />
+      <circle cx={cx} cy={cy} r={Math.max(hbrM * k, 2.6)} fill="rgba(255, 98, 106, 0.30)" stroke="#FF626A" strokeWidth={1.2} />
       <circle cx={mx} cy={my} r={2.8} fill="#F2F5F7" />
+
+      {/* Clean non-overlapping pill label positioned above the HBR ring */}
+      <g transform={`translate(${cx}, ${Math.max(24, cy - Math.max(hbrM * k, 3) - 18)})`}>
+        <rect x={-30} y={-9} width={60} height={15} rx={3} fill="rgba(8,12,18,0.88)" stroke="rgba(255,98,106,0.4)" strokeWidth={0.8} />
+        <text x={0} y={1.5} textAnchor="middle" fill="#FF626A" fontSize={9} fontFamily="var(--font-mono), monospace">
+          {Math.round(hbrM)} m HBR
+        </text>
+      </g>
 
       {/* Scale bar */}
       <line x1={12} y1={height - 14} x2={12 + tick * k} y2={height - 14} stroke="#93A2B1" strokeWidth={1.5} />
@@ -88,9 +96,6 @@ export function EncounterPlaneSvg({ state, hbrM = 20, width = 280, height = 220,
       </text>
       <text x={width - 10} y={16} textAnchor="end" fill="#5C6B7A" fontSize={9.5} fontFamily="var(--font-mono), monospace">
         ENCOUNTER PLANE
-      </text>
-      <text x={cx + 7} y={cy + 14} fill="#FF626A" fontSize={9.5} fontFamily="var(--font-mono), monospace">
-        {Math.round(hbrM)} m HBR
       </text>
     </svg>
   );

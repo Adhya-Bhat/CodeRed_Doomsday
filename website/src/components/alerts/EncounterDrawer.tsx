@@ -56,16 +56,16 @@ export function EncounterDrawer({
   const [pos, setPos] = useState({ x: 224, y: 120 });
   const dragRef = useRef<{ kind: "move" | "resize"; startX: number; startY: number; origX: number; origY: number; origW: number; origH: number } | null>(null);
 
-  // Keep drawer anchored cleanly inside viewport on mount
+  // Keep drawer anchored cleanly clear of the bottom Cesium clock dial & timeline!
   useEffect(() => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const startW = vw < 768 ? Math.min(vw - 24, 340) : 360;
-    const startH = Math.min(vh - 180, 390);
+    const startW = vw < 768 ? Math.min(vw - 24, 340) : 372;
+    const startH = Math.min(Math.max(360, vh - 250), 500);
     setSize({ w: startW, h: startH });
     setPos({
-      x: vw < 1024 ? 12 : 224,
-      y: Math.max(118, vh - startH - 58),
+      x: vw < 1024 ? 12 : 218,
+      y: vw < 1024 ? 76 : 120,
     });
   }, []);
 

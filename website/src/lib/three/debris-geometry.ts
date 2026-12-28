@@ -88,13 +88,40 @@ function createMeteoroidGeometry(rng: () => number): THREE.BufferGeometry {
  * Generates an orbital shell of distinct artificial debris + separately classified natural micrometeoroids.
  * Positions and visual scale are ILLUSTRATIVE (exaggerated for legibility in the / scroll story).
  */
+function createSolarCellTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#16356b";
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = "#7cb4f5";
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 128; i += 32) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, 128);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(128, i);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2);
+  return tex;
+}
+
 export function buildProceduralDebrisField(
-  shellRadius = 2.62,
+  shellRadius = 2.42,
   seed = 20261228
 ): DebrisClusterResult {
   const rng = mulberry32(seed);
   const group = new THREE.Group();
   group.name = "procedural-debris-field";
+  const solarTex = createSolarCellTexture();
 
   const specs: Array<{
     cls: DebrisClass;
@@ -108,57 +135,58 @@ export function buildProceduralDebrisField(
       count: 140,
       geometry: createShardGeometry(rng),
       material: new THREE.MeshStandardMaterial({
-        color: 0xbac4cf,
+        color: 0xc2ccd6,
         metalness: 0.88,
         roughness: 0.34,
       }),
-      scaleRange: [0.5, 1.35],
+      scaleRange: [0.24, 0.58],
     },
     {
       cls: "solar-fragment",
       count: 85,
       geometry: createSolarFragmentGeometry(),
       material: new THREE.MeshStandardMaterial({
-        color: 0x1e3a66,
-        emissive: 0x091324,
-        metalness: 0.78,
-        roughness: 0.22,
+        map: solarTex,
+        color: 0x3b6cb8,
+        emissive: 0x0a1c38,
+        metalness: 0.72,
+        roughness: 0.24,
       }),
-      scaleRange: [0.55, 1.3],
+      scaleRange: [0.26, 0.56],
     },
     {
       cls: "structural-beam",
       count: 75,
       geometry: createBeamGeometry(),
       material: new THREE.MeshStandardMaterial({
-        color: 0x626c77,
+        color: 0x76828f,
         metalness: 0.82,
-        roughness: 0.48,
+        roughness: 0.44,
       }),
-      scaleRange: [0.5, 1.25],
+      scaleRange: [0.24, 0.54],
     },
     {
       cls: "fastener",
       count: 120,
       geometry: createFastenerGeometry(),
       material: new THREE.MeshStandardMaterial({
-        color: 0xd4dde6,
+        color: 0xd8e1ea,
         metalness: 0.92,
-        roughness: 0.26,
+        roughness: 0.24,
       }),
-      scaleRange: [0.45, 1.1],
+      scaleRange: [0.26, 0.55],
     },
     {
       cls: "mli-foil",
       count: 65,
       geometry: createFoilGeometry(rng),
       material: new THREE.MeshStandardMaterial({
-        color: 0xcfa54c,
+        color: 0xd5a846,
         metalness: 0.9,
         roughness: 0.28,
         side: THREE.DoubleSide,
       }),
-      scaleRange: [0.5, 1.15],
+      scaleRange: [0.24, 0.52],
     },
     {
       // Natural micrometeoroids — visually & semantically distinct from artificial debris
@@ -166,11 +194,11 @@ export function buildProceduralDebrisField(
       count: 55,
       geometry: createMeteoroidGeometry(rng),
       material: new THREE.MeshStandardMaterial({
-        color: 0x6e6257,
+        color: 0x7f7061,
         metalness: 0.08,
         roughness: 0.92,
       }),
-      scaleRange: [0.5, 1.2],
+      scaleRange: [0.26, 0.54],
     },
   ];
 
@@ -248,6 +276,7 @@ export function buildProceduralDebrisField(
   update(0);
 
   const dispose = () => {
+    solarTex.dispose();
     for (const s of specs) {
       s.geometry.dispose();
       s.material.dispose();

@@ -104,11 +104,19 @@ export default function ExperiencePage() {
 
       <main className="relative z-10">
         {/* SECTION 1 — CINEMATIC EARTH HERO */}
-        <section className="flex min-h-screen flex-col justify-end px-6 pt-28 pb-16 lg:px-14 lg:pb-20">
-          <div className="max-w-3xl">
-            <div className="font-mono-tech mb-4 inline-flex items-center gap-2 rounded-full border border-[#C8F36B]/30 bg-[#070A0F]/65 px-3 py-1 text-[11px] tracking-[0.1em] text-[#C8F36B] backdrop-blur-md">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C8F36B]" />
-              {bundle?.mode === "live-api" ? "LIVE API CONNECTED" : "VERIFIED SIMULATION SNAPSHOT · 2026-12-28"}
+        <section className="relative flex min-h-screen flex-col justify-end px-6 pt-28 pb-16 lg:px-14 lg:pb-20">
+          {/* Subtle contrast scrim for text legibility over bright planetary imagery (especially mobile) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(to_top,rgba(5,7,11,0.88)_0%,rgba(5,7,11,0.48)_44%,transparent_76%),linear-gradient(to_right,rgba(5,7,11,0.74)_0%,transparent_58%)]"
+          />
+          <div className="relative z-10 max-w-3xl">
+            <div className="font-mono-tech mb-4 inline-flex items-center gap-2 rounded-full border border-[#C8F36B]/30 bg-[#070A0F]/75 px-3 py-1 text-[10.5px] tracking-[0.09em] text-[#C8F36B] backdrop-blur-md">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C8F36B]" />
+              <span className="whitespace-nowrap">
+                {bundle?.mode === "live-api" ? "LIVE API" : "SNAPSHOT · 2026-12-28"}
+              </span>
+              <span className="hidden whitespace-nowrap sm:inline">· VERIFIED SIMULATION</span>
             </div>
             <h1 className="text-[clamp(2.6rem,6vw,5.1rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-[#F2F5F7]">
               Protecting the
@@ -135,7 +143,7 @@ export default function ExperiencePage() {
             </div>
           </div>
 
-          <div className="mt-12 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-[#93A2B1]">
+          <div className="relative z-10 mt-12 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-[#93A2B1]">
             <div className="font-mono-tech flex flex-wrap gap-6">
               <span>TEAM DOOMSDAY · SAHASRANSHU</span>
               <span>{bundle ? `${bundle.meta.n_objects.toLocaleString()} TRACKED OBJECTS` : "1,273 TRACKED OBJECTS"}</span>
@@ -193,17 +201,17 @@ export default function ExperiencePage() {
               Selected spacecraft render directly in the 3-D scene from your local library (12.64 MB web-fast
               subset; full 32-file archive preserved untouched). Visual scale is exaggerated for clarity.
             </p>
-            <div className="mt-5 grid max-h-[300px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+            <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {SATELLITE_MODELS.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded border border-white/10 bg-[#070A0F]/65 px-3 py-2.5 transition-colors hover:border-[#C8F36B]/40"
+                  className="rounded border border-white/10 bg-[#070A0F]/70 px-3 py-2 transition-colors hover:border-[#C8F36B]/40"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#F2F5F7]">{m.name}</span>
-                    <span className="font-mono-tech text-[10px] text-[#5C6B7A]">{m.sizeMB.toFixed(2)} MB</span>
+                    <span className="truncate text-[11.5px] font-medium text-[#F2F5F7]">{m.name}</span>
+                    <span className="font-mono-tech shrink-0 text-[9.5px] text-[#5C6B7A]">{m.sizeMB.toFixed(2)}M</span>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#93A2B1]">{m.orbitClass}</div>
+                  <div className="mt-0.5 truncate text-[10px] text-[#93A2B1]">{m.orbitClass}</div>
                 </div>
               ))}
             </div>
@@ -427,7 +435,7 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 10 & 11 — METHODOLOGY & WHAT WE HAVE BUILT */}
-        <section id="achievements" className="bg-[#070A0F]/95 px-6 py-24 lg:px-14">
+        <section id="achievements" className="bg-[#070A0F]/95 px-6 pt-24 pb-28 lg:px-14">
           <div className="mx-auto max-w-6xl">
             <div className="font-mono-tech text-[11px] tracking-[0.14em] text-[#69D8EA]">
               09–10 · ENGINEERING METHODOLOGY & STATUS
@@ -509,7 +517,7 @@ export default function ExperiencePage() {
         </section>
 
         {/* SECTION 12 — MISSION CONTROL CTA */}
-        <section className="flex min-h-[72vh] flex-col items-center justify-center px-6 py-24 text-center">
+        <section className="flex min-h-[82vh] flex-col items-center justify-center px-6 py-28 text-center">
           <div className="panel-glass max-w-2xl rounded-2xl px-8 py-12 lg:px-14">
             <div className="font-mono-tech inline-flex items-center gap-2 text-[11px] tracking-[0.16em] text-[#C8F36B]">
               <Radar className="h-3.5 w-3.5" />

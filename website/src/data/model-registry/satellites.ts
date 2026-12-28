@@ -9,11 +9,19 @@ export interface SatelliteModelSpec {
   featuredOnLanding?: boolean;
   /** Target bounding diameter inside normalized Three.js hero rig (scene units). */
   targetScale: number;
+  /** Measured raw GLB bounding-box diagonal (from binary glTF POSITION accessors). */
+  nativeDiag: number;
+  /** Exact multiplier so every NASA GLB renders at consistent apparent size in CesiumJS. */
+  cesiumScale: number;
 }
+
+const CESIUM_SAT_DIAM_M = 12000;
+const normScale = (diag: number) => Number((CESIUM_SAT_DIAM_M / diag).toFixed(6));
 
 /**
  * Curated web-optimized subset of 18 real NASA GLB models copied from C:\Users\abhid\Downloads\3d models.
  * Total transfer: 12.64 MB (originals remain untouched; 42.4 MB ISS and USDZ assets documented in ASSET_INVENTORY.md).
+ * Every model carries its measured nativeDiag so apparent size stays consistent across Three.js and CesiumJS.
  */
 export const SATELLITE_MODELS: SatelliteModelSpec[] = [
   {
@@ -25,7 +33,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     mission: "Synthetic aperture radar Earth observation",
     orbitClass: "Sun-synchronous LEO",
     featuredOnLanding: true,
-    targetScale: 0.42,
+    targetScale: 0.36,
+    nativeDiag: 168.31,
+    cesiumScale: normScale(168.31),
   },
   {
     id: "sentinel-6",
@@ -36,7 +46,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     mission: "Ocean topography & sea-level altimetry",
     orbitClass: "LEO (1,336 km)",
     featuredOnLanding: true,
-    targetScale: 0.44,
+    targetScale: 0.36,
+    nativeDiag: 7.13,
+    cesiumScale: normScale(7.13),
   },
   {
     id: "icesat-2",
@@ -47,7 +59,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     mission: "Laser altimetry ice-sheet & canopy elevation",
     orbitClass: "LEO (500 km)",
     featuredOnLanding: true,
-    targetScale: 0.46,
+    targetScale: 0.36,
+    nativeDiag: 8.77,
+    cesiumScale: normScale(8.77),
   },
   {
     id: "tdrs-a",
@@ -58,7 +72,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     mission: "Tracking & Data Relay satellite",
     orbitClass: "Relay / GEO class",
     featuredOnLanding: true,
-    targetScale: 0.48,
+    targetScale: 0.36,
+    nativeDiag: 35.28,
+    cesiumScale: normScale(35.28),
   },
   {
     id: "cubesat-mirata",
@@ -69,7 +85,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     mission: "3U microwave radiometer technology validation",
     orbitClass: "LEO (smallsat)",
     featuredOnLanding: true,
-    targetScale: 0.28,
+    targetScale: 0.3,
+    nativeDiag: 9.0,
+    cesiumScale: normScale(9.0),
   },
   {
     id: "calipso",
@@ -79,7 +97,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     category: "earth-observation",
     mission: "Cloud-Aerosol LiDAR atmospheric profiling",
     orbitClass: "Sun-synchronous LEO",
-    targetScale: 0.4,
+    targetScale: 0.36,
+    nativeDiag: 10013.66,
+    cesiumScale: normScale(10013.66),
   },
   {
     id: "cloudsat-a",
@@ -89,7 +109,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     category: "weather",
     mission: "Cloud profiling radar",
     orbitClass: "A-Train LEO",
-    targetScale: 0.38,
+    targetScale: 0.36,
+    nativeDiag: 19845.42,
+    cesiumScale: normScale(19845.42),
   },
   {
     id: "trmm",
@@ -99,7 +121,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     category: "weather",
     mission: "Tropical Rainfall Measuring Mission",
     orbitClass: "Inclined LEO",
-    targetScale: 0.38,
+    targetScale: 0.36,
+    nativeDiag: 399788.69,
+    cesiumScale: normScale(399788.69),
   },
   {
     id: "gpm",
@@ -109,7 +133,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     category: "weather",
     mission: "Global Precipitation Measurement",
     orbitClass: "LEO (407 km)",
-    targetScale: 0.44,
+    targetScale: 0.36,
+    nativeDiag: 41305.29,
+    cesiumScale: normScale(41305.29),
   },
   {
     id: "suomi-npp",
@@ -119,7 +145,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     category: "weather",
     mission: "Polar-orbiting weather & climate suite",
     orbitClass: "Sun-synchronous LEO",
-    targetScale: 0.42,
+    targetScale: 0.36,
+    nativeDiag: 10.12,
+    cesiumScale: normScale(10.12),
   },
   {
     id: "cygnss",
@@ -129,7 +157,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     category: "weather",
     mission: "Cyclone GNSS scatterometry",
     orbitClass: "Low-inclination LEO",
-    targetScale: 0.36,
+    targetScale: 0.34,
+    nativeDiag: 1.01,
+    cesiumScale: normScale(1.01),
   },
   {
     id: "tess-a",
@@ -139,7 +169,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     category: "science",
     mission: "Transiting Exoplanet Survey Satellite",
     orbitClass: "HEO science",
-    targetScale: 0.38,
+    targetScale: 0.36,
+    nativeDiag: 44.33,
+    cesiumScale: normScale(44.33),
   },
   {
     id: "hinode",
@@ -149,7 +181,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     category: "science",
     mission: "Solar optical, X-ray & EUV observatory",
     orbitClass: "Sun-synchronous LEO",
-    targetScale: 0.4,
+    targetScale: 0.36,
+    nativeDiag: 10783.55,
+    cesiumScale: normScale(10783.55),
   },
   {
     id: "swas",
@@ -160,6 +194,8 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     mission: "Submillimeter Wave Astronomy Satellite",
     orbitClass: "LEO",
     targetScale: 0.34,
+    nativeDiag: 91.15,
+    cesiumScale: normScale(91.15),
   },
   {
     id: "sac-c",
@@ -170,6 +206,8 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     mission: "Earth observation multispectral mission",
     orbitClass: "Sun-synchronous LEO",
     targetScale: 0.34,
+    nativeDiag: 79.28,
+    cesiumScale: normScale(79.28),
   },
   {
     id: "aim",
@@ -180,6 +218,8 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     mission: "Aeronomy of Ice in the Mesosphere",
     orbitClass: "Polar LEO",
     targetScale: 0.34,
+    nativeDiag: 48.52,
+    cesiumScale: normScale(48.52),
   },
   {
     id: "ssl-1300",
@@ -189,7 +229,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     category: "communications",
     mission: "High-throughput commercial communications bus",
     orbitClass: "GEO reference bus",
-    targetScale: 0.44,
+    targetScale: 0.36,
+    nativeDiag: 286.73,
+    cesiumScale: normScale(286.73),
   },
   {
     id: "goes",
@@ -199,7 +241,9 @@ export const SATELLITE_MODELS: SatelliteModelSpec[] = [
     category: "weather",
     mission: "Geostationary environmental satellite",
     orbitClass: "GEO reference",
-    targetScale: 0.42,
+    targetScale: 0.36,
+    nativeDiag: 0.21,
+    cesiumScale: normScale(0.21),
   },
 ];
 
