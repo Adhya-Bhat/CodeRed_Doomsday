@@ -125,7 +125,7 @@ export default function ExperiencePage() {
 
           <div className="relative z-10 mt-12 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-[#93A2B1]">
             <div className="font-mono-tech flex flex-wrap gap-6">
-              <span>Startup Track · Sahasranshu Technologies · Team Doomsday</span>
+              <span>Startup Track · Sahasranshu Technologies · Team Doomsday · Air-Gapped</span>
             </div>
             <a href="#overview" className="hidden items-center gap-1.5 hover:text-[#F2F5F7] sm:inline-flex">
               Scroll to orbit <ChevronDown className="h-3.5 w-3.5" />

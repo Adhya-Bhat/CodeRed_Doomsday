@@ -10,7 +10,6 @@ import {
   HelpCircle,
   Info,
   Lock,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import {
@@ -366,10 +365,6 @@ export function DualAiValidationView() {
     <div className="mx-auto max-w-6xl space-y-16 px-6 pt-28 pb-24 lg:px-10">
       {/* 1. HERO & THREE-DOMAIN PROVENANCE BANNER */}
       <section>
-        <div className="font-mono-tech mb-4 inline-flex max-w-full items-start gap-2 rounded-lg border border-[#69D8EA]/35 bg-[#69D8EA]/10 px-3 py-1.5 text-[10px] leading-snug tracking-[0.08em] text-[#69D8EA] sm:items-center sm:rounded-full sm:py-1 sm:text-[10.5px]">
-          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:mt-0" />
-          <span>DUAL REAL-WORLD AI VALIDATION · OFFLINE HISTORICAL DATASETS (NOT LIVE TELEMETRY)</span>
-        </div>
         <h1 className="text-[clamp(2.1rem,4.5vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F2F5F7]">
           ASTRA-SDA Real-World AI Guide
         </h1>
