@@ -211,7 +211,7 @@ export function ProofSummaryPanels({
       subtitle: "1,664 screened simulated passes (seeds 42–43 · miss < 200 m = dangerous)",
       figureTitle: "Simulated 2-Day Screened Passes (n=1,664, 33 dangerous < 200 m)",
       leftTitle: "Baseline: TLE + 5 km rule",
-      rightTitle: "Full System (EKF + LiDAR + AI)",
+      rightTitle: "Full System (EKF + LiDAR + ML)",
       left: simBase,
       right: simFull,
       trueLowLabel: "True: Safe",
@@ -275,7 +275,7 @@ export function ProofSummaryPanels({
               <span className="whitespace-nowrap text-[#93A2B1]">Baseline False Alarms:</span>
               <span className="text-[#FF626A]">{baseFa}</span>
               <span className="text-[#5C6B7A]">→</span>
-              <span className="whitespace-nowrap text-[#93A2B1]">Our AI False Alarms:</span>
+              <span className="whitespace-nowrap text-[#93A2B1]">Our ML False Alarms:</span>
               <span className="font-semibold text-[#C8F36B]">{ourFa}</span>
             </div>
             <div className="font-mono-tech rounded-lg border border-white/10 bg-[#070A0F]/80 px-3.5 py-2 text-xs text-[#CBD5E1]">
@@ -370,12 +370,12 @@ export function ProofSummaryPanels({
         <p className="mt-2 text-[11px] text-[#93A2B1]">{cm.note}</p>
       </div>
 
-      {/* 3. EXPLAINABLE AI (SHAP) — PLAIN-ENGLISH HORIZONTAL BARS */}
+      {/* 3. EXPLAINABLE ML (SHAP) — PLAIN-ENGLISH HORIZONTAL BARS */}
       <div className="rounded-2xl border border-white/10 bg-[#0D131B] p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#C8F36B]">
-              3 · EXPLAINABLE AI (SHAP) — &ldquo;WHY THE AI DECIDES, NOT A BLACK BOX&rdquo;
+              3 · EXPLAINABLE ML (SHAP) — &ldquo;WHY THE ML DECIDES, NOT A BLACK BOX&rdquo;
             </div>
             <p className="mt-1 text-xs text-[#93A2B1]">
               Longer bar = stronger average push on the model&apos;s risk/maneuver decision (mean |SHAP|).

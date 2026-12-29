@@ -190,14 +190,14 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
     { name: compact ? "5 km rule" : "Baseline (5 km)", falsePerDay: Number(agg.baseline.false_alerts_per_day.toFixed(2)), fill: "#FF626A" },
     { name: compact ? "Fusion" : "Sensor Fusion", falsePerDay: Number(agg.fusion_pc.false_alerts_per_day.toFixed(2)), fill: "#69D8EA" },
     { name: compact ? "+ LiDAR" : "+ LiDAR Check", falsePerDay: Number(agg.fusion_pc_lidar.false_alerts_per_day.toFixed(2)), fill: "#8FE8B0" },
-    { name: compact ? "+ AI" : "Full (+ AI)", falsePerDay: Number(full.false_alerts_per_day.toFixed(2)), fill: "#C8F36B" },
+    { name: compact ? "+ ML" : "Full (+ ML)", falsePerDay: Number(full.false_alerts_per_day.toFixed(2)), fill: "#C8F36B" },
   ];
 
   const esaData = esa
     ? [
         { name: compact ? "ESA Rule" : "Standard ESA Rule", f2: Number(esa.rule_1e6.f2.toFixed(3)), fill: "#93A2B1" },
-        { name: compact ? "AI (8%)" : "Our AI (8% Cutoff)", f2: Number(esa.model_own_thr.f2.toFixed(3)), fill: "#69D8EA" },
-        { name: compact ? "AI (178)" : "Our AI (178 Alerts)", f2: Number(esa.model_top_178.f2.toFixed(3)), fill: "#C8F36B" },
+        { name: compact ? "ML (8%)" : "Our ML (8% Cutoff)", f2: Number(esa.model_own_thr.f2.toFixed(3)), fill: "#69D8EA" },
+        { name: compact ? "ML (178)" : "Our ML (178 Alerts)", f2: Number(esa.model_top_178.f2.toFixed(3)), fill: "#C8F36B" },
       ]
     : [];
 
@@ -234,7 +234,7 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
     },
     esa_own: {
       tab: "ESA 8%",
-      title: "Our AI (Own 8% Cutoff)",
+      title: "Our ML (Own 8% Cutoff)",
       subtitle: `Held-out ESA n=${(esa?.test_events ?? 2167).toLocaleString()} · final log10(Pc) ≥ −6`,
       tp: esa?.model_own_thr.caught ?? 98,
       fn: esa?.model_own_thr.missed ?? 52,
@@ -248,7 +248,7 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
     },
     esa_xgb: {
       tab: "ESA 178",
-      title: "Our AI (Same 178 Alerts)",
+      title: "Our ML (Same 178 Alerts)",
       subtitle: `Held-out ESA n=${(esa?.test_events ?? 2167).toLocaleString()} · final log10(Pc) ≥ −6`,
       tp: esa?.model_top_178.caught ?? 113,
       fn: esa?.model_top_178.missed ?? 37,
@@ -389,7 +389,7 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded bg-[#C8F36B]/[0.07] px-2.5 py-1.5">
-              <span className="font-semibold text-[#C8F36B]">Full System (+ AI)</span>
+              <span className="font-semibold text-[#C8F36B]">Full System (+ ML)</span>
               <span className="text-[#CBD5E1]">
                 Prec <strong className="text-[#F8FAFC]">{(fullScores.prec * 100).toFixed(1)}%</strong> · Rec{" "}
                 <strong className="text-[#F8FAFC]">{(fullScores.rec * 100).toFixed(1)}%</strong> ({full.dangerous_caught}/
@@ -469,14 +469,14 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
                     <td className="py-1 text-right">{esa.rule_1e6.false_alerts}</td>
                   </tr>
                   <tr className="hairline-b">
-                    <td className="py-1 text-[#69D8EA]">AI (8%)</td>
+                    <td className="py-1 text-[#69D8EA]">ML (8%)</td>
                     <td className="py-1 text-right">{esa.model_own_thr.f2.toFixed(3)}</td>
                     <td className="py-1 text-right font-semibold text-[#C8F36B]">{Math.round(esa.model_own_thr.precision * 100)}%</td>
                     <td className="py-1 text-right">{Math.round(esa.model_own_thr.recall * 100)}%</td>
                     <td className="py-1 text-right font-semibold text-[#C8F36B]">{esa.model_own_thr.false_alerts}</td>
                   </tr>
                   <tr>
-                    <td className="py-1 text-[#C8F36B]">AI (178)</td>
+                    <td className="py-1 text-[#C8F36B]">ML (178)</td>
                     <td className="py-1 text-right">{esa.model_top_178.f2.toFixed(3)}</td>
                     <td className="py-1 text-right">{Math.round(esa.model_top_178.precision * 100)}%</td>
                     <td className="py-1 text-right">{Math.round(esa.model_top_178.recall * 100)}%</td>
@@ -495,8 +495,8 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
                 <InfoTip text={`Equal-alert F2 95% CI: [${esa.f2_diff_95ci.lo.toFixed(3)}, +${esa.f2_diff_95ci.hi.toFixed(3)}], crosses 0.`} />
               </div>
               <div className="font-mono-tech text-[10px] text-[#93A2B1]">
-                Threat Ranking (PR-AUC): <span className="text-[#C8F36B]">{esa.pr_auc_model.toFixed(3)}</span> (AI) vs{" "}
-                {esa.pr_auc_rule.toFixed(3)} (rule) — AI slightly higher
+                Threat Ranking (PR-AUC): <span className="text-[#C8F36B]">{esa.pr_auc_model.toFixed(3)}</span> (ML) vs{" "}
+                {esa.pr_auc_rule.toFixed(3)} (rule) — ML slightly higher
               </div>
             </div>
             {!compact && (

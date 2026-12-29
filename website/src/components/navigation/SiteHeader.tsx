@@ -59,7 +59,7 @@ export function SiteHeader() {
             data-active={isAiGuide ? "true" : undefined}
             className={`nav-link-slide ${isAiGuide ? "font-semibold text-[#C8F36B]" : "text-[#69D8EA] hover:text-[#F2F5F7]"}`}
           >
-            Dual AI
+            Dual ML
           </Link>
           <a href={isAiGuide ? "/#achievements" : "#achievements"} className="nav-link-slide hover:text-[#F2F5F7]">
             Built
@@ -74,7 +74,7 @@ export function SiteHeader() {
               href="/ai-validation"
               className="hidden rounded border border-[#69D8EA]/35 bg-[#69D8EA]/10 px-3 py-1.5 text-xs text-[#69D8EA] transition-colors hover:border-[#69D8EA]/60 sm:inline-block"
             >
-              Dual AI Guide
+              Dual ML Guide
             </Link>
             <Link
               href="/"

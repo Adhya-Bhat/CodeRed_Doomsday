@@ -254,7 +254,7 @@ export function EncounterDrawer({
           <div className="rounded border border-white/10 bg-[#070A0F]/65 p-2.5 text-[11px] text-[#CBD5E1]">
             <strong className="text-[#F2F5F7]">
               {aiOnly
-                ? "AI-flagged: low Pc, pattern matches risky passes."
+                ? "ML-flagged: low Pc, pattern matches risky passes."
                 : event.status === "ALERT"
                 ? "Action recommended: plan avoidance burn."
                 : event.status === "WATCH"
