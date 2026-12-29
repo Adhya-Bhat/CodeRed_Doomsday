@@ -10,15 +10,31 @@ export function SiteHeader() {
 
   return (
     <header className="fixed top-0 right-0 left-0 z-40 flex h-16 items-center justify-between border-b border-white/10 bg-[#070A0F]/80 px-5 backdrop-blur-md lg:px-8">
-      <Link href="/" className="flex items-center gap-3 text-[#F2F5F7] transition-opacity hover:opacity-85">
+      <Link href="/" className="flex items-center gap-2.5 text-[#F2F5F7] transition-opacity hover:opacity-85">
         <img
           src="/assets/codered-2026-logo.png"
           alt="CODE RED 2026"
           className="h-8 w-auto shrink-0 object-contain"
         />
-        <div className="leading-tight">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 12 32"
+          className="h-8 w-3 shrink-0 text-[#C8F36B]"
+          fill="none"
+        >
+          <line
+            x1="9.5"
+            y1="2"
+            x2="2.5"
+            y2="30"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+        <div className="flex flex-col justify-center leading-tight">
           <div className="font-mono-tech text-xs font-semibold tracking-[0.14em] text-[#F2F5F7]">
-            <span className="text-[#C8F36B]">/</span> DOOMSDAY
+            DOOMSDAY
           </div>
           <div className="text-[10px] tracking-[0.06em] text-[#93A2B1]">Indigenous Space Domain Awareness</div>
         </div>
