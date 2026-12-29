@@ -10,10 +10,10 @@
 </p>
 
 <p align="center">
-  <a href="https://adhya-bhat.github.io/CodeRed_Doomsday/">Legacy Dashboard Demo (GitHub Pages)</a> ·
-  <a href="outputs/report/benchmark.md">2-Day Synthetic Benchmark</a> ·
-  <a href="outputs/report/evaluation_report.md">Person 1 Evaluation</a> ·
-  <a href="outputs/report/esa_hybrid_evaluation.md">ESA Hybrid Report</a>
+  <a href="https://codered-doomsday.vercel.app"><strong>🚀 Live Website (Vercel)</strong></a> ·
+  <a href="https://codered-doomsday.vercel.app/mission-control">Mission Control</a> ·
+  <a href="https://codered-doomsday.vercel.app/ai-validation">Dual AI Guide</a> ·
+  <a href="https://adhya-bhat.github.io/CodeRed_Doomsday/">Legacy Dashboard (GitHub Pages)</a>
 </p>
 
 ---
