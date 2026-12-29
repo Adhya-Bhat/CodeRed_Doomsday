@@ -162,7 +162,7 @@ const METRIC_GLOSSARY = [
   {
     term: "Precision",
     formula: "TP / (TP + FP)",
-    plain: "Of all the alerts the AI raised, what fraction were real?",
+    plain: "Of all the alerts the ML raised, what fraction were real?",
     why: "Low precision means operator alert fatigue — chasing false alarms.",
   },
   {
@@ -186,7 +186,7 @@ const METRIC_GLOSSARY = [
   {
     term: "ROC-AUC",
     formula: "Area under TPR vs FPR curve (0.5 = random, 1.0 = perfect)",
-    plain: "Probability the AI ranks a random real event higher than a random quiet event.",
+    plain: "Probability the ML ranks a random real event higher than a random quiet event.",
     why: "Can look flattering when negatives hugely outnumber positives — always check PR-AUC too!",
   },
   {
@@ -230,7 +230,7 @@ const BEGINNER_QA = [
   },
   {
     q: "Does ESA 'high risk' mean two satellites actually collided?",
-    a: "No! This is one of the biggest misconceptions in space AI. The ESA dataset contains Conjunction Data Messages (CDMs). The official label is the self-computed collision probability inside the FINAL CDM (<1 day before closest approach), NOT a confirmed physical collision. We preserve that semantic boundary everywhere.",
+    a: "No! This is one of the biggest misconceptions in space ML. The ESA dataset contains Conjunction Data Messages (CDMs). The official label is the self-computed collision probability inside the FINAL CDM (<1 day before closest approach), NOT a confirmed physical collision. We preserve that semantic boundary everywhere.",
   },
   {
     q: "What is 'data leakage' and how did we stop it here?",
@@ -238,11 +238,11 @@ const BEGINNER_QA = [
   },
   {
     q: "Why did we build simple physics baselines alongside XGBoost?",
-    a: "AI should only be used when it earns its complexity. For MAD-LEO, we compare against a drag-detrended semi-major axis jump rule (|Δa resid|) and the dataset's |Δa| > 20 m rule. For ESA, we compare against the standard operational rule 'latest Pc ≥ 1e-6'. On ESA at equal alert count (178 alerts), the 95% bootstrap CI overlaps zero — we report that honestly instead of hiding it.",
+    a: "ML should only be used when it earns its complexity. For MAD-LEO, we compare against a drag-detrended semi-major axis jump rule (|Δa resid|) and the dataset's |Δa| > 20 m rule. For ESA, we compare against the standard operational rule 'latest Pc ≥ 1e-6'. On ESA at equal alert count (178 alerts), the 95% bootstrap CI overlaps zero — we report that honestly instead of hiding it.",
   },
   {
     q: "Why did the feature extractor NOT treat missing values as zero?",
-    a: "If a TLE lacks a pre-window baseline or a debris object lacks an RCS radar estimate, putting '0' falsely tells the AI 'the jump was 0 m' or 'the debris has 0 m² area'. Keeping them as NaN lets XGBoost learn the right missingness branch and lets linear/forest models impute strictly using training medians.",
+    a: "If a TLE lacks a pre-window baseline or a debris object lacks an RCS radar estimate, putting '0' falsely tells the ML 'the jump was 0 m' or 'the debris has 0 m² area'. Keeping them as NaN lets XGBoost learn the right missingness branch and lets linear/forest models impute strictly using training medians.",
   },
   {
     q: "Why do angles like RAAN need 'wrapping' — and why isn't RAAN in MAD-LEO's trained model?",
@@ -307,7 +307,7 @@ export function DualAiValidationView() {
         setSimBench(b);
         setLegacyEsa(e);
       })
-      .catch((e) => setErr(e instanceof Error ? e.message : "Failed to load AI validation summary"));
+      .catch((e) => setErr(e instanceof Error ? e.message : "Failed to load ML validation summary"));
   }, []);
 
   if (err) {
@@ -321,7 +321,7 @@ export function DualAiValidationView() {
   if (!data) {
     return (
       <div className="mx-auto max-w-6xl px-6 pt-28 pb-20">
-        <div className="font-mono-tech text-xs text-[#93A2B1]">Loading verified dual-AI validation artifacts…</div>
+        <div className="font-mono-tech text-xs text-[#93A2B1]">Loading verified dual-ML validation artifacts…</div>
       </div>
     );
   }
@@ -364,11 +364,11 @@ export function DualAiValidationView() {
       {/* 1. HERO & THREE-DOMAIN PROVENANCE BANNER */}
       <section>
         <h1 className="text-[clamp(2.1rem,4.5vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F2F5F7]">
-          Indigenous SDA Real-World AI Guide
+          Indigenous SDA Real-World ML Guide
         </h1>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
           This section explains — from zero jargon up to research-grade proof — how we moved beyond
-          simulated orbits by validating <strong className="text-[#F2F5F7]">two completely separate AI models</strong>{" "}
+          simulated orbits by validating <strong className="text-[#F2F5F7]">two completely separate ML models</strong>{" "}
           on real spacecraft data from <span className="text-[#C8F36B]">MAD-LEO</span> and the{" "}
           <span className="text-[#69D8EA]">European Space Agency (ESA)</span>, connected through a safe
           coordination layer.
@@ -384,14 +384,14 @@ export function DualAiValidationView() {
               question: "Do our EKF, LiDAR tasking & NIS burn alerts work under known truth?",
               data: data.synthetic_anomaly
                 ? `${data.synthetic_anomaly.object_days.toLocaleString()} simulated obj-days · 162 synthetic burns`
-                : "162 simulated burns · 4 sim days",
+                : "162 simulated burns · 2 sim days",
               result: "125/162 burns · 1 false flag (preserved untouched)",
               limit: "Synthetic Gaussian noise; not real spacecraft flight telemetry.",
             },
             {
               tag: "DOMAIN 1 · REAL MAD-LEO",
               color: "#C8F36B",
-              title: "Maneuver Detection AI",
+              title: "Maneuver Detection ML",
               question: "Did a real satellite actually fire its thrusters in this 30 h window?",
               data: `${(data.madleo.dataset.event_windows + data.madleo.dataset.stable_windows).toLocaleString()} real windows · ${data.madleo.dataset.n_satellites} satellites · ${data.madleo.dataset.total_tle_rows.toLocaleString()} TLEs`,
               result: `XGB Chron. F1 ${mXgb.f1.toFixed(3)} · ROC-AUC ${(mXgb.roc_auc ?? 0).toFixed(3)} · FPR ${(100 * mXgb.fpr).toFixed(1)}%`,
@@ -400,7 +400,7 @@ export function DualAiValidationView() {
             {
               tag: "DOMAIN 2 · REAL ESA CDM",
               color: "#69D8EA",
-              title: "Conjunction Risk AI",
+              title: "Conjunction Risk ML",
               question: "2+ days early, will a real encounter's final CDM show log10(Pc) ≥ −6?",
               data: `${data.esa.dataset.train_eligible_events.toLocaleString()} train · ${data.esa.dataset.test_events.toLocaleString()} test real events (${data.esa.dataset.test_raw_rows.toLocaleString()} CDMs)`,
               result: `XGB PR-AUC ${(esaClf.models.XGBoost.test.pr_auc ?? 0).toFixed(3)} · Reg R² ${data.esa.regression_final_log10_pc.XGBRegressor.test.r2_all.toFixed(3)}`,
@@ -775,7 +775,7 @@ export function DualAiValidationView() {
       {/* 5. METRIC GLOSSARY FOR BEGINNERS */}
       <section>
         <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#69D8EA]">
-          03 · BEGINNER AI METRIC CHEAT-SHEET
+          03 · BEGINNER ML METRIC CHEAT-SHEET
         </div>
         <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
           What every metric means in plain English
@@ -797,13 +797,13 @@ export function DualAiValidationView() {
         </div>
       </section>
 
-      {/* 7. BEGINNER AI Q&A ACCORDION */}
+      {/* 7. BEGINNER ML Q&A ACCORDION */}
       <section>
         <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#C8F36B]">
           04 · FREQUENTLY ASKED QUESTIONS (BEGINNER TO JUDGE-LEVEL)
         </div>
         <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
-          Questions anyone learning AI will ask about this system
+          Questions anyone learning ML will ask about this system
         </h2>
         <div className="mt-6 divide-y divide-white/10 rounded-xl border border-white/10 bg-[#0D131B]">
           {BEGINNER_QA.map((item, i) => {

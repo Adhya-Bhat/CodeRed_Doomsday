@@ -365,7 +365,7 @@ export default function MissionControlPage() {
                           </span>
                           <span className="font-mono-tech text-[11px] text-[#F2F5F7]">
                             {e.status === "ALERT" && e.after.pc < bundle.meta.cfg.pc_alert && e.ai_prob != null
-                              ? `AI ${(e.ai_prob * 100).toFixed(0)}%`
+                              ? `ML ${(e.ai_prob * 100).toFixed(0)}%`
                               : `Pc ${fmtPc(e.after.pc)}`}
                           </span>
                         </div>
@@ -719,7 +719,7 @@ export default function MissionControlPage() {
                   <div className="space-y-1 font-mono-tech text-[11px] text-[#CBD5E1]">
                     <div className="flex justify-between"><span>Hard-body radius</span><span>{bundle.meta.cfg.hbr_km * 1000} m</span></div>
                     <div className="flex justify-between"><span>Alert if Pc ≥</span><span>{bundle.meta.cfg.pc_alert}</span></div>
-                    <div className="flex justify-between"><span>AI triage threshold</span><span>{bundle.meta.threshold.toFixed(2)}</span></div>
+                    <div className="flex justify-between"><span>ML triage threshold</span><span>{bundle.meta.threshold.toFixed(2)}</span></div>
                     <div className="flex justify-between"><span>Baseline TLE rule</span><span>&lt; {bundle.meta.cfg.baseline_alert_km} km</span></div>
                   </div>
                 </div>
