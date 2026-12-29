@@ -1,15 +1,15 @@
 # Simulated benchmark
 
-4 held-out 24-hour scenarios, ~1273 LEO objects each (trained on 6 other scenarios). All numbers come from simulation with known ground truth.
+2 held-out 24-hour scenarios, ~1273 LEO objects each (trained on 6 other scenarios). All numbers come from simulation with known ground truth.
 
 | System | Alerts / day | False alerts / day | Collisions caught | Dangerous passes caught | Precision |
 |---|---:|---:|---:|---:|---:|
-| Baseline: catalogue TLE + 5 km rule | 242.2 | 226.5 | 31/32 | 63/66 | 7% |
-| Sensor fusion + Pc | 15.5 | 2.5 | 32/32 | 52/66 | 84% |
-| Fusion + Pc + LiDAR tasking | 12.8 | 1.2 | 32/32 | 46/66 | 90% |
-| Full system (+ AI triage) | 18.0 | 2.0 | 32/32 | 64/66 | 89% |
+| Baseline: catalogue TLE + 5 km rule | 237.0 | 222.0 | 15/16 | 30/33 | 6% |
+| Sensor fusion + Pc | 15.5 | 3.5 | 16/16 | 24/33 | 77% |
+| Fusion + Pc + LiDAR tasking | 12.5 | 2.0 | 16/16 | 21/33 | 84% |
+| Full system (+ AI triage) | 18.5 | 3.0 | 16/16 | 31/33 | 84% |
 
-**Headline:** false alerts cut by 99% (226 -> 2.0 per day) while catching 32/32 collisions (baseline: 31/32).
+**Headline:** false alerts cut by 99% (222 -> 3.0 per day, 444 -> 6 total) while catching 16/16 collisions (baseline: 15/16).
 
 ## Definitions
 - **Collision**: true miss distance under 20 m (the combined hard-body radius). Must be alerted.
