@@ -218,7 +218,7 @@ export default function ExperiencePage() {
               {SATELLITE_MODELS.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded border border-white/10 bg-[#070A0F]/65 px-2.5 py-1.5 transition-colors hover:border-[#C8F36B]/40"
+                  className="spot-tile rounded border border-white/10 bg-[#070A0F]/65 px-2.5 py-1.5"
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="truncate text-[11px] font-medium text-[#F2F5F7]">{m.name}</span>
@@ -251,7 +251,11 @@ export default function ExperiencePage() {
                 ["MLI thermal foil", "Crinkled gold kapton", "Artificial debris"],
                 ["Micrometeoroids", "Rough silicate rock", "Natural origin (separate)"],
               ].map(([name, desc, cls]) => (
-                <div key={name} className="rounded border border-white/10 bg-[#070A0F]/60 p-2.5">
+                <div
+                  key={name}
+                  data-spot={cls.startsWith("Natural") ? undefined : "cyan"}
+                  className="spot-tile rounded border border-white/10 bg-[#070A0F]/60 p-2.5"
+                >
                   <div className="text-[11.5px] font-medium text-[#F2F5F7]">{name}</div>
                   <div className="mt-0.5 text-[10.5px] text-[#93A2B1]">{desc}</div>
                   <div
@@ -326,7 +330,7 @@ export default function ExperiencePage() {
                   ["Real-data audited", "Tested separately on MAD-LEO (2,273 windows) & ESA Kelvins (2,167 events), reporting limits openly."],
                   ["Explainable & fail-safe", "SHAP drivers on every alert, graceful missing-model guards, and fully offline execution."],
                 ].map(([title, desc]) => (
-                  <div key={title} className="rounded border border-white/10 bg-[#070A0F]/60 p-2.5">
+                  <div key={title} className="spot-tile rounded border border-white/10 bg-[#070A0F]/60 p-2.5">
                     <div className="text-[11.5px] font-medium text-[#F2F5F7]">{title}</div>
                     <div className="mt-1 text-[11px] leading-relaxed text-[#93A2B1]">{desc}</div>
                   </div>
@@ -401,7 +405,11 @@ export default function ExperiencePage() {
                   "#C8F36B",
                 ],
               ].map(([label, val, sub, color]) => (
-                <div key={label} className="rounded-lg border border-white/10 bg-[#0D131B]/90 p-5">
+                <div
+                  key={label}
+                  data-spot={color === "#69D8EA" ? "cyan" : undefined}
+                  className="spot-tile rounded-lg border border-white/10 bg-[#0D131B]/90 p-5"
+                >
                   <div className="text-xs text-[#93A2B1]">{label}</div>
                   <div className="font-mono-tech mt-2 text-2xl font-semibold" style={{ color }}>
                     {val}
@@ -451,7 +459,7 @@ export default function ExperiencePage() {
               </Link>
             </div>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <div className="rounded-lg border border-white/10 bg-[#070A0F]/80 p-4">
+              <div className="spot-tile rounded-lg border border-white/10 bg-[#070A0F]/80 p-4">
                 <div className="font-mono-tech text-[10px] text-[#C8F36B]">MODEL 1 · MAD-LEO</div>
                 <div className="mt-1 text-sm font-medium text-[#F2F5F7]">Real Maneuver Detection</div>
                 <div className="mt-1.5 text-xs text-[#93A2B1]">
@@ -459,7 +467,7 @@ export default function ExperiencePage() {
                   and SHAP explanations.
                 </div>
               </div>
-              <div className="rounded-lg border border-white/10 bg-[#070A0F]/80 p-4">
+              <div data-spot="cyan" className="spot-tile rounded-lg border border-white/10 bg-[#070A0F]/80 p-4">
                 <div className="font-mono-tech text-[10px] text-[#69D8EA]">MODEL 2 · ESA CDM</div>
                 <div className="mt-1 text-sm font-medium text-[#F2F5F7]">Conjunction Risk (Dual-Task)</div>
                 <div className="mt-1.5 text-xs text-[#93A2B1]">
@@ -512,7 +520,11 @@ export default function ExperiencePage() {
               ].map((col) => {
                 const Icon = col.icon;
                 return (
-                  <div key={col.badge} className="rounded-lg border border-white/10 bg-[#0D131B] p-6">
+                  <div
+                    key={col.badge}
+                    data-spot={col.color === "#69D8EA" ? "cyan" : undefined}
+                    className="spot-tile rounded-lg border border-white/10 bg-[#0D131B] p-6"
+                  >
                     <div className="flex items-center justify-between">
                       <span
                         className="font-mono-tech rounded border px-2 py-0.5 text-[10px] font-semibold"

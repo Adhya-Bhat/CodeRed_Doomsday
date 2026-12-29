@@ -116,6 +116,99 @@ button:active:not(:disabled) {
   transform: translateY(-2px);
 }
 
+/* Cursor-tracking spotlight + directional shadow + crisp offset accent edge (ieeesjce.org inspired) */
+.spot-tile,
+.motion-card-lift {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --sx: 0px;
+  --sy: 4px;
+  --spot-active: 0;
+  --spot-rgb: 200, 243, 107;
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    transform var(--duration-fast) var(--ease-smooth-out),
+    border-color var(--duration-fast) var(--ease-smooth-out),
+    background-color var(--duration-fast) var(--ease-smooth-out),
+    box-shadow var(--duration-fast) var(--ease-smooth-out);
+}
+
+.spot-tile[data-spot="cyan"] {
+  --spot-rgb: 105, 216, 234;
+}
+
+.spot-tile::before,
+.motion-card-lift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--spot-active);
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    rgba(var(--spot-rgb), 0.14),
+    rgba(var(--spot-rgb), 0.04) 42%,
+    transparent 72%
+  );
+  transition: opacity var(--duration-fast) var(--ease-smooth-out);
+  z-index: 1;
+}
+
+.spot-tile::after,
+.motion-card-lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: var(--spot-active);
+  background: radial-gradient(
+    220px circle at var(--mx) var(--my),
+    rgba(var(--spot-rgb), 0.58),
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity var(--duration-fast) var(--ease-smooth-out);
+  z-index: 2;
+}
+
+.spot-tile:hover,
+.motion-card-lift:hover {
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translate3d(0, -3px, 0);
+  border-color: rgba(var(--spot-rgb), 0.34);
+  box-shadow:
+    var(--sx) var(--sy) 26px -6px rgba(0, 0, 0, 0.72),
+    calc(var(--sx) * 0.45) calc(var(--sy) * 0.45) 0 0 rgba(var(--spot-rgb), 0.18),
+    0 12px 28px -12px rgba(var(--spot-rgb), 0.22);
+}
+
+.spot-tile > *,
+.motion-card-lift > * {
+  position: relative;
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot-tile::before,
+  .spot-tile::after,
+  .motion-card-lift::before,
+  .motion-card-lift::after {
+    display: none;
+  }
+  .spot-tile:hover,
+  .motion-card-lift:hover {
+    transform: none;
+  }
+}
+
 @keyframes motionTabSlideIn {
   from {
     opacity: 0;

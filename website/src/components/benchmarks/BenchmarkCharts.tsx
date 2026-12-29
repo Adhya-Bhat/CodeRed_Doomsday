@@ -317,7 +317,7 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
     <div className={compact ? "space-y-4" : "space-y-5"}>
       <div className={compact ? "grid grid-cols-1 gap-4" : "grid gap-5 lg:grid-cols-2"}>
         {/* CARD 1: FALSE ALARMS PER DAY */}
-        <div className={compact ? "rounded-lg border border-white/10 bg-[#0D131B]/90 p-3.5" : "rounded-xl border border-white/10 bg-[#0D131B]/90 p-5"}>
+        <div className={compact ? "spot-tile rounded-lg border border-white/10 bg-[#0D131B]/90 p-3.5" : "spot-tile rounded-xl border border-white/10 bg-[#0D131B]/90 p-5"}>
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
             <h3 className={compact ? "text-xs font-medium text-[#F2F5F7]" : "text-sm font-semibold text-[#F2F5F7]"}>
               False Alarms per Day
@@ -400,7 +400,7 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
 
         {/* CARD 3: REAL-WORLD ESA CHECK */}
         {esa && (
-          <div className={compact ? "rounded-lg border border-white/10 bg-[#0D131B]/90 p-3.5" : "rounded-xl border border-white/10 bg-[#0D131B]/90 p-5"}>
+          <div data-spot="cyan" className={compact ? "spot-tile rounded-lg border border-white/10 bg-[#0D131B]/90 p-3.5" : "spot-tile rounded-xl border border-white/10 bg-[#0D131B]/90 p-5"}>
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
               <h3 className={compact ? "text-xs font-medium text-[#F2F5F7]" : "text-sm font-semibold text-[#F2F5F7]"}>
                 {compact ? "Real-World · ESA Warnings" : "Real-World Check · ESA Space Warnings"}
@@ -509,7 +509,7 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
 
       {/* Compact Confusion Matrix + F1/F2/Precision/Accuracy (Bench tab ONLY — preserves user layout choice) */}
       {compact && (
-        <div className="rounded-lg border border-white/10 bg-[#0D131B]/90 p-3.5">
+        <div data-spot="cyan" className="spot-tile rounded-lg border border-white/10 bg-[#0D131B]/90 p-3.5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-medium text-[#F2F5F7]">Confusion Matrix &amp; Scores</h3>
             <div className="flex flex-wrap gap-1 rounded border border-white/10 bg-[#070A0F] p-0.5 text-[9.5px]">
@@ -612,7 +612,7 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
 
       {/* CARD 2: SECRET THRUSTER BURN DETECTION — plain-English 3x3 grid + row totals (on / ONLY; kept out of narrow Bench tab) */}
       {!compact && anomaly && (
-        <div className="rounded-xl border border-white/10 bg-[#0D131B]/90 p-5">
+        <div className="spot-tile rounded-xl border border-white/10 bg-[#0D131B]/90 p-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-[#F2F5F7]">Unannounced Maneuver Detection</h3>

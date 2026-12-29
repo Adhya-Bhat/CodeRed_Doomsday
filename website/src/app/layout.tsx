@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Instrument_Sans, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { CursorGlowTracker } from "@/components/shared/CursorGlowTracker";
 import "./globals.css";
 
 const displayFont = Instrument_Sans({
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${displayFont.variable} ${monoFont.variable} ${aphelionSans.variable} ${aphelionMono.variable}`}
     >
       <body className="min-h-screen bg-[#05070B] text-[#F2F5F7] selection:bg-[#C8F36B] selection:text-[#070A0F]">
+        <CursorGlowTracker />
         {children}
       </body>
     </html>

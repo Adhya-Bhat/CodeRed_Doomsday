@@ -407,7 +407,11 @@ export function DualAiValidationView() {
               limit: "Predicts final CDM Pc — NOT confirmed physical collisions; 8.7× prior shift.",
             },
           ].map((card) => (
-            <div key={card.tag} className="rounded-xl border border-white/10 bg-[#0D131B] p-5">
+            <div
+              key={card.tag}
+              data-spot={card.color === "#69D8EA" ? "cyan" : undefined}
+              className="spot-tile rounded-xl border border-white/10 bg-[#0D131B] p-5"
+            >
               <div
                 className="font-mono-tech inline-block rounded border px-2 py-0.5 text-[10px]"
                 style={{ color: card.color, borderColor: `${card.color}44`, background: `${card.color}12` }}
