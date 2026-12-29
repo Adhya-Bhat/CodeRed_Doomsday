@@ -675,7 +675,7 @@ export default function MissionControlPage() {
                   </ul>
                   {bundle.benchmark?.aggregate && (
                     <div className="mt-2 border-t border-white/10 pt-2 font-mono-tech text-[10px] text-[#93A2B1]">
-                      4-day held-out test (seeds {bundle.benchmark.test_seeds.join(",")}):{" "}
+                      {bundle.benchmark.test_seeds.length}-day held-out test (seeds {bundle.benchmark.test_seeds.join(",")}):{" "}
                       <span className="text-[#FF626A]">{bundle.benchmark.aggregate.baseline.false_alerts}</span> →{" "}
                       <span className="text-[#C8F36B]">
                         {(bundle.benchmark.aggregate.full ?? bundle.benchmark.aggregate.fusion_pc_lidar).false_alerts}

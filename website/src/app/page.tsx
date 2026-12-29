@@ -382,14 +382,18 @@ export default function ExperiencePage() {
               {[
                 [
                   "False alerts / day",
-                  agg ? `${agg.baseline.false_alerts_per_day.toFixed(1)} → ${full!.false_alerts_per_day.toFixed(1)}` : "226.5 → 2.0",
-                  "99% cut · 4 held-out sim days",
+                  agg ? `${agg.baseline.false_alerts_per_day.toFixed(1)} → ${full!.false_alerts_per_day.toFixed(1)}` : "222.0 → 3.0",
+                  bundle?.benchmark
+                    ? `99% cut · ${bundle.benchmark.test_seeds.length} held-out sim days`
+                    : "99% cut · 2 held-out sim days",
                   "#C8F36B",
                 ],
                 [
                   "Collisions caught",
-                  agg ? `${full!.collisions_caught}/${full!.collisions}` : "32/32",
-                  "Baseline TLE caught 31/32",
+                  agg ? `${full!.collisions_caught}/${full!.collisions}` : "16/16",
+                  agg
+                    ? `Baseline TLE caught ${agg.baseline.collisions_caught}/${agg.baseline.collisions}`
+                    : "Baseline TLE caught 15/16",
                   "#F2F5F7",
                 ],
                 [

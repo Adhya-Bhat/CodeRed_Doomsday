@@ -170,7 +170,8 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
       esa.transitions_syn.cleared_high_to_low +
       esa.transitions_syn.escalated_low_to_high +
       esa.transitions_syn.stayed_low
-    : 3419;
+    : 1664;
+  const nDays = benchmark.test_seeds.length;
 
   const baseScores = calcScores(
     agg.baseline.dangerous_caught,
@@ -219,7 +220,7 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
   > = {
     sim: {
       tab: "Sim",
-      title: "Full System (4-Day Sim)",
+      title: `Full System (${nDays}-Day Sim)`,
       subtitle: `n=${simTotal.toLocaleString()} screened passes · miss < 200 m = dangerous`,
       tp: full.dangerous_caught,
       fn: full.dangerous - full.dangerous_caught,
@@ -324,10 +325,10 @@ export function BenchmarkCharts({ benchmark, esa, anomaly, compact = false }: Pr
             </h3>
             <div className="flex items-center gap-1.5">
               <span className="font-mono-tech whitespace-nowrap rounded border border-[#C8F36B]/30 bg-[#C8F36B]/10 px-2 py-0.5 text-[9.5px] text-[#C8F36B]">
-                {compact ? "SIM · 4 DAYS" : "SIMULATED · 4 UNSEEN DAYS"}
+                {compact ? `SIM · ${nDays} DAYS` : `SIMULATED · ${nDays} UNSEEN DAYS`}
               </span>
               <InfoTip
-                text={`Seeds ${benchmark.test_seeds.join(", ")} (~${benchmark.n_objects.toLocaleString()} objects/day). False alert = miss ≥ 200 m. +LiDAR is 5 / 4 = 1.25 false alerts/day.`}
+                text={`Seeds ${benchmark.test_seeds.join(", ")} (~${benchmark.n_objects.toLocaleString()} objects/day). False alert = miss ≥ 200 m. +LiDAR is ${agg.fusion_pc_lidar.false_alerts} / ${nDays} = ${agg.fusion_pc_lidar.false_alerts_per_day.toFixed(2)} false alerts/day.`}
               />
             </div>
           </div>

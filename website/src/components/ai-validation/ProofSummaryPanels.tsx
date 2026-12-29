@@ -161,16 +161,16 @@ export function ProofSummaryPanels({
   const [shapKey, setShapKey] = useState<ShapKey>("esa");
 
   // Exact verified numbers from disk (never fabricated)
-  const baseFa = simAgg?.baseline.false_alerts ?? 906;
-  const ourFa = simAgg?.full.false_alerts ?? 8;
+  const baseFa = simAgg?.baseline.false_alerts ?? 444;
+  const ourFa = simAgg?.full.false_alerts ?? 6;
   const cutPct = (((baseFa - ourFa) / Math.max(baseFa, 1)) * 100).toFixed(1);
-  const colCaught = simAgg?.full.collisions_caught ?? 32;
-  const colTotal = simAgg?.full.collisions ?? 32;
-  const dangCaught = simAgg?.full.dangerous_caught ?? 64;
-  const dangTotal = simAgg?.full.dangerous ?? 66;
-  const baseDangCaught = simAgg?.baseline.dangerous_caught ?? 63;
+  const colCaught = simAgg?.full.collisions_caught ?? 16;
+  const colTotal = simAgg?.full.collisions ?? 16;
+  const dangCaught = simAgg?.full.dangerous_caught ?? 31;
+  const dangTotal = simAgg?.full.dangerous ?? 33;
+  const baseDangCaught = simAgg?.baseline.dangerous_caught ?? 30;
 
-  const simTotal = 3419; // cached 4-seed screened events (seeds 42-45)
+  const simTotal = 1664; // cached 2-seed screened events (seeds 42-43)
   const simBase: ConfusionCounts = {
     tp: baseDangCaught,
     fn: dangTotal - baseDangCaught,
@@ -207,9 +207,9 @@ export function ProofSummaryPanels({
     }
   > = {
     sim: {
-      label: "Simulated 4-Day",
-      subtitle: "3,419 screened simulated passes (seeds 42–45 · miss < 200 m = dangerous)",
-      figureTitle: "Simulated 4-Day Screened Passes (n=3,419, 66 dangerous < 200 m)",
+      label: "Simulated 2-Day",
+      subtitle: "1,664 screened simulated passes (seeds 42–43 · miss < 200 m = dangerous)",
+      figureTitle: "Simulated 2-Day Screened Passes (n=1,664, 33 dangerous < 200 m)",
       leftTitle: "Baseline: TLE + 5 km rule",
       rightTitle: "Full System (EKF + LiDAR + AI)",
       left: simBase,
@@ -218,7 +218,7 @@ export function ProofSummaryPanels({
       trueHighLabel: "True: Dangerous",
       predLowLabel: "Pred: Safe",
       predHighLabel: "Pred: Alert",
-      note: "All 32/32 physical collisions (<20 m) are inside the 64 caught by the full system.",
+      note: `All ${colCaught}/${colTotal} physical collisions (<20 m) are inside the ${dangCaught} caught by the full system.`,
     },
     esa: {
       label: "Real ESA (2,167)",
@@ -267,7 +267,7 @@ export function ProofSummaryPanels({
       {/* 1. FALSE-ALERT REDUCTION PROOF */}
       <div className="rounded-2xl border border-[#C8F36B]/30 bg-[#0D131B] p-6">
         <div className="font-mono-tech text-[11px] tracking-[0.12em] text-[#C8F36B]">
-          1 · FALSE-ALERT REDUCTION PROOF (4 UNSEEN SIMULATED DAYS)
+          1 · FALSE-ALERT REDUCTION PROOF (2 UNSEEN SIMULATED DAYS)
         </div>
         <div className="mt-4 grid gap-4 md:grid-cols-[1.25fr_0.75fr] md:items-center">
           <div className="space-y-2.5">
