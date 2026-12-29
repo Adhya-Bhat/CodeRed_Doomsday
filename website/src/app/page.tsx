@@ -423,13 +423,13 @@ export default function ExperiencePage() {
           </div>
         </section>
 
-        {/* SECTION 9B — SEPARATE DUAL REAL-WORLD AI VALIDATION SECTION (ASTRA-SDA) */}
+        {/* SECTION 9B — SEPARATE DUAL REAL-WORLD AI VALIDATION SECTION (INDIGENOUS SDA) */}
         <section id="dual-ai" className="bg-[#06090F]/72 px-5 py-10 backdrop-blur-sm sm:px-8 lg:px-12 lg:py-12 xl:px-16">
           <div className="panel-glass scroll-reveal mx-auto max-w-6xl rounded-2xl border-[#69D8EA]/25 p-5 sm:p-6 lg:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-2xl">
                 <div className="font-mono-tech inline-flex items-center gap-2 rounded border border-[#69D8EA]/35 bg-[#69D8EA]/10 px-2.5 py-0.5 text-[10px] tracking-[0.12em] text-[#69D8EA]">
-                  NEW · ASTRA-SDA DUAL REAL-WORLD AI VALIDATION
+                  NEW · INDIGENOUS SDA DUAL REAL-WORLD AI VALIDATION
                 </div>
                 <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] lg:text-3xl">
                   Two independent real-data AI models — explained from first principles.

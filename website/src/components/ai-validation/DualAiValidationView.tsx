@@ -364,7 +364,7 @@ export function DualAiValidationView() {
       {/* 1. HERO & THREE-DOMAIN PROVENANCE BANNER */}
       <section>
         <h1 className="text-[clamp(2.1rem,4.5vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F2F5F7]">
-          ASTRA-SDA Real-World AI Guide
+          Indigenous SDA Real-World AI Guide
         </h1>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
           This section explains — from zero jargon up to research-grade proof — how we moved beyond

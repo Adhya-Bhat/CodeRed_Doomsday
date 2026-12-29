@@ -1,5 +1,5 @@
 integration:
-  name: "ASTRA-SDA Shared Orbital Intelligence Layer"
+  name: "Indigenous SDA Shared Orbital Intelligence Layer"
   version: "1.0.0"
   madleo_artifacts: "results/madleo_results/model_artifacts"
   esa_artifacts: "results/esa_results/model_artifacts"

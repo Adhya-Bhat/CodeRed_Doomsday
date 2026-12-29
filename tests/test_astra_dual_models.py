@@ -1,4 +1,4 @@
-"""Automated tests for ASTRA-SDA dual real-world AI validation architecture.
+"""Automated tests for Indigenous SDA dual real-world AI validation architecture.
 
 Covers:
   - MAD-LEO: dataset loading, parquet reading, feature extraction, angular wrapping,

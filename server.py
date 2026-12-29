@@ -80,7 +80,7 @@ def anomaly_table():
 
 
 # ---------------------------------------------------------------------------
-# ASTRA-SDA Dual Real-World AI Endpoints (MAD-LEO + ESA + Orbital Intelligence)
+# Indigenous SDA Dual Real-World AI Endpoints (MAD-LEO + ESA + Orbital Intelligence)
 # ---------------------------------------------------------------------------
 
 def _oi_layer():

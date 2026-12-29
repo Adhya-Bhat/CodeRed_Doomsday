@@ -1,4 +1,4 @@
-"""MAD-LEO Real-World Orbital Maneuver Detection Pipeline (ASTRA-SDA).
+"""MAD-LEO Real-World Orbital Maneuver Detection Pipeline (Indigenous SDA).
 
 Trains and independently validates:
   - Model A (Physics Baseline): train-tuned drag-detrended semi-major axis jump detector

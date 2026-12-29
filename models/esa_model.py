@@ -1,4 +1,4 @@
-"""ESA Collision Avoidance Challenge — Audited Dual-Task Pipeline (ASTRA-SDA).
+"""ESA Collision Avoidance Challenge — Audited Dual-Task Pipeline (Indigenous SDA).
 
 Situation A (verified): existing Person4_ESA/esa_model.py already uses Zenodo 4463683
 (kelvins_competition_data). We preserve Person4_ESA/ 100% untouched and run an expanded,

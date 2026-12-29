@@ -1,4 +1,4 @@
-"""Generate PDF validation reports and compact website export bundle for ASTRA-SDA Dual AI.
+"""Generate PDF validation reports and compact website export bundle for Indigenous SDA Dual AI.
 
 Outputs:
   - reports/madleo_validation_report.pdf
@@ -71,7 +71,7 @@ def _img(path: Path, width_cm: float = 16.5):
 def build_madleo_pdf(mad: dict, st: dict, out_path: Path):
     doc = SimpleDocTemplate(str(out_path), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.6 * cm, bottomMargin=1.6 * cm)
     s = []
-    s.append(Paragraph("ASTRA-SDA — MAD-LEO Real-World Maneuver Detection Report", st["title"]))
+    s.append(Paragraph("Indigenous SDA — MAD-LEO Real-World Maneuver Detection Report", st["title"]))
     s.append(Paragraph("Dataset: MAD-LEO (doi:10.6084/m9.figshare.33446503.v1, CC BY 4.0) · 1,134 maneuvers + 1,139 stable controls · 11 satellites · 85,680 TLE rows.", st["small"]))
     s.append(Spacer(1, 10))
     pm = mad["primary_orbital_physics_only"]
@@ -120,7 +120,7 @@ def build_esa_pdf(esa: dict, st: dict, out_path: Path):
     doc = SimpleDocTemplate(str(out_path), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.6 * cm, bottomMargin=1.6 * cm)
     d = esa["dataset"]
     s = []
-    s.append(Paragraph("ASTRA-SDA — ESA Real-World Conjunction Risk Report", st["title"]))
+    s.append(Paragraph("Indigenous SDA — ESA Real-World Conjunction Risk Report", st["title"]))
     s.append(Paragraph("Dataset: ESA Collision Avoidance Challenge (doi:10.5281/zenodo.4463683, CC BY 4.0) · Situation A: Person4_ESA preserved untouched.", st["small"]))
     s.append(Spacer(1, 10))
     s.append(Paragraph("1. Audit Summary & Target Semantics", st["h2"]))
@@ -160,7 +160,7 @@ def build_esa_pdf(esa: dict, st: dict, out_path: Path):
 def build_dual_pdf(mad: dict, esa: dict, st: dict, out_path: Path):
     doc = SimpleDocTemplate(str(out_path), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.6 * cm, bottomMargin=1.6 * cm)
     s = []
-    s.append(Paragraph("ASTRA-SDA — Dual Real-World AI Validation Summary", st["title"]))
+    s.append(Paragraph("Indigenous SDA — Dual Real-World AI Validation Summary", st["title"]))
     s.append(Paragraph("Strictly separate tasks · Independent datasets · Shared Orbital Intelligence coordination layer.", st["small"]))
     s.append(Spacer(1, 10))
     s.append(Paragraph("Three Separate Evidence Domains (Never Pooled)", st["h2"]))

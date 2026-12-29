@@ -1,4 +1,4 @@
-"""ASTRA-SDA Shared Orbital Intelligence Layer.
+"""Indigenous SDA Shared Orbital Intelligence Layer.
 
 Coordinates two INDEPENDENTLY trained, independently validated real-world AI models:
   1. MAD-LEO Maneuver Detector (models/madleo_model.py) — predicts whether a real orbital maneuver
@@ -78,7 +78,7 @@ class OrbitalIntelligenceLayer:
         m = self._check_madleo()
         e = self._check_esa()
         return {
-            "layer": "ASTRA-SDA Shared Orbital Intelligence Layer",
+            "layer": "Indigenous SDA Shared Orbital Intelligence Layer",
             "version": self.VERSION,
             "checked_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "ready_both": bool(m["available"] and e["available"]),
