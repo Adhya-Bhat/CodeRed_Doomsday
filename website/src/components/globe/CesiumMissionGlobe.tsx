@@ -204,6 +204,95 @@ export function CesiumMissionGlobe({
           viewer.scene.skyAtmosphere.brightnessShift = -0.08;
         }
 
+        // Disable Cesium's flat default Moon billboard so our real 3D NASA LRO Moon GLB is the sole Moon
+        if (viewer.scene.moon) viewer.scene.moon.show = false;
+        if (viewer.scene.sun) {
+          viewer.scene.sun.show = true;
+          viewer.scene.sun.glowFactor = 1.6;
+        }
+
+        // Generate offline glowing Sun photosphere + corona canvas sprite (zero external network request)
+        const sunCanvas = document.createElement("canvas");
+        sunCanvas.width = 256;
+        sunCanvas.height = 256;
+        const sctx = sunCanvas.getContext("2d");
+        if (sctx) {
+          const g = sctx.createRadialGradient(128, 128, 4, 128, 128, 126);
+          g.addColorStop(0.0, "rgba(255, 252, 232, 1.0)");
+          g.addColorStop(0.14, "rgba(255, 230, 162, 0.98)");
+          g.addColorStop(0.32, "rgba(255, 178, 76, 0.45)");
+          g.addColorStop(0.58, "rgba(255, 132, 34, 0.14)");
+          g.addColorStop(1.0, "rgba(255, 110, 20, 0.0)");
+          sctx.fillStyle = g;
+          sctx.fillRect(0, 0, 256, 256);
+        }
+
+        // Sun entity positioned upper-left behind Earth (~15° left of center, scaled distance inside frustum)
+        viewer.entities.add({
+          id: "celestial-sun",
+          name: "Sun (solar corona · scaled distance)",
+          position: C.Cartesian3.fromDegrees(-80, 16, 6.0e7),
+          billboard: {
+            image: sunCanvas.toDataURL("image/png"),
+            width: 118,
+            height: 118,
+            disableDepthTestDistance: 0,
+            eyeOffset: new C.Cartesian3(0, 0, 0),
+          },
+          label: {
+            text: "SUN",
+            font: "600 10px 'IBM Plex Mono', monospace",
+            fillColor: C.Color.fromCssColorString("#FFE4A8"),
+            outlineColor: C.Color.BLACK,
+            outlineWidth: 2,
+            style: C.LabelStyle.FILL_AND_OUTLINE,
+            pixelOffset: new C.Cartesian2(0, 44),
+            distanceDisplayCondition: new C.DistanceDisplayCondition(0, 3.0e8),
+          },
+        });
+
+        // Real 3D NASA LRO cratered Moon GLB (Draco-compressed 0.32 MB from Downloads/3d models/moon_small.glb)
+        // Positioned upper-right behind Earth (~15° right of center), slowly drifting along a lunar arc
+        const MOON_NATIVE_DIAM = 2.54; // 4.4059 bbox diag / sqrt(3)
+        const MOON_DIAM_M = 7.4e6; // ~5.3° apparent vs Earth's 22.6° (~23% apparent ratio at scaled distance)
+        const MOON_SCALE = MOON_DIAM_M / MOON_NATIVE_DIAM;
+        const MOON_ALT_M = 4.5e7; // behind Earth limb inside camera frustum
+        const moonStartMs = Date.now();
+        const moonPos = new C.CallbackProperty(() => {
+          const dtSec = (Date.now() - moonStartMs) / 1000;
+          // Gentle orbital drift (~0.04°/s) starting at upper-right sky behind Earth
+          const lonDeg = 234 + dtSec * 0.04;
+          const latDeg = 20 + Math.sin(dtSec * 0.005) * 5.1;
+          return C.Cartesian3.fromDegrees(lonDeg, latDeg, MOON_ALT_M);
+        }, false);
+
+        viewer.entities.add({
+          id: "celestial-moon",
+          name: "Moon (NASA LRO 3D · scaled distance)",
+          position: moonPos,
+          model: {
+            uri: "/models/celestial/moon.glb",
+            scale: MOON_SCALE,
+            minimumPixelSize: 64,
+            maximumScale: MOON_SCALE * 1.4,
+            shadows: C.ShadowMode.DISABLED,
+            color: C.Color.fromCssColorString("#E8EDF5"),
+            colorBlendMode: C.ColorBlendMode.MIX,
+            colorBlendAmount: 0.1,
+            lightColor: new C.Cartesian3(3.0, 2.9, 2.7),
+          },
+          label: {
+            text: "MOON",
+            font: "600 10px 'IBM Plex Mono', monospace",
+            fillColor: C.Color.fromCssColorString("#CBD5E1"),
+            outlineColor: C.Color.BLACK,
+            outlineWidth: 2,
+            style: C.LabelStyle.FILL_AND_OUTLINE,
+            pixelOffset: new C.Cartesian2(0, 48),
+            distanceDisplayCondition: new C.DistanceDisplayCondition(0, 3.0e8),
+          },
+        });
+
         viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(78, 18, 2.55e7) });
 
         // Upgrade Earth imagery automatically (Cesium ion if token set, otherwise free high-res Esri World Imagery)
