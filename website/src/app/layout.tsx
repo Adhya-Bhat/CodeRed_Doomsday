@@ -1,35 +1,6 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Instrument_Sans, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { CursorGlowTracker } from "@/components/shared/CursorGlowTracker";
 import "./globals.css";
-
-const displayFont = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const monoFont = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
-const aphelionSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-aphelion-sans",
-  display: "swap",
-});
-
-const aphelionMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-aphelion-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "CodeRed Doomsday — Indigenous Space Domain Awareness",
@@ -39,10 +10,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${displayFont.variable} ${monoFont.variable} ${aphelionSans.variable} ${aphelionMono.variable}`}
-    >
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        />
+      </head>
       <body className="min-h-screen bg-[#05070B] text-[#F2F5F7] selection:bg-[#C8F36B] selection:text-[#070A0F]">
         <CursorGlowTracker />
         {children}

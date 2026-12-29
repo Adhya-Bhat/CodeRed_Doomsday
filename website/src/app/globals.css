@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 :root {
+  --font-display: "Instrument Sans";
+  --font-mono: "IBM Plex Mono";
+  --font-aphelion-sans: "Plus Jakarta Sans";
+  --font-aphelion-mono: "JetBrains Mono";
   --bg-void: #05070b;
   --bg-primary: #070a0f;
   --bg-secondary: #0d131b;
