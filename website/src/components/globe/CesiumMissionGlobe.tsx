@@ -231,7 +231,7 @@ export function CesiumMissionGlobe({
         viewer.entities.add({
           id: "celestial-sun",
           name: "Sun (solar corona · scaled distance)",
-          position: C.Cartesian3.fromDegrees(-80, 16, 6.0e7),
+          position: C.Cartesian3.fromDegrees(-80, 6, 6.0e7),
           billboard: {
             image: sunCanvas.toDataURL("image/png"),
             width: 118,
@@ -262,7 +262,7 @@ export function CesiumMissionGlobe({
           const dtSec = (Date.now() - moonStartMs) / 1000;
           // Gentle orbital drift (~0.04°/s) starting at upper-right sky behind Earth
           const lonDeg = 234 + dtSec * 0.04;
-          const latDeg = 20 + Math.sin(dtSec * 0.005) * 5.1;
+          const latDeg = 8 + Math.sin(dtSec * 0.005) * 3.0;
           return C.Cartesian3.fromDegrees(lonDeg, latDeg, MOON_ALT_M);
         }, false);
 

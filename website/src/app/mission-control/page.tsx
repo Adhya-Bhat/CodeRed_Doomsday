@@ -128,15 +128,13 @@ export default function MissionControlPage() {
       : 0;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#05070B] text-[#F2F5F7]">
+    <div className="flex h-dvh flex-col overflow-hidden bg-[#05070B] text-[#F2F5F7]">
       <SiteHeader />
 
       {/* Main Mission Control Grid — resizable right panel */}
-      <div
-        className="mt-16 grid flex-1 overflow-hidden lg:grid-cols-[204px_1fr_auto]"
-      >
+      <div className="mt-16 grid min-h-0 flex-1 overflow-hidden lg:grid-cols-[204px_1fr_auto] lg:grid-rows-[minmax(0,1fr)]">
         {/* LEFT LAYER CONTROL RAIL */}
-        <aside className="hairline-r hidden flex-col justify-between bg-[#070A0F] p-4 lg:flex">
+        <aside className="hairline-r hidden min-h-0 flex-col justify-between overflow-y-auto bg-[#070A0F] p-4 lg:flex">
           <div className="space-y-5">
             <div>
               <div className="font-mono-tech mb-2.5 flex items-center gap-1.5 text-[10px] tracking-[0.12em] text-[#93A2B1]">
@@ -204,7 +202,7 @@ export default function MissionControlPage() {
         </aside>
 
         {/* CENTER CESIUM GLOBE + KPI STRIP */}
-        <section className="relative flex min-h-[340px] flex-col overflow-hidden">
+        <section className="relative flex min-h-0 flex-col overflow-hidden">
           {bundle && fullScore && (
             <div className="hairline-b z-10 grid grid-cols-3 gap-2 bg-[#070A0F]/90 px-4 py-2 sm:grid-cols-5">
               <div>
@@ -232,7 +230,7 @@ export default function MissionControlPage() {
             </div>
           )}
 
-          <div className="relative flex-1">
+          <div className="relative min-h-0 flex-1">
             <CesiumMissionGlobe
               selectedEvent={selected}
               events={bundle?.events || []}
@@ -248,7 +246,7 @@ export default function MissionControlPage() {
         {/* RIGHT INTELLIGENCE PANEL (Resizable on desktop, full width on mobile!) */}
         <aside
           style={{ ["--right-w" as string]: `${rightWidth}px` }}
-          className="hairline-l relative flex w-full flex-col overflow-hidden bg-[#070A0F] lg:w-[var(--right-w)]"
+          className="hairline-l relative flex min-h-0 w-full flex-col overflow-hidden bg-[#070A0F] lg:w-[var(--right-w)]"
         >
           <div
             onPointerDown={(e) => {
@@ -292,7 +290,7 @@ export default function MissionControlPage() {
             ))}
           </nav>
 
-          <div className="flex-1 overflow-y-auto p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {loadErr && (
               <div className="rounded border border-[#FF626A]/40 bg-[#FF626A]/10 p-3 text-xs text-[#FF626A]">
                 {loadErr}
