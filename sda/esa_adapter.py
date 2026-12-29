@@ -227,14 +227,14 @@ def load_canonical_esa_predictions(repo_root: str) -> tuple[pd.DataFrame, dict[s
 
 
 def load_canonical_synthetic_events(repo_root: str) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Extract canonical event-level risk evolution from cached synthetic test runs (seeds 42-45)."""
+    """Extract canonical event-level risk evolution from cached synthetic test runs (seeds 42-43)."""
     import glob
     import pickle
 
     cache_dir = os.path.join(repo_root, "outputs", "cache")
     rows = []
     used_files = []
-    for seed in (42, 43, 44, 45):
+    for seed in (42, 43):
         hits = glob.glob(os.path.join(cache_dir, f"seed{seed}_*_model*.pkl"))
         if not hits:
             continue

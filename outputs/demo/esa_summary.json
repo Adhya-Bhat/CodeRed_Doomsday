@@ -61,11 +61,11 @@
     "escalation_rate_given_init_low": 0.017596782302664656
   },
   "transitions_syn": {
-    "stayed_high": 54,
-    "cleared_high_to_low": 39,
+    "stayed_high": 25,
+    "cleared_high_to_low": 21,
     "escalated_low_to_high": 0,
-    "stayed_low": 3326,
-    "clear_rate_given_init_high": 0.41935483870967744,
+    "stayed_low": 1618,
+    "clear_rate_given_init_high": 0.45652173913043476,
     "escalation_rate_given_init_low": 0.0
   }
 }

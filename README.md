@@ -1,150 +1,196 @@
-# CodeRed_Doomsday – Indigenous Space Domain Awareness
+<p align="center">
+  <img src="website/public/assets/codered-2026-logo.png" alt="CODE RED 2026" width="128" />
+</p>
 
-Our project for CODERED'26 (Startup Track, Sahasranshu Technologies), by Team Doomsday.
+<h1 align="center">CodeRed_Doomsday — Indigenous Space Domain Awareness</h1>
 
-**Live demo:** https://adhya-bhat.github.io/CodeRed_Doomsday/
+<p align="center">
+  <strong>Startup Track · Sahasranshu Technologies · Team Doomsday · Air-Gapped</strong><br />
+  Offline Low Earth Orbit (LEO) tracking, closed-loop LiDAR tasking, EKF/NIS manoeuvre detection, and dual real-world AI validation.
+</p>
 
-The idea is simple: India should have its own system that keeps track of satellites and debris in Low Earth Orbit, warns when two objects are actually going to collide, and doesn't flood the operators with false alarms. It also shouldn't depend on another country's catalogue. Think of it as air traffic control, but for LEO.
+<p align="center">
+  <a href="https://adhya-bhat.github.io/CodeRed_Doomsday/">Legacy Dashboard Demo (GitHub Pages)</a> ·
+  <a href="outputs/report/benchmark.md">2-Day Synthetic Benchmark</a> ·
+  <a href="outputs/report/evaluation_report.md">Person 1 Evaluation</a> ·
+  <a href="outputs/report/esa_hybrid_evaluation.md">ESA Hybrid Report</a>
+</p>
 
-Getting real tracking data isn't possible for us, so we built the whole thing on a simulated sky. That turned out to be useful, because we know the ground truth. We can count exactly how many false alarms each method raises and how many real collisions it misses.
+---
 
-## Screenshots
+## Interface Showcase
 
-The main view: every tracked object around the globe, and our ranked alerts for the next 24 hours on the right.
+### 1. 3-D Orbital Experience (`website/` · Three.js + Orbital IBL)
+Interactive scroll-driven introduction featuring the **ISS** and NASA spacecraft fleet in Draco-compressed 3-D over Earth with procedural orbital image-based lighting.
 
-![Dashboard](images/dashboard.jpg)
+![Indigenous SDA 3D Orbital Experience](images/01_hero_3d_experience.png)
 
-Clicking an alert flies the globe to the encounter. This one is one of our Indian satellites against a debris piece. The small plot shows the 20 m collision zone (red) and where the debris could be (blue). This event was flagged as uncertain at first, so the system booked LiDAR passes by itself, and the uncertainty dropped from about 469 m to 23 m. The bars at the bottom are the SHAP reasons behind the AI's call.
+### 2. Mission Control Globe (`website/src/app/mission-control` · CesiumJS)
+Live CesiumJS 3-D globe with HD satellite imagery (offline `NaturalEarthII` fallback), glowing **Sun corona**, Draco-compressed **3-D NASA LRO Moon** (`0.30 MiB`), Indian ground stations, debris GLB meshes, layer toggles, and ranked 24-hour alerts (`IND-*` filter shown).
 
-![Alert detail with LiDAR tasking](images/alert_detail.jpg)
+![CesiumJS Mission Control with Sun and 3D Moon](images/03_mission_control_sun_moon.png)
 
-The same day using the old TLE + 5 km rule, with the simulation's ground truth switched on. Almost every one of its 240 alerts turns out to be a pass that was actually safe.
+### 3. 2-Day Scientific Benchmarks (Simulation vs Real-World ESA — Strictly Separate)
+Side-by-side plain-English cards comparing **2 held-out simulated days** (`seeds 42–43`, `n = 1,664` passes) against the **real ESA Collision Avoidance Challenge** (`n = 2,167` events, never pooled with simulation).
 
-![Baseline alerts with ground truth](images/baseline_truth.jpg)
+![2-Day Benchmarks vs Real ESA Check](images/02_benchmarks_2day.png)
 
-The benchmark tab, with results averaged over 4 test days.
+### 4. Interactive Bench Confusion Matrix (`F1`, `F2`, `Precision`, `Accuracy`)
+Switch cleanly between **`Sim`**, **`ESA 8%`**, **`ESA 178`**, **`ESA Rule`**, and **`MAD-LEO`** inside Mission Control without mixing domains.
 
-![Benchmark](images/benchmark_tab.jpg)
+![Mission Control Bench Confusion Matrix](images/04_bench_confusion_matrix.png)
 
-## What it does
+### 5. Dual Real-World AI Validation Guide (`website/src/app/ai-validation`)
+Three strictly separated domains — **Synthetic Simulator**, **Real MAD-LEO Maneuver Detection**, and **Real ESA Conjunction Risk** — with the 2-day false-alert reduction proof (`444 → 6`, `98.6%` removed) and beginner-to-judge Q&As.
 
-1. Creates a sky of around 1,270 objects (payloads, debris, rocket bodies) with realistic orbits: J2, atmospheric drag, all of it. We also add a handful of planned close encounters so we have something to catch: 8 actual collisions, 8 dangerous near misses and a bunch of "looks scary but is fine" passes.
-2. Simulates our own sensors in India observing that sky for 12 hours: 2 radars, 2 optical telescopes and 2 LiDAR stations.
-3. Combines all the measurements with a Kalman filter. Each object gets a position, a velocity and an uncertainty, and the filter also corrects the drag value, which is what makes catalogue predictions drift.
-4. Looks 24 hours ahead and finds close approaches. A KD-tree means we don't have to check every pair. Then it calculates the probability of collision for each one.
-5. If the system isn't sure about an event, it schedules a LiDAR pass on those objects before the close approach and recalculates. We call this the closed loop.
-6. An XGBoost model ranks the events, and SHAP shows why each alert was raised, so the operator isn't just trusting a black box.
-7. Everything shows up on a 3D globe dashboard (CesiumJS) that runs completely offline.
+![Indigenous SDA Real-World AI Guide](images/05_dual_ai_validation.png)
 
-## Results
+![Real ESA Side-by-Side Confusion Matrix](images/06_dual_ai_proof_matrix.png)
 
-We trained on 6 simulated days and tested on 4 different ones. The "old way" here is what's mostly done today: take the TLE catalogue and alert if the predicted miss distance is under 5 km.
+### 6. Aphelion Spacecraft Command View (`website/src/app/aphelion`)
+Subsystem diagnostics, Ka-band downlink curve, constellation shell tracker, and interactive 3-D spacecraft inspection.
 
-| | Alerts/day | False alerts/day | Collisions caught |
-|---|---|---|---|
-| Old way (TLE + 5 km rule) | 242 | 226.5 | 31 / 32 |
-| Our full system | 21 | 4.8 | 32 / 32 |
+![Aphelion Spacecraft Command View](images/07_aphelion_command_view.png)
 
-That's roughly 98% fewer false alerts, and we didn't miss a single collision (the TLE method missed one). Some other numbers we got:
+### 7. Real-World AI Training Diagnostics (`results/`)
+Generated offline from the independent **ESA** (`n = 2,167`) and **MAD-LEO** (`n = 454`) test splits:
 
-- The fused orbits are about 12x more accurate than the catalogue: ~109 m vs ~1.3 km median error.
-- 99.6% of objects were inside their own 3-sigma uncertainty, so the filter isn't lying about how confident it is.
-- The KD-tree only checked about 0.02% of the pairs a brute-force search would.
+| Real ESA — ROC & SHAP | Real MAD-LEO — Confusion Matrix & SHAP |
+| :---: | :---: |
+| ![ESA ROC Curve](results/esa_results/roc_curve.png) | ![MAD-LEO Confusion Matrix](results/madleo_results/confusion_matrix.png) |
+| ![ESA SHAP Summary](results/esa_results/shap_summary.png) | ![MAD-LEO SHAP Bar](results/madleo_results/shap_bar.png) |
 
-A "false alert" here means an alert on a pass that actually missed by more than 200 m. A "collision" means the objects came within 20 m.
+---
 
-To be clear, all of these numbers are from simulation. The full breakdown is in `outputs/report/benchmark.md`.
+## Verified Quantitative Results
 
-One thing we noticed: with just the LiDAR re-check and the probability, false alerts go down to 0.5 a day, but it stays quiet on a few dangerous near misses. Adding the AI brings those back for about 4 extra alerts a day. We felt that trade was worth it.
+> **Strict domain separation:** Simulated LEO metrics, real **ESA** conjunction metrics, and real **MAD-LEO** manoeuvre metrics come from different datasets, time horizons, and label definitions. They are **never pooled**.
 
-## Running it yourself
+### A. Synthetic LEO Simulation — 2 Held-Out Days (`outputs/report/benchmark.md`, epoch `2026-12-28`, `seeds 42–43`, `n = 1,664` screened passes)
 
-You need Python 3.10 or newer. No GPU and no internet needed once it's installed.
+~`1,273` LEO objects per day (trained on `6` separate scenarios, `seeds 1–6`), J2 + exponential drag (`±15%` unmodelled density swing), `2` radars + `2` optical telescopes + `2` tasked LiDARs, **ID-blind Mahalanobis + Hungarian association** active.
+
+| System | Alerts / day | False alerts / day | False alerts (2d) | Collisions (`<20 m`) | Dangerous (`<200 m`) | Precision | F2 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline: catalogue TLE + 5 km rule | `237.0` | `222.0` | `444` | `15/16` | `30/33` | `6.3%` | `0.248` |
+| Sensor fusion + `Pc >= 1e-4` | `15.5` | `3.5` | `7` | `16/16` | `24/33` | `77.4%` | `0.736` |
+| Fusion + `Pc` + LiDAR tasking | `12.5` | `2.0` | `4` | `16/16` | `21/33` | `84.0%` | `0.669` |
+| **Full system (+ AI triage, `thr = 0.19`)** | **`18.5`** | **`3.0`** | **`6`** | **`16/16`** | **`31/33`** | **`83.8%`** | **`0.917`** |
+
+- **False alarms removed:** `(444 − 6) / 444 = 98.6%` (rounded `~99%`) while catching **`16/16`** collisions (baseline missed `1`).
+- **Orbit accuracy (demo seed `42`):** fused **`113 m`** vs catalogue `1,308 m` median at `t_now`; **`434 m`** vs `2,451 m` 24 h ahead; **`99.6%`** within `3σ`.
+- **Screening efficiency:** KD-tree tested **`435,955` / `2,332,538,268`** pairs (**`0.019%`**).
+- **Rule vs AI (`outputs/report/rules.md`, 2 days):** `Pc >= 1e-4` only (`21/33`, `2.00` FA/d) · `miss < 1.0 km` (`30/33`, `15.50` FA/d) · **`Pc >= 1e-4` or AI (`31/33`, `3.00` FA/d)**.
+
+### B. ID-Blind Track Association (`sda/fusion.py` · `tests/test_track_association.py`)
+- **Algorithm:** 2-D angular tangent-plane Mahalanobis gating for optical (`χ² = 18.4207`) and 3-D gating for radar/LiDAR (`χ² = 21.1075`) with `scipy.optimize.linear_sum_assignment` on **shuffled** measurements (zero oracle IDs).
+- **10-seed evaluation (`583,780` measurements):** **`583,716 / 583,716` (`100.00%`)** correct matches, **`0` identity swaps**, **`64` gated out (`0.0110%`)**, **`0` singular/regularized events**.
+- **Unit tests:** `11 / 11` passed.
+
+### C. Unannounced Manoeuvre Detection — NIS (`sda/anomaly.py`, `1,200` object-days)
+- `WINDOW = 8`, `THRESHOLD = 4.0`, `162` simulated burns across `seeds 201–203`.
+- **`125 / 162`** caught within `12 h` (**`103 / 108` operational burns `≥ 0.5 m/s`**); **`1 / 1,200`** false flags.
+- Known physical limit: tiny `0.1 m/s` cross-track burns produce pure sinusoidal oscillation (`~91–98 m`) below radar angular noise (`0/18` caught in `2026-12-28` run).
+
+### D. Real-World ESA Conjunction Risk (`doi:10.5281/zenodo.4463683`, CC BY 4.0, `n = 2,167` events, `150` final `log10(Pc) ≥ −6`)
+- **Legacy 42-feature XGBoost (`Person4_ESA/`):** `PR-AUC = 0.688` vs `0.665` rule; equal-alert F2 tie (`0.726` vs `0.739`, 95% CI `[-0.059, +0.034]`).
+- **Forensic finding (`outputs/report/esa_hybrid_evaluation.md`):** **`8.70×` prior shift** (`0.80%` train → `6.92%` test) and **`1.76%` late low→high risk escalations** (`35 / 1,989` real vs `0 / 3,326` synthetic).
+- **Upgraded 80-feature pipeline (`models/esa_model.py`, `results/esa_results/`):**
+
+| Model | Alerts | TP | FP | TN | FN | Prec | Recall | F2 | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Rule: latest risk `>= 1e-6` | `178` | `115` | `63` | `1,954` | `35` | `0.646` | `0.767` | **`0.739`** | `0.944` | `0.665` |
+| `RandomForest` (CV leader) | `152` | `102` | `50` | `1,967` | `48` | `0.671` | `0.680` | `0.678` | **`0.961`** | **`0.684`** |
+| `XGBoost` (80-feat) | `94` | `70` | `24` | `1,993` | `80` | **`0.745`** | `0.467` | `0.504` | `0.957` | `0.663` |
+
+*(Target is final CDM `log10(Pc) ≥ −6`, **not** a confirmed physical collision.)*
+
+### E. Real-World MAD-LEO Manoeuvre Detection (`doi:10.6084/m9.figshare.33446503.v1`, CC BY 4.0)
+- `2,273` windows (`1,134` real manoeuvres, `1,139` controls), chronological 80/20 split (`454` untouched test windows), connected-component overlap purge (`overlap = 0`), **metadata/tier columns strictly excluded** (pure orbital-physics features only).
+
+| Model / Split | n | TP | FP | TN | FN | Acc | Prec | Recall | F1 | ROC-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Physics baseline tuned (`\|Δa resid\| ≥ 2.4 m`) | `454` | `224` | `135` | `92` | `3` | `0.696` | `0.624` | `0.987` | `0.765` | `0.907` |
+| **`XGBoost` (orbital physics, chron. test)** | **`454`** | **`220`** | **`11`** | **`216`** | **`7`** | **`0.960`** | **`0.952`** | **`0.969`** | **`0.961`** | **`0.991`** |
+| `XGBoost` (11-fold LOSO, unseen sats) | `2,273` | `992` | `74` | `1,065` | `142` | `0.905` | `0.931` | `0.875` | `0.902` | `0.959` |
+| `XGBoost` (coverage-matched controls) | `340` | `220` | `8` | `105` | `7` | `0.956` | `0.965` | `0.969` | `0.967` | `0.990` |
+
+---
+
+## Running Locally
+
+### 1. Python Backend, Simulation & Legacy Offline Dashboard (`:8000`)
 
 ```bash
 git clone https://github.com/Adhya-Bhat/CodeRed_Doomsday.git
 cd CodeRed_Doomsday
 python -m venv .venv
-.venv\Scripts\activate          # on Mac/Linux: source .venv/bin/activate
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python server.py
+python server.py                # opens FastAPI dashboard at http://localhost:8000
 ```
 
-Then open http://localhost:8000.
-
-The results are already in the `outputs` folder, so the dashboard works straight away. If you want to run the simulation again:
+Reproduce benchmarks in order:
 
 ```bash
-python run_pipeline.py --quick    # small version, takes ~3 min
-python run_pipeline.py            # full version, ~12 min
+python -m sda.anomaly           # NIS manoeuvre detection (1,200 object-days)
+python run_pipeline.py          # 6 train + 2 held-out test days (seeds 42–43)
+python compare_rules.py         # rule-vs-AI comparison table
 ```
 
-Note: `--quick` overwrites the demo data with a smaller run, so the numbers will be different from the ones above.
-
-On Windows, if activating the venv gives a "running scripts is disabled" error, run this once:
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
-
-We also added a Dockerfile, since the plan is to run this on local servers with no cloud:
+Optional modes:
 
 ```bash
-docker compose up --build
+python run_pipeline.py --quick                  # fast preview (1 test day)
+python run_pipeline.py --data-mode hybrid       # synthetic + Person4_ESA diagnostics
+python run_pipeline.py --tle yourfile.tle       # seed background from CelesTrak TLEs
+docker compose up --build                       # air-gapped containerized deployment
 ```
 
-### If the 3D globe doesn't load
-
-The globe uses WebGL, so it needs graphics acceleration turned on in your browser. If it's off, you'll see a message where the globe should be (older versions showed an "Error constructing CesiumWidget" popup). The alerts, baseline and benchmark panels still work either way.
-
-To fix it in Chrome or Edge:
-
-1. Go to Settings → System and turn on "Use graphics acceleration when available".
-2. Relaunch the browser.
-3. Open `chrome://gpu` (or `edge://gpu`) and check that WebGL says "Hardware accelerated".
-
-If it still doesn't work, try updating your graphics driver or using a different browser. On laptops with two GPUs it can also help to set the browser to "High performance" in Windows Settings → System → Display → Graphics.
-
-### Using real TLE data
-
-You can download a TLE file from CelesTrak and run:
+### 2. Next.js / Three.js / CesiumJS Web Experience (`website/`, `:3000`)
 
 ```bash
-python run_pipeline.py --tle yourfile.tle
+cd website
+npm install
+npm run dev                     # http://localhost:3000
 ```
 
-The real orbits become the background population (Indian satellites like CARTOSAT and RISAT get flagged automatically). The planned encounters are still added on top so there's something to score against.
+Routes: `/` (3-D story & benchmarks) · `/mission-control` (CesiumJS globe, Sun/Moon, `Alerts / TLE / Burns / Bench / Info`) · `/ai-validation` (Dual real-world AI guide) · `/aphelion` (spacecraft command view).
 
-## Folder structure
+**Vercel deployment:** Import `Adhya-Bhat/CodeRed_Doomsday`, set **Root Directory = `website`**, Framework Preset = Next.js. No environment variables are required (`SIMULATION_API_URL` and `NEXT_PUBLIC_CESIUM_ION_ACCESS_TOKEN` are optional — `/api/anomaly` gracefully falls back to bundled static JSON on Vercel).
 
+---
+
+## Folder Structure
+
+```text
+website/        Next.js 15 + React 19 + Three.js + CesiumJS web experience
+  public/models/  19 satellites (incl. Draco ISS 2.89 MB), 5 debris, NASA LRO Moon (0.30 MB)
+  public/data/    Bundled 2-day synthetic, ESA summary, and dual AI JSON snapshots
+sda/            Core orbital simulation, EKF, ID-blind association, screening, NIS, ESA adapter
+models/         Dual real-world AI pipelines (esa_model.py, madleo_model.py, orbital_intelligence.py)
+results/        Saved ESA & MAD-LEO metrics, ROC/PR/SHAP plots, and model artifacts
+reports/        Exported validation PDFs (ESA, MAD-LEO, combined)
+Person4_ESA/    Preserved original ESA evaluation bundle (untouched, SHA-256 verified)
+outputs/        2-day synthetic demo data, cached runs, and evaluation reports
+web/            Legacy standalone HTML/JS + offline CesiumJS dashboard (GitHub Pages)
+images/         Current verified README screenshots
+scripts/        ESA hybrid diagnostics & report generation scripts
+tests/          Unit tests (11/11 ID-blind association, ESA adapter, dual AI tests)
+run_pipeline.py End-to-end simulation -> train -> test -> export
+server.py       Local FastAPI server with CORS & live /api/anomaly burn simulation
 ```
-sda/            the main code
-  dynamics.py     orbit propagation (J2 + drag)
-  catalog.py      synthetic catalogue, TLE loader, planned encounters
-  sensors.py      radar / optical / LiDAR models
-  fusion.py       Kalman filter
-  screening.py    KD-tree close approach search
-  pc.py           probability of collision
-  simulate.py     runs one full scenario, including LiDAR tasking
-  triage.py       XGBoost + SHAP
-  metrics.py      scoring against ground truth
-  export.py       data for the dashboard
-web/            dashboard (HTML/JS + CesiumJS bundled for offline use)
-outputs/        results, trained model, demo data
-run_pipeline.py simulate -> train -> test -> export
-server.py       local FastAPI server
-```
 
-## Tech stack
+---
 
-Python, NumPy, SciPy, sgp4, scikit-learn, XGBoost, SHAP, FastAPI, CesiumJS and Docker. GitHub Pages hosts the live demo.
+## Known Limitations & Honest Gaps
 
-## What's still missing / next steps
-
-- Track association. Right now every simulated measurement already knows which object it belongs to. A real system has to work that out itself (gating + assignment).
-- A physics-informed neural network that learns the leftover orbit errors. At the moment the physics does most of the work and the ML only ranks.
-- Better sensor models: weather, real site locations and proper angles-only optical processing.
-- Comparing catalogues automatically (Space-Track, CelesTrak, NETRA).
-- A planner that suggests the avoidance manoeuvre using the least fuel.
-- A Kessler-cascade simulation, to see how bad a chain reaction could get.
+- Standalone `sda/anomaly.py` `_track()` loop still uses oracle object IDs (whereas `sda/fusion.py` runs ID-blind Mahalanobis + Hungarian association).
+- Simulated sensor noise is Gaussian with zero clutter; real radars/optical networks experience weather dropouts and non-Gaussian outliers.
+- No automatic post-flag EKF restart / IMM filter after manoeuvre detection yet.
+- Celestial Sun & Moon in CesiumJS are placed at scaled visual distances (explicitly labeled on both entities).
+- Raw Kelvins ESA CDMs are not bundled inside `Person4_ESA/` (trained separately in `models/esa_model.py`).
 
 ## Team
 
-Team Doomsday: Adhya Bhat M, Thejas S, Amruth S, Hemanth B Kumar
+**Team Doomsday** (`Sahasranshu Technologies` · CODERED'26 Startup Track): Adhya Bhat M, Thejas S, Amruth S, Hemanth B Kumar

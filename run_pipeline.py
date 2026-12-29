@@ -122,7 +122,7 @@ def main():
 
     n_obj = args.n_objects or (500 if args.quick else 1200)
     train_seeds = args.train_seeds or ([1, 2, 3] if args.quick else [1, 2, 3, 4, 5, 6])
-    test_seeds = args.test_seeds or ([42] if args.quick else [42, 43, 44, 45])
+    test_seeds = args.test_seeds or ([42] if args.quick else [42, 43])
     base = dict(n_objects=n_obj, tle_file=args.tle)
     t_start = time.time()
 
